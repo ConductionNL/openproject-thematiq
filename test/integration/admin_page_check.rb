@@ -1060,6 +1060,14 @@ begin
   manager_session.get "/admin/settings/general"
   check("not the general settings either") { manager_session.response.status == 403 }
 
+  # 18b. The top bar is the dossiq bar: the brand block, no row of tiles by default
+  bar_view = session_for("admin", ADMIN_PASSWORD)
+  bar_view.get "/projects"
+  check("the top bar has the brand block and no row of tiles") do
+    body = bar_view.response.body
+    bar_view.response.status == 200 && body.include?('data-test-selector="thematiq-brand"') && !body.include?("thematiq-app-row--item")
+  end
+
   # 19. Metrics: off without THEMATIQ_METRICS_TOKEN, else only with it
   scraper = session_for
   scraper.get "/thematiq/metrics"
@@ -1070,6 +1078,23 @@ begin
   else
     check("metrics are off without THEMATIQ_METRICS_TOKEN") { scraper.response.status == 404 }
   end
+
+  # 19b. The account menu: a dropdown with core's entries instead of core's sheet
+  menu_admin = session_for("admin", ADMIN_PASSWORD)
+  menu_admin.get "/projects"
+  admin_panel = menu_admin.response.body[%r{<nav id="thematiq-account-panel".*?</nav>}m].to_s
+  check("the account menu is the plugin's dropdown with core's entries") do
+    body = menu_admin.response.body
+    body.include?('id="thematiq-account-button"') && !body.include?('id="op-app-header--user-menu-list"') &&
+      admin_panel.include?('href="/admin"') && admin_panel.include?('data-turbo="false"')
+  end
+  menu_member = session_for(MEMBER_LOGIN, MEMBER_PASSWORD)
+  menu_member.get "/my/account"
+  member_panel = menu_member.response.body[%r{<nav id="thematiq-account-panel".*?</nav>}m].to_s
+  check("a member's account menu has no Administration") { member_panel.include?("/my/account") && !member_panel.include?('href="/admin"') }
+  signed_out = session_for
+  signed_out.get "/thematiq-check-no-such-page"
+  check("signed out, core's sign-in menu renders") { !signed_out.response.body.include?('id="thematiq-account-button"') }
 
   # 20. A CSS file of design tokens
   css_member = session_for(MEMBER_LOGIN, MEMBER_PASSWORD)
@@ -1186,6 +1211,20 @@ begin
   footer_view.get "/login"
   check("the legal links show on the sign-in page") { footer_view.response.body.include?('href="https://example.org/imprint"') }
   OpenProject::Thematiq::Store.new.save_footer_links({})
+
+  # 27. The sign-in page of Nextcloud Zuiddrecht: the brand above core's own form, a line under the heading
+  sign_in_view = session_for
+  sign_in_view.get "/login"
+  check("the sign-in page has the brand block above core's own form") do
+    body = sign_in_view.response.body
+    body.include?('data-test-selector="thematiq-sign-in-brand"') && body.include?('id="login-form"') && body.include?('id="username"')
+  end
+  OpenProject::Thematiq::Store.new.activate("zuiddrecht")
+  sign_in_view.get "/login"
+  check("for an organisation the page names it and shows its emblem") do
+    body = sign_in_view.response.body
+    body.include?("For the staff of Gemeente Zuiddrecht.") && body.include?("/thematiq/logos/zuiddrecht-emblem.svg")
+  end
 ensure
   if defined?(global_member) && global_member&.persisted?
     global_member.destroy
