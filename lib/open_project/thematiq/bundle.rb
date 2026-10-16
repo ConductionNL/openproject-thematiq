@@ -29,6 +29,14 @@ module OpenProject
                         planned_switches locked_projects footer_links email_styled email_footer gallery_enabled gallery_url
                         appearance_link_enabled group_choices icon_pack].freeze
 
+      # The settings that changes lists as one line per part, beside the ones it names one by one.
+      PARTS = { "environment_marker" => %w[environment_label environment_colour], "deprecations" => %w[deprecations],
+                "custom_css" => %w[custom_css custom_css_enabled], "own_tokens" => %w[own_tokens],
+                "planned_switches" => %w[planned_switches], "locked_projects" => %w[locked_projects],
+                "footer_links" => %w[footer_links], "email" => %w[email_styled email_footer],
+                "gallery" => %w[gallery_enabled gallery_url], "appearance_link" => %w[appearance_link_enabled],
+                "group_choices" => %w[group_choices], "icon_pack" => %w[icon_pack] }.freeze
+
       class Refused < StandardError
         attr_reader :code
 
@@ -243,6 +251,7 @@ module OpenProject
         list << ["project_choices", {}] if Array(b["project_choices"]).sort != Array(a["project_choices"]).sort
         list << ["nextcloud_url", { to: a["nextcloud_url"] }] if b["nextcloud_url"] != a["nextcloud_url"]
         list << ["top_bar_apps", {}] if b["top_bar_apps"].to_s != a["top_bar_apps"].to_s
+        PARTS.each { |part, keys| list << ["part", { part: }] if keys.any? { |key| b[key] != a[key] } }
 
         scopes_before = scopes_of(before)
         scopes_after = scopes_of(after)

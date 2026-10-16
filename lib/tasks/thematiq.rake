@@ -19,6 +19,7 @@ namespace :thematiq do
       case code
       when "active" then "Design system in use: #{name.call(details[:from])} -> #{name.call(details[:to])}"
       when "custom_added", "custom_removed", "custom_changed" then "#{code.tr('_', ' ').capitalize}: #{details[:name]}"
+      when "part" then I18n.t("thematiq.bundle.changes.part", part: I18n.t("thematiq.bundle.parts.#{details[:part]}"))
       when "scope" then "Choice for #{details[:project] || 'the instance'} #{details[:module_name]}: #{details[:from] || 'inherit'} -> #{details[:to] || 'inherit'}"
       else code.tr("_", " ").capitalize
       end

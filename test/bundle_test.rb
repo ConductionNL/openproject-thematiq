@@ -110,4 +110,18 @@ class BundleTest < Minitest::Test
     assert_equal %w[active custom_added projects_may_choose project_choices nextcloud_url top_bar_apps scope scope], changes
     assert_equal({ from: "cunningham", to: "custom-2" }, Bundle.changes(before, bundle).first.last)
   end
+
+  def test_the_changes_name_a_part_that_has_no_line_of_its_own
+    before = Bundle.build(settings: { "active_id" => "cunningham" }, scopes: [])
+    after = Bundle.build(settings: { "active_id" => "cunningham", "environment_label" => "Test", "footer_links" => [] }, scopes: [])
+
+    assert_equal [["part", { part: "environment_marker" }], ["part", { part: "footer_links" }]], Bundle.changes(before, after)
+    assert_empty Bundle.changes(after, after)
+  end
+
+  def test_every_setting_has_a_line_in_the_changes
+    named = %w[active_id active_custom customs projects_may_choose project_choices nextcloud_url top_bar_apps]
+
+    assert_equal Bundle::SETTING_KEYS.sort, (named + Bundle::PARTS.values.flatten).sort
+  end
 end

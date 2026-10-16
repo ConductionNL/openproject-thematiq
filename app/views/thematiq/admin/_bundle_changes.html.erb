@@ -17,6 +17,8 @@
         <% where = details[:module_name].to_s.empty? ? place : t("thematiq.editor.scope.used_module", place:, module: t("thematiq.scopes.modules.#{details[:module_name]}", default: details[:module_name])) %>
         <%= t("thematiq.bundle.changes.scope", where:, from: details[:from] ? name.call(details[:from]) : t("thematiq.bundle.changes.inherit"),
                                                to: details[:to] ? name.call(details[:to]) : t("thematiq.bundle.changes.inherit")) %>
+      <% when "part" %>
+        <%= t("thematiq.bundle.changes.part", part: t("thematiq.bundle.parts.#{details[:part]}")) %>
       <% else %>
         <%= t("thematiq.bundle.changes.#{code}") %>
       <% end %>
