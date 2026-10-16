@@ -1,12 +1,16 @@
 // gov-federated-share: one instance serves its setup with a share key, another pulls it after a preview. Both off by default.
 // A pull needs an https address. Set THEMATIQ_E2E_SHARE_URL to an https address that reaches this instance's
 // /thematiq/api/v1/setup (a TLS proxy the instance trusts) to run the pull itself; without it that test is skipped.
+// THEMATIQ_E2E_SHARE_OTHER_URL and THEMATIQ_E2E_SHARE_OTHER_KEY name another instance whose setup differs from this
+// one, to run a pull that changes something; without them that test is skipped.
 const { test, expect } = require("@playwright/test");
-const { flash } = require("../support/thematiq");
+const { PICKER, flash } = require("../support/thematiq");
 
 const SHARE = "/admin/thematiq/share";
 const ENDPOINT = "/thematiq/api/v1/setup";
 const SHARE_URL = process.env.THEMATIQ_E2E_SHARE_URL;
+const OTHER_URL = process.env.THEMATIQ_E2E_SHARE_OTHER_URL;
+const OTHER_KEY = process.env.THEMATIQ_E2E_SHARE_OTHER_KEY;
 
 async function setServing(page, on) {
   await page.goto(SHARE);
@@ -101,5 +105,37 @@ test.describe("federated share", () => {
     await expect(page.locator('[data-test-selector="thematiq-bundle-nothing"]')).toBeVisible();
     await page.goto(SHARE);
     await expect(page.locator('[data-test-selector="thematiq-share-status"]')).toContainText("Last pulled");
+  });
+
+  test("a pull of another setup lists its changes, applies them on confirm, and a wrong key changes nothing", async ({ page }) => {
+    test.skip(!OTHER_URL || !OTHER_KEY, "THEMATIQ_E2E_SHARE_OTHER_URL or THEMATIQ_E2E_SHARE_OTHER_KEY is not set");
+    const before = await (await page.request.get("/admin/thematiq/bundle")).json();
+    try {
+      await setPulling(page, { on: true, url: OTHER_URL, key: `${OTHER_KEY.slice(0, -1)}${OTHER_KEY.endsWith("x") ? "y" : "x"}` });
+      await page.getByRole("button", { name: "Pull now" }).click();
+      await expect(flash(page).filter({ hasText: "The setup could not be pulled: status_403" }).first()).toBeVisible();
+      expect((await (await page.request.get("/admin/thematiq/bundle")).json()).settings).toEqual(before.settings);
+
+      await setPulling(page, { on: true, url: OTHER_URL, key: OTHER_KEY });
+      await page.getByRole("button", { name: "Pull now" }).click();
+      await expect(page.locator('[data-test-selector="thematiq-share-pulled-from"]')).toContainText(OTHER_URL);
+      await expect(page.locator('[data-test-selector="thematiq-bundle-changes"] li').first()).toBeVisible();
+      expect((await (await page.request.get("/admin/thematiq/bundle")).json()).settings).toEqual(before.settings);
+      await Promise.all([page.waitForURL(/\/admin\/thematiq$/), page.getByRole("button", { name: "Import this setup" }).click()]);
+      await expect(flash(page).filter({ hasText: "The setup from the file is in use." }).first()).toBeVisible();
+      expect((await (await page.request.get("/admin/thematiq/bundle")).json()).settings).not.toEqual(before.settings);
+
+      // This instance now holds the other one's setup, so a second pull changes nothing.
+      await page.goto(SHARE);
+      await page.getByRole("button", { name: "Pull now" }).click();
+      await expect(page.locator('[data-test-selector="thematiq-bundle-nothing"]')).toBeVisible();
+    } finally {
+      await page.goto(PICKER);
+      const form = page.locator("#thematiq-bundle-form");
+      await form.locator('input[type="file"]').setInputFiles({ name: "setup.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(before)) });
+      await form.getByRole("button", { name: "Read the file" }).click();
+      const back = page.getByRole("button", { name: "Import this setup" });
+      if (await back.count()) await Promise.all([page.waitForURL(/\/admin\/thematiq$/), back.click()]);
+    }
   });
 });
