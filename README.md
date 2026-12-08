@@ -1,5 +1,7 @@
 # openproject-thematiq
 
+Mirror: https://codeberg.org/Conduction/openproject-thematiq (read-only; work and issues on GitHub)
+
 An OpenProject plugin that gives OpenProject the same shell as a Nextcloud themed with [thematiq](https://github.com/ConductionNL/thematiq). A user who moves from one product to the other sees the same top bar, navigation, buttons, inputs and tables.
 
 The plugin works on its own. It needs no Nextcloud and no thematiq, and it makes no network requests unless an administrator turns on the [gallery](#the-gallery-and-the-catalogue-notice) or the [pull of another instance's setup](#share-the-setup-with-another-instance), both off by default. The design systems ship inside the plugin.
