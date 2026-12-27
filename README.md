@@ -67,7 +67,7 @@ Compose names the container `openproject-thematiq-try-openproject-1`. The comman
 
 ### What it was tested on
 
-OpenProject 17.9.1, community edition, on the official Docker image `openproject/openproject:17.9.1`, pinned by digest in `docker/Dockerfile` because the `:17` tag moves with every 17.x release. Nothing else was tested: no packaged installation, no `-slim` image, no other OpenProject version, no Enterprise edition.
+OpenProject 17.9.1, community edition, was the release of the first full test. The image is now `openproject/openproject:17.9.12` (the 45 core files the shell leans on are byte for byte the same in 17.9.1, 17.9.2, 17.9.8 and 17.9.12, and the unit and end-to-end workflows run against it), pinned by digest in `docker/Dockerfile` because the `:17` tag moves with every 17.x release. Nothing else was tested: no packaged installation, no `-slim` image, no other OpenProject version, no Enterprise edition.
 
 ### With Docker
 
@@ -91,7 +91,7 @@ OpenProject installs a plugin by building your own image on top of theirs. These
    `docker/Dockerfile` copies the plugin into the image and installs it:
 
    ```dockerfile
-   FROM openproject/openproject:17.9.1@sha256:1931b0bcdceb07c38293c3afafa7fe3da09e9fa76144604b92813d6c6d05c695
+   FROM openproject/openproject:17.9.12@sha256:06694bce8d5538e22edc2daa6fca3ccf8d6c5290f4d209e1043e077fa72624d2
 
    COPY . /app/custom-plugins/openproject-thematiq
    COPY docker/Gemfile.plugins /app/Gemfile.plugins

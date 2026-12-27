@@ -62,6 +62,10 @@ All notable changes to the plugin. The numbers follow [semantic versioning](http
 
 - A fresh install on OpenProject 17.9.2 starts: its image loads core's schema on an empty database and then refused to seed with the plugin's migrations pending; they now run right after the schema is loaded. The 37 core files the shell leans on are the same in 17.9.1 and 17.9.2.
 
+### OpenProject 17.9.12
+
+- The image the plugin is built and tested on is now OpenProject 17.9.12 (it was 17.9.1). Checked against the sources of 17.9.8 and 17.9.12: the 45 core files `Shell::CoreGuard` checksums are unchanged, so no override switches itself off. The test workflows run against the new image (workspace-demo#398).
+
 ### The frontend route
 
 - A second install route: `docker/Dockerfile --target frontend` rebuilds OpenProject's Angular frontend with the plugin's own module, and the compose profile `frontend` runs it. The default route does not change. The admin page says which route runs (#115, design in #114).
