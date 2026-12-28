@@ -382,6 +382,7 @@ module OpenProject
                  when :font_family then font_text(entry[:value])
                  when :font_weight, :number then number_text(entry[:value])
                  when :duration then duration_text(entry[:value])
+                 when :line_height then entry[:value].is_a?(Numeric) ? number_text(entry[:value]) : length_text(entry[:value])
                  else entry[:value].is_a?(String) ? entry[:value] : :value_refused
                  end
           return text if text.is_a?(Symbol)

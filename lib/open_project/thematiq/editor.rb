@@ -19,8 +19,8 @@ module OpenProject
       VOCABULARY_RULES = [
         ["status", /\A(?:color-(?:error|warning|success|info|favorite)|component-status-badge-)/],
         ["links", /\A(?:color-link-|component-link-)/],
-        ["text", /\A(?:color-(?:text-light|primary-text|primary-light-hover|placeholder-)|component-(?:paragraph|ordered-list|unordered-list)-)/],
-        ["surfaces", /\A(?:color-(?:background-darker|surface)|component-(?:separator|content)-)/],
+        ["text", /\A(?:color-(?:text-light|primary-text|primary-light-hover|primary-light-text|placeholder-)|component-(?:paragraph|ordered-list|unordered-list)-)/],
+        ["surfaces", /\A(?:color-(?:background-darker|surface)|component-(?:separator|content|dashboard)-)/],
         ["focus", /\Acolor-focus/],
         ["radii", /\Aborder-radius-/],
         ["controls", /\A(?:color-button-|color-action-text|component-button-)/],

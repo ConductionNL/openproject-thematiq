@@ -143,6 +143,7 @@ module OpenProject
         when :font_family then font_token(value)
         when :font_weight then value.match?(/\A\d+\z/) ? { "$type" => "fontWeight", "$value" => value.to_i } : nil
         when :number then (number = exact_number(value)) ? { "$type" => "number", "$value" => number } : nil
+        when :line_height then (number = exact_number(value)) ? { "$type" => "number", "$value" => number } : length_token(value)
         when :duration then duration_token(value)
         end
       end
