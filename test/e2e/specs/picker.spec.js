@@ -22,8 +22,9 @@ test.describe("picker", () => {
   test("search narrows the list and says when nothing matches", async ({ page }) => {
     await page.goto(PICKER);
     const search = page.locator("#thematiq-search-form");
-    await search.getByLabel("Search design systems").fill("zuiddrecht");
-    await Promise.all([page.waitForURL(/q=zuiddrecht/), search.getByRole("button", { name: "Search", exact: true }).click()]);
+    // Two words, both required: "zuiddrecht" alone also finds Zuiddrecht College (vaartveld).
+    await search.getByLabel("Search design systems").fill("gemeente zuiddrecht");
+    await Promise.all([page.waitForURL(/q=gemeente/), search.getByRole("button", { name: "Search", exact: true }).click()]);
     await expect(page.locator('[data-test-selector="thematiq-count"]')).toHaveText(/1 of \d+ design systems/);
     await expect(page.locator(".thematiq-picker__name")).toHaveText(["Gemeente Zuiddrecht"]);
 
