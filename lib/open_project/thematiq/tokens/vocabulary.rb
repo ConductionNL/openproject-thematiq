@@ -241,6 +241,14 @@ module OpenProject
           "website-utility-height" => :length
         }.freeze
 
+        NOT_CARRIED = %w[
+          website-account-button-plain website-account-ground website-account-task-badge-padding
+          website-account-title-letter-spacing website-band-full-bleed website-footer-brand-column-width
+          website-footer-one-ground website-footer-text website-header-one-ground website-nav-bar-bleed
+          website-nav-current-shadow website-nav-item-display website-note-inverse-icon-shape
+          website-quick-tile-align website-record-cards website-record-trail-offset website-utility-justify
+        ].freeze
+
         # The thematiq names the roles are read from and written to. They are not vocabulary keys:
         # a file that names one of them in "vocabulary" is refused, so a value has one home.
         ROLE_NAMES = %w[
@@ -277,6 +285,12 @@ module OpenProject
 
         def keys
           KINDS.keys
+        end
+
+        # Keys thematiq's catalogue carries whose values fit no kind the plugin can check: on switches, layout
+        # keywords, shapes, calc() and shadows. A set that names one is still taken; the value is left out.
+        def not_carried
+          NOT_CARRIED
         end
 
         def kind(key)

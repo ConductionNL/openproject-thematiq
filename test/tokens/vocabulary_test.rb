@@ -90,6 +90,18 @@ class VocabularyTest < Minitest::Test
     assert_equal "bold", Validator.font_weight("Bold")
   end
 
+  # A key the plugin does not carry, such as an on switch, does not refuse the set: the value is left out.
+  def test_a_key_the_plugin_does_not_carry_is_left_out_not_refused
+    set = { "id" => "carry", "name" => "Carry", "tokens" => { "primary" => "#1a67a3" },
+            "vocabulary" => { "website-record-cards" => "on", "color-focus-ring" => "#143462" } }
+    token_set = OpenProject::Thematiq::Tokens::TokenSet.from_set(set, strict: true)
+
+    assert_equal({ "color-focus-ring" => "#143462" }, token_set.vocabulary)
+    assert_raises(OpenProject::Thematiq::Tokens::TokenSet::InvalidSet) do
+      OpenProject::Thematiq::Tokens::TokenSet.from_set(set.merge("vocabulary" => { "no-such-key" => "1" }), strict: true)
+    end
+  end
+
   # The catalogue from thematiq carries each set's own vocabulary. Every value passes, so no admin sees a refused value.
   def test_the_bundled_catalogue_carries_vocabulary_and_every_value_passes
     sets = OpenProject::Thematiq::Catalogue.bundled.sets
@@ -97,7 +109,7 @@ class VocabularyTest < Minitest::Test
     assert_operator sets.count { |token_set| token_set.vocabulary.any? }, :>, 60
     sets.each { |token_set| assert_empty token_set.rejected, token_set.id }
     raw = JSON.parse(File.read(OpenProject::Thematiq::Catalogue::FILE))["sets"].to_h { |set| [set["id"], set["vocabulary"] || {}] }
-    sets.each { |token_set| assert_equal (raw[token_set.id] || {}).keys.sort, token_set.vocabulary.keys.sort, token_set.id if raw.key?(token_set.id) }
+    sets.each { |token_set| assert_equal ((raw[token_set.id] || {}).keys - Vocabulary.not_carried).sort, token_set.vocabulary.keys.sort, token_set.id if raw.key?(token_set.id) }
   end
 
   def test_a_set_keeps_its_vocabulary_and_drops_what_fails

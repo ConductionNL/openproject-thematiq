@@ -13,8 +13,9 @@ class AssetsTest < Minitest::Test
 
   # The bundled sets whose first named font is not in the plugin: a system font, or a font the catalogue
   # does not mark redistributable. Their pages fall through the font stack. Measured on the vendored catalogue.
-  NOT_BUNDLED = %w[borne cunningham denhaag drechterland duo enkhuizen haarlem haarlemmermeer horstaandemaas lasuite nextcloud
-                   noaberkracht opencatalogi provincie-zuid-holland rotterdam stedebroec tilburg venray vng vught xxllnc zwolle].freeze
+  NOT_BUNDLED = %w[amsterdam baarn borne cunningham denhaag drechterland duo enkhuizen frankendesk haarlem haarlemmermeer
+                   horstaandemaas lasuite nextcloud noaberkracht opencatalogi openwoo provincie-zuid-holland rijkshuisstijl
+                   rotterdam sittard-geleen stedebroec tilburg utrecht venray vidar vng vught xxllnc zeeland zwolle].freeze
 
   def bundled = Assets.bundled
   def set(id) = Catalogue.bundled.find(id)
@@ -51,13 +52,13 @@ class AssetsTest < Minitest::Test
   # --- fonts ---
 
   def test_a_bundled_family_gets_font_face_rules_with_swap
-    css = bundled.font_face_css(set("amsterdam"))
+    css = bundled.font_face_css(set("groningen"))
 
     refute_empty css
     css.each_line(chomp: true) { |line| assert_match SAFE_FACE, line }
     assert_includes css, "font-family: 'Fira Sans'"
     assert_includes css, "url(/thematiq/fonts/fira-sans-latin-400-normal.woff2)"
-    assert_equal "Fira Sans", bundled.named_family(set("amsterdam"))
+    assert_equal "Fira Sans", bundled.named_family(set("groningen"))
     assert bundled.bundled_family?("Fira Sans")
   end
 
@@ -66,7 +67,7 @@ class AssetsTest < Minitest::Test
   end
 
   def test_the_mount_path_goes_in_front
-    assert_includes bundled.font_face_css(set("amsterdam"), root: "/openproject"), "url(/openproject/thematiq/fonts/"
+    assert_includes bundled.font_face_css(set("groningen"), root: "/openproject"), "url(/openproject/thematiq/fonts/"
   end
 
   def test_a_family_that_is_not_bundled_gets_no_rule
@@ -89,7 +90,7 @@ class AssetsTest < Minitest::Test
   def test_how_many_bundled_sets_get_their_named_font_from_the_plugin
     loaded, not_loaded = Catalogue.bundled.sets.partition { |token_set| bundled.bundled_family?(bundled.named_family(token_set)) }
 
-    assert_equal 67, loaded.size + not_loaded.size
+    assert_equal 78, loaded.size + not_loaded.size
     assert_equal (NOT_BUNDLED + OpenProject::Thematiq::Catalogue.own_ids).sort, not_loaded.map(&:id).sort
   end
 
@@ -126,7 +127,7 @@ class AssetsTest < Minitest::Test
   def test_a_set_whose_logo_is_not_redistributable_keeps_openprojects_logo
     assert_nil bundled.logo_url(set("amsterdam"))
     assert_nil bundled.logo_url(set("cunningham"))
-    assert_equal 15, Catalogue.bundled.sets.count { |token_set| bundled.logo_url(token_set) }
+    assert_equal 16, Catalogue.bundled.sets.count { |token_set| bundled.logo_url(token_set) }
   end
 
   def test_a_custom_set_keeps_the_logo_of_its_base

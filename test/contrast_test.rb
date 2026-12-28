@@ -104,7 +104,8 @@ class ContrastTest < Minitest::Test
   def test_the_sets_with_their_own_selected_entry_keep_it_on_their_menu
     own = Catalogue.bundled.sets.select { |token_set| Contrast.nav_selected(token_set.vocabulary, token_set) }
 
-    assert_equal %w[esdoornveen vaartveld warmtepompacademie wilgenboom zuiddrecht], own.map(&:id).sort
+    assert_equal %w[baarn commonground conduction-new esdoornveen officeeu proxyservices vaartveld warmtepompacademie wilgenboom
+                    zeeland zuiddrecht zuidwaard], own.map(&:id).sort
     own.each do |token_set|
       assert Contrast.nav_drawn?(token_set.vocabulary, token_set), token_set.id
       assert Contrast.nav_drawn?(token_set.dark_vocabulary, token_set.dark_tokens), "#{token_set.id}, dark"

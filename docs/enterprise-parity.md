@@ -10,7 +10,7 @@ The left column comes from reading OpenProject 17's source: `app/controllers/cus
 
 | Capability | Theirs | Ours | Status |
 |---|---|---|---|
-| Preset themes | Three colour themes: OpenProject, OpenProject Gray and OpenProject Navy Blue | 64 design systems from thematiq, checked live, plus those same three themes as design systems of the plugin's own making | The three: built, not checked live |
+| Preset themes | Three colour themes: OpenProject, OpenProject Gray and OpenProject Navy Blue | 75 design systems from thematiq, checked live, plus those same three themes as design systems of the plugin's own making | The three: built, not checked live |
 | Primary button colour | `primary-button-color` | The tokens `action` and `action-deep` | Built, not checked live |
 | Accent colour | `accent-color`, used for links and highlights | The token `link`. The token `accent` exists and no OpenProject variable uses it yet | Built, not checked live |
 | Header background | `header-bg-color` | The token `primary` | Built, measured live in an earlier round |
@@ -20,7 +20,7 @@ The left column comes from reading OpenProject 17's source: `app/controllers/cus
 | Corners | Not offered | The tokens `radius` and `radius-lg` | Built, more than theirs |
 | Font of the interface | Not offered | The token `font-family`, with 13 font families served by the plugin | Built, not checked live |
 | Sizes of top bar, menu, buttons, rows | Not offered | The geometry layer | Built, measured live in an earlier round |
-| Logo | Upload | A bundled logo for 15 of the 64 design systems. Upload for a custom design system: SVG, PNG, JPEG or WebP, with a second file for the coloured top bar | Built, not checked live |
+| Logo | Upload | A bundled logo for 16 of the 75 design systems. Upload for a custom design system: SVG, PNG, JPEG or WebP, with a second file for the coloured top bar | Built, not checked live |
 | Mobile logo | Upload | Upload for a custom design system, shown below 850 px | Built, not checked live |
 | Favicon | Upload | Upload for a custom design system: PNG, ICO or SVG | Built, not checked live |
 | Touch icon | Upload | Upload for a custom design system: PNG | Built, not checked live |

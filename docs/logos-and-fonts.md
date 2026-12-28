@@ -16,7 +16,7 @@ The plugin adds one static file handler to OpenProject. It answers for the files
 
 Only what the catalogue marks `"redistributable": true`. For the rest the plugin has no file, and never fetches one.
 
-- **Logos:** 15 of the 64 design systems. The other 49 keep OpenProject's logo.
+- **Logos:** 16 of the 75 design systems. The other 59 keep OpenProject's logo.
 - **Fonts:** 13 families: Barlow, Clear Sans, Figtree, Fira Sans, IBM Plex Sans, Inter, Lato, Lexend, Open Sans, Red Hat Text, Roboto, Source Sans 3 and Source Sans Pro. They are under the SIL Open Font License 1.1, and Clear Sans under Apache 2.0. `OFL.txt`, `OFL-inter.txt` and `APACHE-2.0.txt` sit next to the files.
 
 The files were copied from thematiq at the commit the catalogue names in `generated_from`.
@@ -29,7 +29,7 @@ The top bar has thematiq's header colour as its background where the design syst
 
 For the active design system, the plugin writes one `@font-face` rule per bundled file of each family in its font stack, with `font-display: swap`. Text shows at once in a fallback font and switches when the file has loaded.
 
-For 42 of the 64 design systems the first font in the stack ships with the plugin. For the other 22 it does not: a system font such as Arial, or a house font the catalogue does not mark as free to pass on. Those pages fall through the stack. Cunningham names Marianne first, which is not bundled, and Inter second, which is, so Cunningham renders in Inter.
+For 44 of the 75 design systems the first font in the stack ships with the plugin. For the other 31 it does not: a system font such as Arial, or a house font the catalogue does not mark as free to pass on. Those pages fall through the stack. Cunningham names Marianne first, which is not bundled, and Inter second, which is, so Cunningham renders in Inter.
 
 A custom design system can also load fonts you uploaded. An uploaded family replaces the bundled files of the same family.
 
