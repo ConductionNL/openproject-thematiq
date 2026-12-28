@@ -49,7 +49,8 @@ module OpenProject
         LENGTH_TYPES = %w[dimension number borderRadius borderWidth spacing sizing fontSizes other].freeze
         VOCABULARY_TYPES = {
           color: %w[color], length: LENGTH_TYPES, size: LENGTH_TYPES, font_family: %w[fontFamily fontFamilies],
-          font_weight: %w[fontWeight fontWeights number other], number: %w[number other], duration: %w[duration other]
+          font_weight: %w[fontWeight fontWeights number other], number: %w[number other], duration: %w[duration other],
+          line_height: %w[lineHeight lineHeights number dimension other]
         }.freeze
         TEXT_TYPES = %w[other].freeze
 

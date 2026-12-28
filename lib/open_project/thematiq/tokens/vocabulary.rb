@@ -93,11 +93,20 @@ module OpenProject
           "website-logo-width" => :length, "website-nav-current-color" => :color, "website-nav-current-in-line" => :number,
           "website-notice-background-color" => :color, "website-notice-border-color" => :color,
           "website-notice-border-width" => :length, "website-notice-color" => :color, "website-page-gutter" => :length,
-          "website-page-max-width" => :size, "website-page-title-line-height" => :number,
+          "website-page-max-width" => :size, "website-page-title-line-height" => :line_height,
           "website-page-title-size" => :length, "website-placeholder-background-color" => :color,
           "website-step-current-background-color" => :color, "website-step-current-color" => :color,
           "website-step-done-color" => :color, "website-step-done-mark-color" => :color, "website-step-marker-size" => :length,
-          "website-tab-current-color" => :color, "website-tab-line-color" => :color
+          "website-tab-current-color" => :color, "website-tab-line-color" => :color,
+          # Added with the catalogue of thematiq main 50973220 (workspace-demo#405).
+          "color-focus-ring" => :color, "color-primary-light-text" => :color,
+          "component-button-font-weight" => :font_weight,
+          "component-dashboard-card-header-border-style" => :border,
+          "component-heading-1-font-weight" => :font_weight, "component-heading-2-font-weight" => :font_weight,
+          "component-status-badge-neutral-background-color" => :color, "component-status-badge-neutral-color" => :color,
+          "login-brand-stripe-height" => :length, "website-button-padding-block" => :length,
+          "website-button-padding-inline" => :length, "website-card-border-color" => :color,
+          "website-control-border-color" => :color, "website-control-font-size" => :length
         }.freeze
 
         # The thematiq names the roles are read from and written to. They are not vocabulary keys:

@@ -23,7 +23,9 @@ module OpenProject
         DURATION = /\A(?:\d{1,5}(?:\.\d{1,3})?|\.\d{1,3})(?:ms|s)\z/
         RGB_TRIPLET = /\A(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\z/
         FILTER_FUNCTION = /\A(?:(?:brightness|contrast|grayscale|invert|opacity|saturate|sepia)\((?:\d{1,3}(?:\.\d{1,3})?|\.\d{1,3})%?\)|hue-rotate\(-?\d{1,3}(?:\.\d{1,3})?deg\))\z/
-        MAX_FILTERS = 6
+        # Eight: the usual recipe that recolours a black icon (brightness, saturate, invert, sepia, saturate,
+        # hue-rotate, brightness, contrast), which thematiq's conduction-new header icons use.
+        MAX_FILTERS = 8
         BORDER = /\A(\S{1,12})\s+(solid|dashed|dotted|double)\s+(.{1,80})\z/
         TEXT_TRANSFORMS = %w[none uppercase lowercase capitalize].freeze
         QUOTED_FAMILY = /\A(["'])([A-Za-z0-9 _.-]{1,60})\1\z/
@@ -109,6 +111,11 @@ module OpenProject
         # A plain number such as 1.15 or 6, for a ratio, an opacity or a line height.
         def number(value)
           plain(value, NUMBER)
+        end
+
+        # A line height: a plain number (1.25) or a length (52px), as CSS takes both.
+        def line_height(value)
+          number(value) || length(value)
         end
 
         # 100ms or 0.3s.

@@ -16,7 +16,8 @@ class VocabularyTest < Minitest::Test
   SAMPLES = {
     color: "rgba(54, 105, 165, 0.5)", length: "1.75rem", size: "1328px", font_family: "'Red Hat Display', sans-serif",
     font_weight: "600", number: "1.15", duration: "100ms", offset: "auto", rgb_triplet: "204, 0, 0",
-    filter: "brightness(0) invert(1)", border: "1px solid rgba(138, 146, 158, 0.25)", text_transform: "uppercase"
+    filter: "brightness(0) invert(1)", border: "1px solid rgba(138, 146, 158, 0.25)", text_transform: "uppercase",
+    line_height: "52px"
   }.freeze
 
   def full_vocabulary
@@ -67,7 +68,7 @@ class VocabularyTest < Minitest::Test
     { font_weight: ["0", "1001", "450.5", "heavy", "700;"], number: ["-1", "1e3", "1.2.3", "one"],
       duration: ["100", "-1s", "1min", "100 ms"], offset: ["auto auto", "calc(100% - 4px)"],
       rgb_triplet: ["256, 0, 0", "1, 2", "1, 2, 3, 4", "a, b, c"],
-      filter: ["blur(4px)", "url(#x)", "brightness(0) invert(1) " * 4, "brightness(1;)", "drop-shadow(0 0 1px red)"],
+      filter: ["blur(4px)", "url(#x)", "brightness(0) invert(1) " * 5, "brightness(1;)", "drop-shadow(0 0 1px red)"],
       border: ["1px solid", "1px groove red", "1px solid red; color: red", "9999px solid red", "1px solid url(x)"],
       text_transform: ["full-width", "upper"], size: ["99999px", "3vw"] }.each do |kind, values|
       values.each { |value| assert_nil Validator.public_send(kind, value), "#{kind} accepted #{value.inspect}" }
@@ -79,6 +80,11 @@ class VocabularyTest < Minitest::Test
     assert_equal "brightness(0) invert(1)", Validator.filter("Brightness(0)   INVERT(1)")
     assert_equal "none", Validator.filter("none")
     assert_equal "hue-rotate(-90deg)", Validator.filter("hue-rotate(-90deg)")
+    assert_equal "52px", Validator.line_height("52px")
+    assert_equal "1.25", Validator.line_height("1.25")
+    assert_nil Validator.line_height("normal;")
+    recolour = "brightness(0) saturate(100%) invert(23%) sepia(89%) saturate(530%) hue-rotate(181deg) brightness(90%) contrast(88%)"
+    assert_equal recolour, Validator.filter(recolour)
     assert_equal "1px solid #cfd5dd", Validator.border("1px   solid #CFD5DD")
     assert_equal "0", Validator.border("0")
     assert_equal "bold", Validator.font_weight("Bold")

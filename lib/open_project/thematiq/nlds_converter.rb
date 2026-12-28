@@ -166,7 +166,7 @@ module OpenProject
         value ? Entry.new(target: rule["target"], value:, how: "fallback-#{fallback['kind']}", source: fallback["from"]) : nil
       end
 
-      KINDS = %i[color length font_family number size duration border filter font_weight rgb_triplet text_transform].freeze
+      KINDS = %i[color length font_family number size duration border filter font_weight rgb_triplet text_transform line_height].freeze
 
       def usable?(value)
         KINDS.any? { |kind| Tokens::Validator.respond_to?(kind) && Tokens::Validator.public_send(kind, value.to_s[0, 400]) }

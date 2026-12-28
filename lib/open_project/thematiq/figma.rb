@@ -80,7 +80,8 @@ module OpenProject
       STUDIO_TYPES = { color: "color", length: "borderRadius", font_family: "fontFamilies" }.freeze
       # The same for the kinds of the vocabulary. A kind Tokens Studio has no type for is "other", CSS text.
       STUDIO_VOCABULARY_TYPES = { color: "color", length: "dimension", size: "dimension", font_family: "fontFamilies",
-                                  font_weight: "fontWeights", number: "number" }.freeze
+                                  font_weight: "fontWeights", number: "number",
+                                  line_height: "lineHeights" }.freeze
       LIGHT_SET = "thematiq/light"
       DARK_SET = "thematiq/dark"
 
