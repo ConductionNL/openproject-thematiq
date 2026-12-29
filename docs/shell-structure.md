@@ -155,12 +155,13 @@ Differences from the design:
 |---|---|---|
 | Width, item height, active item | CSS in the geometry layer | Built |
 | "Create work package" on top, in the design | Left out: the quick add button in the top bar has every work package type, on every page | Not built, on purpose |
-| Project switcher with initials and a "Project" label | The switcher is a view component, so a view override cannot reach it. Override the public `Header::ProjectSelectComponent#trigger_label` | Built |
+| Project switcher with the icon and the name of the kind of project | The switcher is a view component, so a view override cannot reach it. Override the public `Header::ProjectSelectComponent#trigger_label`. See "The kind of a project" below | Built |
 | Group titles (Plan, Collaborate) | The project menu is a flat list. Override `render_menu_node`: `super`, with a title row before the first item of a group. A fixed map says which item goes under which title | Built |
 | Count on Work packages | A menu item's `badge:` is a translation key. Override the private `badge_for`: `super` plus the number of open work packages the user may see. One count query per project page | Built |
 | Members and Project settings at the bottom | The same override puts a spacer row before the first of the two. Core already renders them last | Built |
 | Outline icons | CSS mask per item, for the twelve items the design draws | Built. Other items keep core's icon |
 | Submenus of the modules | No second level in the menu: the views of a module are pills on its page, see "The fixed menu" below | Built |
+| "All projects" in the project switcher | A first row in core's list, through `Header::Projects::NodeComponent#before_render`. It leads where core's "leave project" button leads: the same module for all projects, or Home where there is none. Not during a search | Built |
 | No breadcrumbs | `stylesheets/shell/37-breadcrumbs.css` hides them on every page, with the back link they turn into on a phone. The menu and the pills say where you are. A path inside a list, as for departments, stays | Built |
 | Collapse to a rail of icons | CSS on core's own collapsed state, see "The rail" below | Built |
 
@@ -245,6 +246,36 @@ The names stay in the page for a screen reader, and the script adds them as tool
 ### Differences from core
 
 - **No search field and no create button** from the submenus. The page of each module has its own create button, and "Show all" takes the place of the search.
+
+## The kind of a project
+
+An icon says what kind of project it is, on the button of the switcher, in its list and before the name in the projects table. In the switcher the kind is also text under the name. `Shell::ProjectKind` does it.
+
+In the projects table the text is in columns, so the name looks as core draws it:
+
+- **Kind** ("Scrum team", "Release train", "Project") is a column of the plugin, `Shell::ProjectKindColumn`, in core's own registry of columns. It is in the exports too.
+- **Way of working** ("Scrum", "SAFe", "PM²") is core's own column for the project attribute.
+
+Add them for one list with **Configure view**, or for every list in **Administration**, **Projects**, **Project lists**. They are not on by default, because which columns a list starts with is the administrator's setting.
+
+OpenProject knows three kinds, in `Project#workspace_type`: project, program and portfolio. How a team works is not something core records, so that comes from a project attribute.
+
+**To set it up**, an administrator makes a project attribute (**Administration**, **Projects**, **Project attributes**) of the type List, with the name **Way of working**. These values have an icon of their own; capitals, spaces and dashes do not matter:
+
+| Value | Label | Icon |
+|---|---|---|
+| Scrum | Scrum team | Two arrows in a circle |
+| Kanban | Kanban team | Columns |
+| SAFe, Release train, Agile release train | Release train | Train |
+| Waterfall | Project · Waterfall | Steps |
+| PM² | Project · PM² | Compass |
+| PM²-Agile | Project · PM²-Agile | Route |
+| PRINCE2 | Project · PRINCE2 | Flag |
+| Task list | Simple project | Checklist |
+
+Any other value shows as text after the label, with the icon of a project. Without the attribute, or without a value, core's kind shows. A portfolio stays a portfolio, and a program is a release train only with SAFe. The plugin never makes or changes the attribute, and guesses nothing from modules or names.
+
+Core's rights hold: `ProjectCustomField.visible` and the permission "View project attributes" decide who gets the value. Someone without them sees core's kind. The values are read in one go per request, not per project.
 
 ## Home and My page as one page
 
@@ -361,6 +392,8 @@ None. `override_core_views!` is not called, and the plugin ships no file under `
 | `frontend/src/global_styles/layout/_main_menu.sass` | The fixed menu: the rules that hide and show rows in the `open` and `closed` states, which the CSS undoes | Checksum in `core_guard.rb` |
 | `app/components/open_project/common/submenu_component.html.erb` and `.sass` | The pills: the classes of the links and group titles in a module's frame | Checksum in `core_guard.rb` |
 | `frontend/src/app/core/main-menu/main-menu-toggle.service.ts`, `frontend/src/app/shared/components/resizer/resizer/main-menu-resizer.component.ts` | The rail: the class `hidden-navigation`, the key in the browser's storage and the button on the edge | Checksum in `core_guard.rb` |
+| `app/components/header/projects/node_component.rb`, `app/views/header/projects/index.html.erb` | "All projects" in the switcher's list | Checksum in `core_guard.rb` |
+| `app/helpers/header/projects_helper.rb`, `app/helpers/sort_helper.rb`, `app/components/projects/row_component.rb`, `app/models/project_custom_field.rb` | `Shell::ProjectKind`, part `project_kinds` | Checksum in `core_guard.rb` |
 | Eight files of core's create dialog and create actions, listed under `create_dialog` in `core_guard.rb` | `Shell::CreateDialog`: the script and `stylesheets/shell/70-create-modal.css` | Checksum in `core_guard.rb`; the script is not rendered when one differs |
 | `app/components/header/project_select_component.rb` and `.html.erb` | `Shell::ProjectMenu::Switcher#trigger_label`, which the template prints inside the button | Checksum in `core_guard.rb` |
 
@@ -394,6 +427,7 @@ You notice it in one of three ways: `script/check-core.rb` exits 1, the log says
    - For `lib/open_project/thematiq/shell/home.rb`: compare core's `homescreen/index.html.erb` with `app/views/thematiq/shell/home.html.erb`. Whatever core's view renders, the plugin's must render too. While this part is off, Home and My page are two pages again and "My page" is back in the menus.
    - For `stylesheets/shell/30-fixed-menu.css` and the script: a row with a submenu is still `li` with `div.main-item-wrapper` and `ul.main-menu--children`, and a module's frame still uses the `op-submenu--*` classes.
    - For `stylesheets/shell/35-menu-rail.css`: a collapsed menu still puts `hidden-navigation` on `#main`.
+   - For `lib/open_project/thematiq/shell/project_kind.rb`: `project_node_label` still returns the name of a row in the switcher, and `name_link_section` and `workspace_type_badge` still make the Name column.
 3. If they hold, nothing in the plugin needs to change. Update the checksum and `CORE_VERSION` in `core_guard.rb`.
 4. If one moved, change the override to fit, then update the checksum.
 5. Start the instance and compare the top bar with the design, with `spike/pixdiff.py`.

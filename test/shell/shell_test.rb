@@ -130,13 +130,6 @@ class ShellTest < Minitest::Test
     assert_nil menu.group_for(:an_item_of_another_plugin)
   end
 
-  def test_project_initials
-    assert_equal "NR", Shell::ProjectMenu.initials("Northwind rollout Lyon")
-    assert_equal "D", Shell::ProjectMenu.initials("demo")
-    assert_equal "2A", Shell::ProjectMenu.initials("(2026) audit")
-    assert_equal "", Shell::ProjectMenu.initials(nil)
-  end
-
   def test_every_guarded_part_names_files_with_a_checksum
     Shell::CoreGuard::PARTS.each_value do |paths|
       assert_empty paths - Shell::CoreGuard::FILES.keys

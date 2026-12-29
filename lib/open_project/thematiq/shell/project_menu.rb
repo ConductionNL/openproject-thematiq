@@ -14,6 +14,8 @@ module OpenProject
       #   lib/redmine/menu_manager/menu_helper.rb               (render_menu, render_menu_node,
       #                                                          render_menu_toggler, badge_for)
       #   app/components/header/project_select_component.rb     (trigger_label)
+      #   app/components/header/projects/node_component.rb     (a row of the switcher's list)
+      #   app/views/header/projects/index.html.erb             (the list, one node after the other)
       # CoreGuard holds their checksums. Shell.install! skips this module when they differ.
       #
       # The menu has one level, in a project and outside one. Core still renders the submenu of a module inside
@@ -54,6 +56,9 @@ module OpenProject
 
           component = ::Header::ProjectSelectComponent
           component.prepend(Switcher) unless component.ancestors.include?(Switcher)
+
+          node = ::Header::Projects::NodeComponent
+          node.prepend(AllProjects) unless node.ancestors.include?(AllProjects)
         end
 
         # :plan, :together, :bottom or nil. Wiki items are named after their page, "wiki-<slug>".
@@ -63,11 +68,6 @@ module OpenProject
 
           name = "wiki" if name.start_with?("wiki-")
           GROUPS.find { |_, names| names.include?(name) }&.first
-        end
-
-        # "Northwind rollout Lyon" gives "NR".
-        def self.initials(name)
-          name.to_s.split(/\s+/).first(2).filter_map { |word| word[/[[:alnum:]]/] }.join.upcase
         end
 
         module Helper
@@ -131,20 +131,40 @@ module OpenProject
           end
         end
 
-        # The project switcher button: initials, a "Project" label and the name. Outside a project there is no label.
-        # The initials are there too, because they are all the collapsed menu shows.
+        # "All projects" as the first row of the switcher's list. It leads where core's "leave project" button leads: the
+        # same module for all projects, with the global menu, or Home for a module that has no such page.
+        # A search is for a project by name, so the row steps aside then.
+        module AllProjects
+          def before_render
+            super
+            return if @query_terms.any? || !@component.is_a?(Primer::Alpha::TreeView)
+            return if ::RequestStore.store[:thematiq_all_projects]
+
+            ::RequestStore.store[:thematiq_all_projects] = true
+            @component.with_leaf(label: thematiq_all_projects_label, select_variant: :none, current: @current_project_id.nil?,
+                                 href: helpers.home_path(jump: @jump.presence || "projects"),
+                                 data: { test_selector: "thematiq-all-projects" })
+          end
+
+          private
+
+          def thematiq_all_projects_label
+            text = helpers.tag.span(I18n.t("header.project_select_component.all_projects"), class: "thematiq-kind-row__text")
+            helpers.tag.span(helpers.safe_join([ProjectKind.tile(:all), text]), class: "thematiq-kind-row")
+          end
+        end
+
+        # The project switcher button: the icon of the kind of project, the kind and the name.
         module Switcher
           def trigger_label
-            name = super
-            label = helpers.tag.span(I18n.t("thematiq.shell.project_menu.project"), class: "thematiq-project--label") if @current_project
+            kind = ProjectKind.for(@current_project) if @current_project
+            name = helpers.tag.strong(super, class: "thematiq-project--name")
+            label = helpers.tag.span(kind.label, class: "thematiq-project--label") if kind
 
             helpers.safe_join(
               [
-                helpers.tag.span(ProjectMenu.initials(name), class: "thematiq-project--initials", "aria-hidden": "true"),
-                helpers.tag.span(
-                  helpers.safe_join([label, helpers.tag.strong(name, class: "thematiq-project--name")].compact),
-                  class: "thematiq-project--text"
-                )
+                ProjectKind.tile(kind ? kind.key : :all),
+                helpers.tag.span(helpers.safe_join([label, name].compact), class: "thematiq-project--text")
               ]
             )
           end

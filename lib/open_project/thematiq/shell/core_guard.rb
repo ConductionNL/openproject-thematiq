@@ -11,7 +11,7 @@ module OpenProject
       # When OpenProject changes one of these files, the check fails and the helper overrides
       # switch themselves off. Read the new core file, adjust the shell, then update the checksum.
       module CoreGuard
-        # The checksums are those of 17.9.1; 17.9.2, 17.9.8 and 17.9.12 have the same 45 files, byte for byte.
+        # The checksums are those of 17.9.1; 17.9.2, 17.9.8 and 17.9.12 have the same 51 files, byte for byte.
         CORE_VERSION = "17.9.1 to 17.9.12"
 
         FILES = {
@@ -77,6 +77,21 @@ module OpenProject
           # from the button on the edge of the menu.
           "frontend/src/app/shared/components/resizer/resizer/main-menu-resizer.component.ts" =>
             "3b72f1482bf8d96a0a70aeb1c47a3e5379005b3df95bae14d1c8095e5e017c90",
+          # ProjectKind overrides project_node_label and show_workspace_type_badge? for the list of the switcher,
+          "app/components/header/projects/node_component.rb" =>
+            "b665468020a5fe0088f32c004a4e536cf526d8915d61d51e2b7474ef50f58601",
+          "app/views/header/projects/index.html.erb" =>
+            "4fdbd74fc05a5c39228aaf7c889569ff319a761e3e9cf191e9499f22a9703904",
+          "app/helpers/sort_helper.rb" =>
+            "9e073e8d9f2956d0daac6dd8a0a34e659d2f3e52342fb7770facd5c3ac7fd656",
+          "app/helpers/header/projects_helper.rb" =>
+            "4d4b3022dca385d5473718d0f06e57f0784953e8a946b1733d81161de89b0e6d",
+          # name_link_section and workspace_type_badge for the projects table,
+          "app/components/projects/row_component.rb" =>
+            "67db986ee0671b0cb1bcad3c1031490d0f4770c7890236d361f97d1ca68a19c9",
+          # and reads the attribute "Way of working" through ProjectCustomField.visible.
+          "app/models/project_custom_field.rb" =>
+            "9cbe6879717291a303b45e92a1f32e6c106604f92251b218060ea0f49af3a6f3",
           # The fixed menu hides core's nested list and draws its links on the page. It leans on the classes this
           # controller toggles (open and closed, on the list and on the row),
           "frontend/src/stimulus/controllers/dynamic/menus/main.controller.ts" =>
@@ -176,13 +191,22 @@ module OpenProject
             "lib/redmine/menu_manager/menu_helper.rb",
             "app/components/header/project_select_component.rb",
             "app/components/header/project_select_component.html.erb",
+            "app/components/header/projects/node_component.rb",
+            "app/views/header/projects/index.html.erb",
             "app/views/layouts/base.html.erb",
             "frontend/src/stimulus/controllers/dynamic/menus/main.controller.ts",
             "frontend/src/global_styles/layout/_main_menu.sass",
             "app/components/open_project/common/submenu_component.html.erb",
             "app/components/open_project/common/submenu_component.sass",
             "frontend/src/app/core/main-menu/main-menu-toggle.service.ts",
-            "frontend/src/app/shared/components/resizer/resizer/main-menu-resizer.component.ts"
+            "frontend/src/app/shared/components/resizer/resizer/main-menu-resizer.component.ts",
+            "app/models/project_custom_field.rb"
+          ],
+          project_kinds: [
+            "app/helpers/header/projects_helper.rb",
+            "app/helpers/sort_helper.rb",
+            "app/components/projects/row_component.rb",
+            "app/models/project_custom_field.rb"
           ],
           home: [
             "app/controllers/homescreen_controller.rb",
