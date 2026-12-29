@@ -24,6 +24,7 @@
 .op-app-header .thematiq-account-menu.is-open .thematiq-account-menu--button { background: var(--thematiq-bar-fill); }
 .op-app-header .thematiq-account-menu--button:focus-visible { outline: 2px solid var(--thematiq-on-bar); outline-offset: 2px; }
 .thematiq-account-menu--chevron { flex: none; fill: currentColor; transition: transform var(--thematiq-v-animation-quick, 100ms); }
+@media (prefers-reduced-motion: reduce) { .thematiq-account-menu--chevron { transition: none; } }
 .thematiq-account-menu.is-open .thematiq-account-menu--chevron { transform: rotate(180deg); }
 .thematiq-account-menu--avatar { display: flex; }
 .thematiq-account-menu--avatar .op-avatar { width: 38px; height: 38px; line-height: 38px; border-radius: 50%; font-size: 14px; font-weight: 700; }

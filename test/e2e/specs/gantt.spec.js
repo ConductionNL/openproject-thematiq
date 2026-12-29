@@ -27,25 +27,24 @@ function token(page, name) {
 }
 
 test.describe("Gantt page", () => {
-  test("the chips, the actions and the view switch of the board", async ({ page }) => {
+  test("the pills, the actions and the view switch of the board", async ({ page }) => {
     await openGantt(page);
-    const chips = page.locator(".thematiq-gantt__chips a");
-    await expect(chips.first()).toHaveText(/^All open\s*\d+$/);
-    await expect(chips.first()).toHaveAttribute("aria-current", "page");
+    const views = page.locator("[data-test-selector=thematiq-views]");
+    await expect(views.getByRole("link", { name: "All open" })).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("button", { name: "Export PDF" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Today" })).toBeVisible();
 
-    const views = page.getByRole("group", { name: "View" });
-    await expect(views.getByRole("link", { name: "Gantt" })).toHaveAttribute("aria-current", "page");
-    await expect(views.getByRole("link", { name: "Table" })).toHaveAttribute("href", new RegExp(`/projects/${config.project}/work_packages`));
+    const modules = page.getByRole("group", { name: "View", exact: true });
+    await expect(modules.getByRole("link", { name: "Gantt" })).toHaveAttribute("aria-current", "page");
+    await expect(modules.getByRole("link", { name: "Table" })).toHaveAttribute("href", new RegExp(`/projects/${config.project}/work_packages`));
     // Core's three zoom buttons make way for the list, which presses them.
     await expect(page.locator("#work-packages-timeline-zoom-in-button")).toBeHidden();
 
-    const milestones = page.getByRole("link", { name: "Milestones only" });
+    const milestones = views.getByRole("link", { name: "Milestones" });
     if (await milestones.count()) {
       await milestones.click();
       await expect(page).toHaveURL(/name=milestones/);
-      await expect(page.getByRole("link", { name: "Milestones only" })).toHaveAttribute("aria-current", "page");
+      await expect(views.getByRole("link", { name: "Milestones" })).toHaveAttribute("aria-current", "page");
     }
   });
 
@@ -110,7 +109,7 @@ test.describe("Gantt page at 390 px", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
   // Core shows cards without a timeline on a phone, so Today, the zoom list and the legend step aside.
-  test("the row of chips stays on the screen; the timeline's controls step aside with the timeline", async ({ page }) => {
+  test("the bar stays on the screen; the timeline's controls step aside with the timeline", async ({ page }) => {
     await openGantt(page);
     await expect(page.locator("body")).toHaveAttribute("data-tq-gantt-timeline", "off");
     const bar = await page.locator("[data-test-selector=thematiq-gantt-bar]").boundingBox();

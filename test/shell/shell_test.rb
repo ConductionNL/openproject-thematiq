@@ -201,12 +201,16 @@ class ShellTest < Minitest::Test
     refute_includes script, "<!--"
   end
 
-  def test_the_nested_menu_only_applies_while_the_overrides_are_on
-    css = File.read(File.expand_path("../../stylesheets/shell/30-nested-menu.css", __dir__)).gsub(%r{/\*.*?\*/}m, "")
-    selectors = css.gsub(/@media[^{]*\{/, "").scan(/([^{}]+)\{/).flatten.flat_map { |list| split_selectors(list) }
+  def test_the_fixed_menu_only_applies_while_the_overrides_are_on
+    %w[30-fixed-menu.css].each do |name|
+      css = File.read(File.expand_path("../../stylesheets/shell/#{name}", __dir__)).gsub(%r{/\*.*?\*/}m, "")
+      selectors = css.gsub(/@media[^{]*\{/, "").scan(/([^{}]+)\{/).flatten.flat_map { |list| split_selectors(list) }
 
-    refute_empty selectors
-    selectors.each { |selector| assert_includes selector, "#main-menu:has(.thematiq-project--initials)", selector }
+      refute_empty selectors
+      # The pills are the script's own markup, which only exists next to the fixed menu.
+      selectors.reject { |selector| selector.include?(".thematiq-views") }
+               .each { |selector| assert_includes selector, ".thematiq-nav-fixed", "#{name}: #{selector}" }
+    end
   end
 
   private

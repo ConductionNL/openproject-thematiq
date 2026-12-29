@@ -1,0 +1,22 @@
+/* openproject-thematiq, shell layer: no breadcrumbs above the title.
+ *
+ * The menu shows the project and the module, and the pills show the view, so the breadcrumbs say it all twice.
+ * Both kinds go: the page header of the server's pages and the Angular one of the work package pages, with the
+ * back link they turn into on a phone. A path inside a list (departments, hierarchy items) stays: it is the only
+ * way back up there.
+ */
+
+.PageHeader-breadcrumbs,
+.PageHeader-parentLink,
+.op-breadcrumbs > nav { display: none !important; /* core's own utility classes carry !important */ }
+
+@media (min-width: 1012px) {
+  .PageHeader-contextBar,
+  .op-breadcrumbs { display: none; }
+}
+
+/* Below 1012 px the button that opens the menu sits in this row, so the row stays. */
+@media (max-width: 1011.98px) {
+  .PageHeader-contextBar,
+  .op-breadcrumbs { min-height: 28px; }
+}

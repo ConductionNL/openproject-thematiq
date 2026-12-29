@@ -108,7 +108,7 @@ test.describe("vocabulary", () => {
     await applySet(page, id);
 
     await page.goto(`/projects/${require("../support/env").config.project}/work_packages`);
-    const selected = page.locator("#main-menu .op-submenu--item-action.selected").first();
+    const selected = page.locator("#main-menu .main-item-wrapper > a.selected").first();
     await expect(selected).toHaveCSS("color", "rgb(163, 0, 0)");
     // A 16% wash of the red over the white menu: a light red, not the primary light.
     const wash = await selected.evaluate((el) => getComputedStyle(el).backgroundColor);

@@ -30,7 +30,7 @@ module OpenProject
       render_on :view_layouts_mailer_html_before_content, partial: "thematiq/hooks/mail_header"
       render_on :view_layouts_mailer_html_after_content, partial: "thematiq/hooks/mail_footer"
 
-      # The end of the body: the script of the two-layer project menu.
+      # The end of the body: the script of the fixed menu and its pills.
       render_on :view_layouts_base_body_bottom, partial: "thematiq/shell/body_bottom"
 
       # The sign-in page as Nextcloud draws it: the logo above the card and the lines around it. See Shell::SignIn.

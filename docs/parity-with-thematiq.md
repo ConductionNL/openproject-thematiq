@@ -227,7 +227,7 @@ Size is for the work still to do: S is under a day of agent work, M is a few day
 | `acc-dark-mode` | Offer a dark mode of the house style | `specs/dark-mode` | in plugin | #27, #66: the dark block of a set reaches OpenProject's dark theme |  |
 | `acc-dark-generate-cli` | Regenerate the dark variants from the command line after changing sets | `specs/dark-mode` | in plugin | #78: `rake thematiq:dark` checks every dark block. The plugin generates no dark values itself: they come with the catalogue |  |
 | `acc-focus-indicators` | Show visible focus indicators in the house style's colours | `specs/css-architecture` | in plugin | #58: the focus ring takes the set's focus colour, checked in `vocabulary.spec.js` |  |
-| `acc-reduced-motion` | Respect a user's preference for reduced motion | `specs/dark-mode` | in plugin | The plugin's one animation, the nested menu, stops under reduced motion (`stylesheets/shell/30-nested-menu.css`) |  |
+| `acc-reduced-motion` | Respect a user's preference for reduced motion | `specs/dark-mode` | in plugin | The plugin's one animation, the chevron of the account menu, stops under reduced motion (`stylesheets/shell/15-account-menu.css`) |  |
 | `acc-keyboard-admin` | Operate the whole theming settings page with the keyboard alone | `specs/admin-panel-accessibility` | in plugin | Native controls throughout. Checked with axe and by keyboard in the end-to-end suite (#37, #49) |  |
 | `acc-vocabulary-audit` | Check that a house style defines the full token vocabulary so nothing falls back to an unreadable default | `changes/archive/2026-10-09-token-set-vocabulary-audit` | in plugin | `lib/open_project/thematiq/tokens/token_set.rb`: a missing or refused role falls back and is listed |  |
 

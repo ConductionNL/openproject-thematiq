@@ -1,4 +1,4 @@
-// The shared shell: the two-layer project menu, the row of tiles, the merged Home, and the sizes of the canon.
+// The shared shell: the fixed menu, the row of tiles, the merged Home, and the sizes of the canon.
 const { test, expect } = require("@playwright/test");
 const { config } = require("../support/env");
 
@@ -10,25 +10,51 @@ async function openWorkPackages(page) {
 }
 
 test.describe("shell", () => {
-  test("the project menu opens the current module in place", async ({ page }) => {
+  test("the menu has one level and the views of the module are pills on its page", async ({ page }) => {
     await openWorkPackages(page);
     const menu = page.locator("#main-menu");
-    await expect(menu.getByRole("button", { name: "Collapse Work packages" })).toHaveAttribute("aria-expanded", "true");
-    const current = menu.locator('[aria-current="page"]');
-    await expect(current.filter({ hasText: "All open" })).toHaveCount(1);
-    await expect(menu.getByRole("link", { name: "All open" })).toBeVisible();
+    const names = () => menu.locator(".menu_root > li[data-name]").evaluateAll((rows) => rows.map((row) => row.dataset.name));
+    const before = await names();
+    await expect(menu.locator(".op-submenu--item-action:visible")).toHaveCount(0);
+    await expect(menu.locator(".toggler")).toHaveCount(0);
 
-    // Another module opens by keyboard and says so.
-    const gantt = menu.getByRole("button", { name: "Expand Gantt charts" });
-    await expect(gantt).toHaveAttribute("aria-expanded", "false");
-    const sub = await gantt.getAttribute("aria-controls");
-    await gantt.focus();
-    await page.keyboard.press("Enter");
-    const open = menu.getByRole("button", { name: "Collapse Gantt charts" });
-    await expect(open).toHaveAttribute("aria-expanded", "true");
-    await expect(open).toBeFocused();
-    await expect(page.locator(`#${sub}`)).toBeVisible();
-    await expect(page).toHaveURL(new RegExp(`${WORK_PACKAGES}$`));
+    const pills = page.locator("[data-test-selector=thematiq-views]");
+    await expect(pills.locator('[aria-current="page"]')).toHaveText("All open");
+    await pills.getByRole("link", { name: "Overdue" }).click();
+    await expect(pills.locator('[aria-current="page"]')).toHaveText("Overdue");
+    expect(await names(), "the menu stays the same").toEqual(before);
+  });
+
+  test("no page has breadcrumbs", async ({ page }) => {
+    for (const path of ["/projects", "/projects/demo-project/work_packages", "/projects/demo-project/settings/general", "/admin/thematiq"]) {
+      await page.goto(path);
+      await expect(page.locator(".PageHeader-title, .toolbar-container").first()).toBeVisible();
+      await expect(page.locator(".PageHeader-breadcrumbs:visible, .PageHeader-parentLink:visible, .op-breadcrumbs nav:visible"), path).toHaveCount(0);
+    }
+  });
+
+  test("Home is a page of the global menu", async ({ page }) => {
+    await page.goto("/projects");
+    await page.locator("#main-menu").getByRole("link", { name: "Home" }).click();
+    await expect(page.locator(".thematiq-home")).toBeVisible();
+    await expect(page.locator('#main-menu li[data-name="home"] a')).toHaveAttribute("aria-current", "page");
+    await expect(page.locator('#main-menu li[data-name="projects"]')).toBeVisible();
+    await expect(page.locator("#projects-menu")).toContainText("All projects");
+  });
+
+  test("Notifications keeps the menu and shows its filters as pills", async ({ page }) => {
+    await page.goto("/notifications");
+    await expect(page.locator('#main-menu li[data-name="projects"]')).toBeVisible();
+    await expect(page.locator("[data-test-selector=thematiq-views]").getByRole("link", { name: "Mentioned" })).toBeVisible();
+  });
+
+  test("Save as pill opens OpenProject's own Save as", async ({ page }) => {
+    await openWorkPackages(page);
+    await page.getByRole("button", { name: "Save as pill" }).click();
+    await expect(page.locator(".spot-modal, .op-modal").getByText("Save as")).toBeVisible();
+    await page.goto("/projects");
+    await page.getByRole("button", { name: "Save as pill" }).click();
+    await expect(page.locator("#content").getByRole("button", { name: "Save", exact: true })).toBeVisible();
   });
 
   // The dossiq bar: the brand block, the app switcher, the search in the middle, the buttons, no tiles and no quick add.
@@ -101,7 +127,7 @@ test.describe("shell", () => {
     expect((await size(".op-logo")).width, "brand block").toBe(237);
     expect((await size("#main-menu")).width, "sidebar").toBe(264);
     expect((await size("#main-menu .main-item-wrapper")).height, "nav item").toBe(42);
-    expect((await size("#main-menu .op-submenu--item-action")).height, "level two").toBe(36);
+    expect((await size(".thematiq-views__pill")).height, "pill").toBe(36);
     // The Create button of the work package toolbar, OpenProject's own class for a primary button.
     const create = page.locator("button.button.-primary.add-work-package");
     await expect(create).toBeVisible();

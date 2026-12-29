@@ -82,7 +82,7 @@
 
 /* ---------- The list: group titles, count, bottom items ---------- */
 
-/* A column, so the spacer can push the bottom items down. 30-nested-menu.css keeps the list in
+/* A column, so the spacer can push the bottom items down. 30-fixed-menu.css keeps the list in
  * view in core's "closed" state too. */
 #main-menu ul.menu_root:has(> .thematiq-nav-group, > .thematiq-nav-spacer) { display: flex; flex-direction: column; }
 

@@ -57,7 +57,8 @@ module OpenProject
             super
             return if performed? || !User.current.logged?
 
-            render "thematiq/shell/home", layout: "no_menu"
+            # In core's own layout for this page, so Home is a page of the global menu like any other.
+            render "thematiq/shell/home", layout: "global"
           end
         end
 
