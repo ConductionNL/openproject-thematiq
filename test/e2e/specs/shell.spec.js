@@ -57,6 +57,22 @@ test.describe("shell", () => {
     await expect(page.locator("#content").getByRole("button", { name: "Save", exact: true })).toBeVisible();
   });
 
+  test("the menu collapses to a rail of icons and stays that way", async ({ page }) => {
+    await openWorkPackages(page);
+    const width = () => page.locator("#main-menu").evaluate((el) => el.getBoundingClientRect().width);
+    const toggle = page.locator(".main-menu--navigation-toggler");
+    await toggle.click();
+    await expect.poll(width).toBe(68);
+    // The names are out of sight, not gone.
+    const boards = page.locator("#main-menu").getByRole("link", { name: "Boards" });
+    await expect(boards).toBeVisible();
+    await expect(boards).toHaveAttribute("title", "Boards");
+    await page.reload();
+    await expect.poll(width).toBe(68);
+    await toggle.click();
+    await expect.poll(width).toBe(264);
+  });
+
   // The dossiq bar: the brand block, the app switcher, the search in the middle, the buttons, no tiles and no quick add.
   test("the top bar is the dossiq bar", async ({ page }) => {
     await openWorkPackages(page);

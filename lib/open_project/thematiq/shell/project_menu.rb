@@ -18,7 +18,8 @@ module OpenProject
       #
       # The menu has one level, in a project and outside one. Core still renders the submenu of a module inside
       # its li; stylesheets/shell/30-fixed-menu.css hides it, and the script below shows its links as pills on
-      # the page of the module.
+      # the page of the module. Collapsed, the menu is a rail of icons (stylesheets/shell/35-menu-rail.css): the
+      # state, the button and where it is kept are core's.
       module ProjectMenu
         # Which title an item goes under. This only decides where a title is drawn.
         # An item that is not listed stays in the group of the item before it.
@@ -130,22 +131,18 @@ module OpenProject
           end
         end
 
-        # The project switcher button: initials, a "Project" label and the name.
+        # The project switcher button: initials, a "Project" label and the name. Outside a project there is no label.
+        # The initials are there too, because they are all the collapsed menu shows.
         module Switcher
           def trigger_label
             name = super
-            return name if @current_project.nil?
+            label = helpers.tag.span(I18n.t("thematiq.shell.project_menu.project"), class: "thematiq-project--label") if @current_project
 
             helpers.safe_join(
               [
                 helpers.tag.span(ProjectMenu.initials(name), class: "thematiq-project--initials", "aria-hidden": "true"),
                 helpers.tag.span(
-                  helpers.safe_join(
-                    [
-                      helpers.tag.span(I18n.t("thematiq.shell.project_menu.project"), class: "thematiq-project--label"),
-                      helpers.tag.strong(name, class: "thematiq-project--name")
-                    ]
-                  ),
+                  helpers.safe_join([label, helpers.tag.strong(name, class: "thematiq-project--name")].compact),
                   class: "thematiq-project--text"
                 )
               ]

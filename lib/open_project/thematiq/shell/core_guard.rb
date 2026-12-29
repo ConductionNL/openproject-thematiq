@@ -11,7 +11,7 @@ module OpenProject
       # When OpenProject changes one of these files, the check fails and the helper overrides
       # switch themselves off. Read the new core file, adjust the shell, then update the checksum.
       module CoreGuard
-        # The checksums are those of 17.9.1; 17.9.2, 17.9.8 and 17.9.12 have the same 43 files, byte for byte.
+        # The checksums are those of 17.9.1; 17.9.2, 17.9.8 and 17.9.12 have the same 45 files, byte for byte.
         CORE_VERSION = "17.9.1 to 17.9.12"
 
         FILES = {
@@ -71,6 +71,12 @@ module OpenProject
             "8fd803f931972c6fbec7bd9ac8d927d6bbd414b1e12aa4c44018a229dd13ca0f",
           "app/components/header/project_select_component.html.erb" =>
             "04bbbc96f85f3e37ce71eeafa4cd72f87da2da1098601b3a25e98f65eb1716e5",
+          # Core keeps whether the menu is collapsed and sets hidden-navigation, which the rail of icons goes by,
+          "frontend/src/app/core/main-menu/main-menu-toggle.service.ts" =>
+            "85a5f98b008f3c834e7ad15ee1fa0c3f0ca2246421058954da1504c04bdd58f4",
+          # from the button on the edge of the menu.
+          "frontend/src/app/shared/components/resizer/resizer/main-menu-resizer.component.ts" =>
+            "3b72f1482bf8d96a0a70aeb1c47a3e5379005b3df95bae14d1c8095e5e017c90",
           # The fixed menu hides core's nested list and draws its links on the page. It leans on the classes this
           # controller toggles (open and closed, on the list and on the row),
           "frontend/src/stimulus/controllers/dynamic/menus/main.controller.ts" =>
@@ -174,7 +180,9 @@ module OpenProject
             "frontend/src/stimulus/controllers/dynamic/menus/main.controller.ts",
             "frontend/src/global_styles/layout/_main_menu.sass",
             "app/components/open_project/common/submenu_component.html.erb",
-            "app/components/open_project/common/submenu_component.sass"
+            "app/components/open_project/common/submenu_component.sass",
+            "frontend/src/app/core/main-menu/main-menu-toggle.service.ts",
+            "frontend/src/app/shared/components/resizer/resizer/main-menu-resizer.component.ts"
           ],
           home: [
             "app/controllers/homescreen_controller.rb",

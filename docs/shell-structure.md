@@ -162,6 +162,7 @@ Differences from the design:
 | Outline icons | CSS mask per item, for the twelve items the design draws | Built. Other items keep core's icon |
 | Submenus of the modules | No second level in the menu: the views of a module are pills on its page, see "The fixed menu" below | Built |
 | No breadcrumbs | `stylesheets/shell/37-breadcrumbs.css` hides them on every page, with the back link they turn into on a phone. The menu and the pills say where you are. A path inside a list, as for departments, stays | Built |
+| Collapse to a rail of icons | CSS on core's own collapsed state, see "The rail" below | Built |
 
 Which items a user sees is still core's decision. The overrides add rows around the items that `first_level_menu_items_for` and `render_menu_node` let through. A user who may not see Members gets no Members row, and no spacer.
 
@@ -234,6 +235,12 @@ So mechanism 1 and mechanism 2 come down to the same move: read the links in cor
 | One work package on its own page | No pills: it is not a list |
 
 Administration and My account keep their own menus, because they are areas of their own. Their second level shows as pills too.
+
+### The rail
+
+Core collapses the menu to nothing. `stylesheets/shell/35-menu-rail.css` keeps a rail of 68 px with the icons. The state, the button on the edge of the menu and the memory per browser are core's (`MainMenuToggleService`, the class `hidden-navigation`). Before this, the fixed width in `geometry/30-sidebar.css` kept the menu open whatever the button said.
+
+The names stay in the page for a screen reader, and the script adds them as tooltips. From 1012 px, core's own breakpoint; below it the menu is a panel over the page, open or gone, as in core. Core's two other toggle buttons are hidden from 1012 px, so there is one.
 
 ### Differences from core
 
@@ -353,6 +360,7 @@ None. `override_core_views!` is not called, and the plugin ships no file under `
 | `frontend/src/stimulus/controllers/dynamic/menus/main.controller.ts` | The fixed menu: the `open` and `closed` states it undoes | Checksum in `core_guard.rb` |
 | `frontend/src/global_styles/layout/_main_menu.sass` | The fixed menu: the rules that hide and show rows in the `open` and `closed` states, which the CSS undoes | Checksum in `core_guard.rb` |
 | `app/components/open_project/common/submenu_component.html.erb` and `.sass` | The pills: the classes of the links and group titles in a module's frame | Checksum in `core_guard.rb` |
+| `frontend/src/app/core/main-menu/main-menu-toggle.service.ts`, `frontend/src/app/shared/components/resizer/resizer/main-menu-resizer.component.ts` | The rail: the class `hidden-navigation`, the key in the browser's storage and the button on the edge | Checksum in `core_guard.rb` |
 | Eight files of core's create dialog and create actions, listed under `create_dialog` in `core_guard.rb` | `Shell::CreateDialog`: the script and `stylesheets/shell/70-create-modal.css` | Checksum in `core_guard.rb`; the script is not rendered when one differs |
 | `app/components/header/project_select_component.rb` and `.html.erb` | `Shell::ProjectMenu::Switcher#trigger_label`, which the template prints inside the button | Checksum in `core_guard.rb` |
 
@@ -385,6 +393,7 @@ You notice it in one of three ways: `script/check-core.rb` exits 1, the log says
    - For `lib/open_project/thematiq/shell/project_menu.rb`: `render_menu` still sets `@menu`, `render_menu_node` still returns one `<li>` per item, `badge_for(item)` still returns a span or nil, and the switcher template still prints `trigger_label` inside the button.
    - For `lib/open_project/thematiq/shell/home.rb`: compare core's `homescreen/index.html.erb` with `app/views/thematiq/shell/home.html.erb`. Whatever core's view renders, the plugin's must render too. While this part is off, Home and My page are two pages again and "My page" is back in the menus.
    - For `stylesheets/shell/30-fixed-menu.css` and the script: a row with a submenu is still `li` with `div.main-item-wrapper` and `ul.main-menu--children`, and a module's frame still uses the `op-submenu--*` classes.
+   - For `stylesheets/shell/35-menu-rail.css`: a collapsed menu still puts `hidden-navigation` on `#main`.
 3. If they hold, nothing in the plugin needs to change. Update the checksum and `CORE_VERSION` in `core_guard.rb`.
 4. If one moved, change the override to fit, then update the checksum.
 5. Start the instance and compare the top bar with the design, with `spike/pixdiff.py`.
