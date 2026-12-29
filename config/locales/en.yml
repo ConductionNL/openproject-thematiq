@@ -1562,7 +1562,6 @@ en:
         widgets: "Your widgets"
         more: "More on this instance"
       project_menu:
-        create_work_package: "Create work package"
         project: "Project"
         open: "open"
         expand: "Expand %{name}"
@@ -1570,7 +1569,7 @@ en:
         show_all: "Show all %{count}"
         groups:
           plan: "Plan"
-          together: "Work together"
+          together: "Collaborate"
       gantt:
         chips_label: "Views"
         all_open: "All open"

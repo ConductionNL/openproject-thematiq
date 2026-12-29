@@ -4,8 +4,7 @@ module OpenProject
   module Thematiq
     module Shell
       # A new work package in a dialog, as the OpCreateWorkPackage board draws it, from every create action of a
-      # project: "Create work package" in the project menu, the page's Create button and the work package types
-      # in the quick add menu of the top bar.
+      # project: the page's Create button and the work package types in the quick add menu of the top bar.
       #
       # The dialog is OpenProject's own: WorkPackages::DialogsController#new answers
       # /projects/:project_id/work_packages/dialog/new with a Turbo stream that opens
