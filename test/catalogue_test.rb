@@ -60,7 +60,7 @@ class CatalogueTest < Minitest::Test
 
   def test_the_bundled_catalogue_is_the_one_generated_from_thematiq
     assert_match(/\Athematiq /, Catalogue.bundled.generated_from)
-    assert_equal 64 + 3, Catalogue.bundled.sets.size
+    assert_equal 75 + 3, Catalogue.bundled.sets.size
   end
 
   def test_the_last_resort_values_are_cunningham_from_the_catalogue
@@ -98,7 +98,7 @@ class CatalogueTest < Minitest::Test
     assert(Catalogue.bundled.sets.all? { |token_set| token_set["menu"] })
     coloured = Catalogue.bundled.sets.reject { |token_set| token_set["menu"].casecmp?("#ffffff") }.map(&:id)
 
-    assert_equal %w[noordwijk openproject-gray openproject-navy-blue], coloured.sort
+    assert_equal %w[noordwijk openproject-gray openproject-navy-blue utrecht], coloured.sort
   end
 
   def test_the_own_file_cannot_replace_a_generated_set

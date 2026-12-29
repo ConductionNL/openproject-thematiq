@@ -62,7 +62,7 @@ module OpenProject
 
           vocabulary = dark["vocabulary"]
           extra = dark.key?("tokens") ? dark.keys - %w[tokens vocabulary] : []
-          extra += vocabulary.is_a?(Hash) ? vocabulary.keys - Vocabulary.keys : ["vocabulary"] if dark.key?("tokens") && dark.key?("vocabulary")
+          extra += vocabulary.is_a?(Hash) ? vocabulary.keys - Vocabulary.keys - Vocabulary.not_carried : ["vocabulary"] if dark.key?("tokens") && dark.key?("vocabulary")
           extra + ((dark_roles(dark) || {}).keys - ALL_KINDS.keys)
         end
 
@@ -94,7 +94,7 @@ module OpenProject
 
           if strict
             unknown = (set.keys - SET_KEYS) + (tokens.keys - ALL_KINDS.keys) + (logo.keys - LOGO_KEYS) +
-                      unknown_dark_keys(set["dark"]) + ((set["vocabulary"] || {}).keys - Vocabulary.keys)
+                      unknown_dark_keys(set["dark"]) + ((set["vocabulary"] || {}).keys - Vocabulary.keys - Vocabulary.not_carried)
             raise InvalidSet, "unknown_keys" if unknown.any?
             raise InvalidSet, "name_invalid" unless Validator.label(set["name"])
             raise InvalidSet, "documentation_url_invalid" unless set["documentation_url"].nil? || Validator.web_address(set["documentation_url"])

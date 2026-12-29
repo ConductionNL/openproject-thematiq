@@ -143,9 +143,9 @@ class UploadsWiringTest < Minitest::Test
   end
 
   def test_an_uploaded_family_replaces_the_bundled_files_of_that_family
-    amsterdam = custom("amsterdam")
-    bundled = assets.font_face_css(amsterdam, uploads: [])
-    css = assets.font_face_css(amsterdam, uploads: [font("a", family: "Fira Sans")])
+    groningen = custom("groningen")
+    bundled = assets.font_face_css(groningen, uploads: [])
+    css = assets.font_face_css(groningen, uploads: [font("a", family: "Fira Sans")])
 
     assert_includes bundled, "/thematiq/fonts/fira-sans-latin-400-normal.woff2"
     refute_includes css, "/thematiq/fonts/fira-sans"

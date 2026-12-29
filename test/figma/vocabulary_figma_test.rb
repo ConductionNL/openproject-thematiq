@@ -16,7 +16,8 @@ class VocabularyFigmaTest < Minitest::Test
     color: ["#d52b1e", "rgba(54, 105, 165, 0.5)", "#ebebeb38", "transparent"], length: ["1.75rem", "0", "17px", "50%"],
     size: ["1328px"], font_family: ["'Red Hat Display', 'Red Hat Text', system-ui, sans-serif"], font_weight: ["600", "bold"],
     number: ["1.15", "6", "0.06"], duration: ["100ms", "0.3s"], offset: ["auto", "12px"], rgb_triplet: ["204, 0, 0"],
-    filter: ["brightness(0) invert(1)", "none"], border: ["1px solid rgba(138, 146, 158, 0.25)", "0"], text_transform: ["uppercase"]
+    filter: ["brightness(0) invert(1)", "none"], border: ["1px solid rgba(138, 146, 158, 0.25)", "0"], text_transform: ["uppercase"],
+    line_height: ["1.15", "52px"]
   }.freeze
 
   def full_set(tokens = {})

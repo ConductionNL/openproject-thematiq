@@ -49,7 +49,8 @@ module OpenProject
         LENGTH_TYPES = %w[dimension number borderRadius borderWidth spacing sizing fontSizes other].freeze
         VOCABULARY_TYPES = {
           color: %w[color], length: LENGTH_TYPES, size: LENGTH_TYPES, font_family: %w[fontFamily fontFamilies],
-          font_weight: %w[fontWeight fontWeights number other], number: %w[number other], duration: %w[duration other]
+          font_weight: %w[fontWeight fontWeights number other], number: %w[number other], duration: %w[duration other],
+          line_height: %w[lineHeight lineHeights number dimension other]
         }.freeze
         TEXT_TYPES = %w[other].freeze
 
@@ -381,6 +382,7 @@ module OpenProject
                  when :font_family then font_text(entry[:value])
                  when :font_weight, :number then number_text(entry[:value])
                  when :duration then duration_text(entry[:value])
+                 when :line_height then entry[:value].is_a?(Numeric) ? number_text(entry[:value]) : length_text(entry[:value])
                  else entry[:value].is_a?(String) ? entry[:value] : :value_refused
                  end
           return text if text.is_a?(Symbol)
