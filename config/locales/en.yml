@@ -1509,6 +1509,7 @@ en:
           mail: "Mail"
           register: "Register"
           dossiq: "Cases"
+          pipelinq: "Pipelinq"
           talk: "Talk"
           calendar: "Calendar"
           contacts: "Contacts"

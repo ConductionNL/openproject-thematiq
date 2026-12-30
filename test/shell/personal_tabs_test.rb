@@ -39,7 +39,7 @@ class PersonalTabsTest < Minitest::Test
     apps = Menu.to_apps(Menu.keys)
     assert_equal Menu.keys.size, apps.uniq.size
     assert_equal Menu.keys, Menu.from_apps(apps)
-    assert_equal %w[launchpad integration_openproject activity files office photos circles mail openregister dossiq spreed calendar contacts tasks], apps
+    assert_equal %w[launchpad integration_openproject activity files office photos circles mail openregister dossiq pipelinq spreed calendar contacts tasks], apps
     assert_equal %w[files projects], Menu.from_apps(["files", "dashboard", nil, 4, "integration_openproject"])
   end
 
