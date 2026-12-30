@@ -177,12 +177,13 @@ module Thematiq
 
     # The row of tiles in the top bar: the design's row, an own row in the order of the places, or none.
     def update_top_bar
-      keys = Array(params[:tiles]).first(OpenProject::Thematiq::Shell::AppRow::MAX + 1)
+      max = OpenProject::Thematiq::Shell::AppRow.max(launchpad: @store.launchpad_start?)
+      keys = Array(params[:tiles]).first(max + 1)
       if @store.save_top_bar_apps(params[:top_bar_mode].to_s, keys)
         record_change("top_bar")
         flash[:notice] = t("thematiq.shell.top_bar.notice_saved")
       else
-        flash[:error] = t("thematiq.shell.top_bar.error_invalid", max: OpenProject::Thematiq::Shell::AppRow::MAX)
+        flash[:error] = t("thematiq.shell.top_bar.error_invalid", max:)
       end
       redirect_to action: :show, anchor: "thematiq-top-bar"
     end
@@ -664,7 +665,7 @@ module Thematiq
     end
 
     def table_states
-      { "uploads" => Thematiq::Upload.ready?, "scopes" => Thematiq::Scope.ready?, "changes" => Thematiq::Change.ready? }
+      { "uploads" => Thematiq::Upload.ready?, "scopes" => Thematiq::Scope.ready?, "changes" => Thematiq::Change.ready?, "personal_tabs" => Thematiq::PersonalTabs.ready? }
     end
 
     def core_changes

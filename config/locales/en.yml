@@ -1489,6 +1489,15 @@ en:
         create: "Create"
         new: "New"
         settings: "Menu settings"
+        keys: "Drag an app to the top bar to pin it, or press Alt+P."
+        pins:
+          drop: "Drop to pin"
+          remove: "Release to remove"
+          full: "The top bar is full: at most %{max} apps. Drag one off first."
+          pinned: "%{app} pinned to the top bar."
+          unpinned: "%{app} removed from the top bar."
+          moved: "%{app}: place %{place} of %{total}."
+          failed: "The top bar could not be saved. It is back as it was."
         apps:
           launchpad: "Launchpad"
           projects: "Projects"
@@ -1506,7 +1515,8 @@ en:
           tasks: "Tasks"
       top_bar:
         title: "Tiles in the top bar"
-        rules: "The bar of the design has no tiles: the app switcher holds every app and module. With your own row, the top bar shows apps and modules as tiles after the logo, at most %{max}. A tile a user cannot open is left out, and the row is filled up from OpenProject's own order. Nextcloud tiles need the Nextcloud address above. The page a user is on always gets a tile, in the last place when it is not in the row. When Launchpad is the start page, the tiles are its tabs, and OpenProject always has one."
+        rules: "The bar of the design has no tiles: the app switcher holds every app and module. With your own row, the top bar shows apps and modules as tiles after the logo, at most %{max}. A tile a user cannot open is left out, and the row is filled up from OpenProject's own order. Nextcloud tiles need the Nextcloud address above. The page a user is on always gets a tile, in the last place when it is not in the row."
+        rules_launchpad: "Launchpad is the start page, so the tiles are its tabs, and OpenProject always has one in this row. It is the row people start with: each person can drag apps on and off the bar for themselves, and then keeps their own row."
         mode: "Row"
         modes:
           default: "The bar of the design, without tiles"

@@ -71,6 +71,31 @@ module OpenProject
         # The tabs in the bar when the administrator picked none.
         DEFAULT_TABS = %w[launchpad files mail calendar projects].freeze
 
+        # The most tabs in the bar, the same as the most pins in Thematiq for Nextcloud.
+        MAX_TABS = 6
+
+        TABS_SCRIPT_PATH = File.expand_path("assets/launchpad_tabs.js", __dir__)
+
+        def self.keys = ENTRIES.map { |entry| entry.key.to_s }
+
+        # What may be a tab: an app of the menu, each once, at most MAX_TABS.
+        def self.clean(wanted)
+          (Array(wanted).grep(String) & keys).first(MAX_TABS)
+        end
+
+        # The tabs of a person: their own when they changed them, OpenProject left out if they took it off. Else the
+        # administrator's row, where OpenProject always has a place.
+        def self.tabs(own, row)
+          return clean(own) if own
+
+          AppRow.pick(clean(row), keys, "projects")
+        end
+
+        # Dragging apps on and off the bar.
+        def self.tabs_script
+          @tabs_script ||= File.read(TABS_SCRIPT_PATH)
+        end
+
         def self.fetch(key)
           ENTRIES.find { |entry| entry.key.to_s == key.to_s }
         end

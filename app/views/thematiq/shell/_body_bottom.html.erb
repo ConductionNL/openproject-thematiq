@@ -33,5 +33,12 @@ window.thematiqProjectMenuTexts = <%= raw json_escape(menu_texts.to_json) %>;
 <%= raw OpenProject::Thematiq::Shell::ProjectMenu.script %>
 <%= raw OpenProject::Thematiq::Shell::ProjectMenu.tour_script %>
 <% if OpenProject::Thematiq::Shell::AppSwitcher.installed? %><%= raw OpenProject::Thematiq::Shell::AppSwitcher.script %><% end %>
+<% if OpenProject::Thematiq::Shell::AppSwitcher.installed? && OpenProject::Thematiq::Shell.launchpad_start? && User.current.logged? %>
+<% launchpad = OpenProject::Thematiq::Shell::LaunchpadMenu %>
+<%# The placeholders stay in: the script fills them. %>
+<% pin_texts = %w[drop remove full pinned unpinned moved failed].to_h { |key| [key, t("thematiq.shell.launchpad.pins.#{key}", max: launchpad::MAX_TABS, app: "%{app}", place: "%{place}", total: "%{total}")] } %>
+window.thematiqTabs = <%= raw json_escape({ max: launchpad::MAX_TABS, texts: pin_texts }.to_json) %>;
+<%= raw launchpad.tabs_script %>
+<% end %>
 <% if OpenProject::Thematiq::Shell::AccountMenu.installed? %><%= raw OpenProject::Thematiq::Shell::AccountMenu.script %><% end %>
 <% end %>

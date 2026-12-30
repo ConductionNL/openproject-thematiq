@@ -314,6 +314,7 @@ end %>
 
 <% row = OpenProject::Thematiq::Shell::AppRow %>
 <% top_mode, top_keys = @store.top_bar_apps %>
+<% top_max = row.max(launchpad: @store.launchpad_start?) %>
 <% offered = row.known(launchpad: @store.launchpad_start?) | top_keys %>
 <% slots = top_mode == "custom" ? top_keys : row::OPHEADER %>
 <%= render(Primer::Beta::Subhead.new(mt: 5)) do |component|
@@ -321,7 +322,7 @@ end %>
 end %>
 <%= form_with(url: admin_thematiq_top_bar_path, method: :post, data: { turbo: false }, id: "thematiq-top-bar-form",
               class: "thematiq-top-bar") do %>
-  <p class="thematiq-editor__hint" id="thematiq-top-bar-rules"><%= t("thematiq.shell.top_bar.rules", max: row::MAX) %></p>
+  <p class="thematiq-editor__hint" id="thematiq-top-bar-rules"><%= t("thematiq.shell.top_bar.rules", max: top_max) %><%= " #{t("thematiq.shell.top_bar.rules_launchpad")}" if @store.launchpad_start? %></p>
   <fieldset class="thematiq-top-bar__modes" aria-describedby="thematiq-top-bar-rules">
     <legend class="thematiq-editor__label"><%= t("thematiq.shell.top_bar.mode") %></legend>
     <% %w[default custom none].each do |mode| %>
@@ -335,7 +336,7 @@ end %>
     <legend class="thematiq-editor__label"><%= t("thematiq.shell.top_bar.places") %></legend>
     <p class="thematiq-editor__hint"><%= t("thematiq.shell.top_bar.places_hint") %></p>
     <ol class="thematiq-top-bar__list">
-      <% row::MAX.times do |index| %>
+      <% top_max.times do |index| %>
         <li class="thematiq-top-bar__place">
           <label class="thematiq-editor__label" for="thematiq-tile-<%= index + 1 %>"><%= t("thematiq.shell.top_bar.place", number: index + 1) %></label>
           <select name="tiles[]" id="thematiq-tile-<%= index + 1 %>" class="FormControl-select FormControl-medium">

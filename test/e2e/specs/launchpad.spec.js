@@ -106,6 +106,82 @@ test.describe.serial("Launchpad as the start page", () => {
     await expect(page.locator("#create-work-package-dialog")).toBeVisible();
   });
 
+  test("a person drags apps on and off the bar, Projects too, at most six, and it stays that way", async ({ page }) => {
+    const names = () => page.locator(".thematiq-app-row a").allTextContents();
+    const saved = () => page.waitForResponse((response) => response.url().endsWith("/thematiq/tabs") && response.ok());
+    const open = () => page.getByRole("button", { name: "All apps and modules" }).click();
+    const drag = async (from, x, y, up = true) => {
+      const box = await from.boundingBox();
+      await page.mouse.move(box.x + 20, box.y + 20);
+      await page.mouse.down();
+      await page.mouse.move(box.x + 30, box.y + 28, { steps: 3 });
+      await page.mouse.move(x, y, { steps: 6 });
+      if (up) await page.mouse.up();
+    };
+    const tile = (key) => page.locator(`#thematiq-switcher [data-thematiq-app="${key}"]`);
+    const tab = (key) => page.locator(`.thematiq-app-row [data-thematiq-tab="${key}"]`);
+    const ghost = page.locator(".thematiq-launchpad--ghost");
+
+    await page.goto("/projects");
+    await page.waitForLoadState("load");
+    const start = await page.locator(".thematiq-app-row a").evaluateAll((links) => links.map((a) => a.dataset.thematiqTab));
+
+    // Projects off the bar, and back.
+    await Promise.all([saved(), drag(tab("projects"), 700, 500)]);
+    await expect(tab("projects")).toHaveCount(0);
+    await expect(page).toHaveURL(/\/projects$/);
+    await page.reload();
+    await expect(tab("projects")).toHaveCount(0);
+    await open();
+    await drag(tile("projects"), 900, 30, false);
+    await expect(ghost).toContainText("Drop to pin");
+    await Promise.all([saved(), page.mouse.up()]);
+    await expect(page.locator("#thematiq-switcher")).toBeVisible();
+    await expect(tab("projects")).toHaveAttribute("aria-current", "page");
+    await page.reload();
+    await expect(tab("projects")).toBeVisible();
+
+    // Up to six. The seventh is refused, and the reason is on the screen.
+    await open();
+    for (const key of ["teams", "office", "photos", "nextcloud_activity"]) {
+      if ((await names()).length < 6) await Promise.all([saved(), drag(tile(key), 900, 30)]);
+    }
+    expect((await names()).length).toBe(6);
+    await expect(page.locator(".thematiq-app-row a[target]")).toHaveCount(0);
+    const other = page.locator("#thematiq-switcher .thematiq-launchpad--app:visible");
+    const pinned = await page.locator(".thematiq-app-row a").evaluateAll((links) => links.map((a) => a.dataset.thematiqTab));
+    const free = (await other.evaluateAll((links) => links.map((a) => a.dataset.thematiqApp))).find((key) => !pinned.includes(key));
+    await drag(tile(free), 900, 30, false);
+    await expect(ghost).toContainText("at most 6 apps");
+    await page.mouse.up();
+    expect((await names()).length).toBe(6);
+
+    // By keyboard: off, on, and one place to the left.
+    await tile(pinned[5]).focus();
+    await Promise.all([saved(), page.keyboard.press("Alt+p")]);
+    expect((await names()).length).toBe(5);
+    await tile(free).focus();
+    await Promise.all([saved(), page.keyboard.press("Alt+p")]);
+    await expect(page.locator("[data-thematiq-tabs-note]")).toContainText("pinned to the top bar");
+    await page.keyboard.press("Escape");
+    await tab(free).focus();
+    await Promise.all([saved(), page.keyboard.press("Alt+ArrowLeft")]);
+    await expect(tab(free)).toBeFocused();
+    const order = await names();
+    await page.reload();
+    expect(await names()).toEqual(order);
+
+    // What cannot be saved goes back.
+    await page.route("**/thematiq/tabs", (route) => route.fulfill({ status: 500 }));
+    await tab(free).focus();
+    await page.keyboard.press("Alt+p");
+    await expect(page.locator("#thematiq-tabs-live")).toContainText("could not be saved");
+    expect(await names()).toEqual(order);
+    await page.unroute("**/thematiq/tabs");
+
+    await page.evaluate((tabs) => fetch("/thematiq/tabs", { method: "POST", body: JSON.stringify({ tabs }), headers: { "Content-Type": "application/json", "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content } }), start);
+  });
+
   test("on a phone the menu button opens the menu with the project switcher", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 800 });
     await page.goto("/projects");

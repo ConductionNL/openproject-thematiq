@@ -28,7 +28,12 @@ module OpenProject
         KNOWN = (NEXTCLOUD_KEYS + MODULE_KEYS).freeze
         # With Launchpad as the start page the row holds tabs of Launchpad: Nextcloud's apps, and "projects", OpenProject itself.
         def self.known(launchpad: false)
-          launchpad ? LaunchpadMenu::ENTRIES.map { |entry| entry.key.to_s } : KNOWN
+          launchpad ? LaunchpadMenu.keys : KNOWN
+        end
+
+        # How many places the row has.
+        def self.max(launchpad: false)
+          launchpad ? LaunchpadMenu::MAX_TABS : MAX
         end
 
         KEY = /\A[a-z0-9_-]{1,40}\z/
