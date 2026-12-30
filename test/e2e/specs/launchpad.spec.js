@@ -201,6 +201,38 @@ test.describe.serial("Launchpad as the start page", () => {
     await nobody.dispose();
   });
 
+  test("a tab dragged along the bar keeps its new place, and Escape puts it back", async ({ page }) => {
+    await page.goto("/projects");
+    const headers = { "X-Requested-With": "XMLHttpRequest" };
+    const before = await (await page.request.get("/api/v3/thematiq_bar")).json();
+    await page.request.post("/api/v3/thematiq_bar", { headers, data: { apps: ["files", "mail", "integration_openproject"] } });
+    await page.reload();
+    const tabs = page.locator(".thematiq-app-row a");
+    await expect(tabs).toHaveText(["Files", "Mail", "Projects"]);
+    const drag = async () => {
+      const from = await tabs.nth(0).boundingBox();
+      const to = await tabs.nth(2).boundingBox();
+      await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(to.x + to.width - 4, from.y + from.height / 2, { steps: 10 });
+      await expect(tabs).toHaveText(["Mail", "Projects", "Files"]);
+    };
+
+    await drag();
+    await page.keyboard.press("Escape");
+    await page.mouse.up();
+    await expect(tabs).toHaveText(["Files", "Mail", "Projects"]);
+
+    await drag();
+    const saved = page.waitForResponse((response) => response.url().endsWith("/thematiq/tabs") && response.request().method() === "POST");
+    await page.mouse.up();
+    expect((await saved).status()).toBe(200);
+    await expect(page).toHaveURL(/\/projects/);
+    await page.reload();
+    await expect(tabs).toHaveText(["Mail", "Projects", "Files"]);
+    await page.request.post("/api/v3/thematiq_bar", { headers, data: { apps: before.apps || ["launchpad", "files", "integration_openproject"] } });
+  });
+
   test("on a phone the menu button opens the menu with the project switcher", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 800 });
     await page.goto("/projects");
