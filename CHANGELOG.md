@@ -51,6 +51,7 @@ All notable changes to the plugin. The numbers follow [semantic versioning](http
 
 ### The shell follows Nextcloud
 
+- "Create work package" is gone from the top of the project menu and from Home: the quick add button in the top bar has every work package type, on every page.
 - Where OpenProject's canon and Nextcloud (Zuiddrecht) differ, OpenProject follows Nextcloud: the primary button is 48 px high (was 40), a table row 44 px (was 48) and body text 15 px (was 14).
 
 ### PDF export

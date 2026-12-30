@@ -154,9 +154,9 @@ Differences from the design:
 | Item in the design | Mechanism | Status |
 |---|---|---|
 | Width, item height, active item | CSS in the geometry layer | Built |
-| "Create work package" on top | No hook renders above the menu. Override `render_projects_top_menu_node`: a link plus `super`. Only for a user who may add work packages in the project | Built |
+| "Create work package" on top, in the design | Left out: the quick add button in the top bar has every work package type, on every page | Not built, on purpose |
 | Project switcher with initials and a "Project" label | The switcher is a view component, so a view override cannot reach it. Override the public `Header::ProjectSelectComponent#trigger_label` | Built |
-| Group titles (Plan, Work together) | The project menu is a flat list. Override `render_menu_node`: `super`, with a title row before the first item of a group. A fixed map says which item goes under which title | Built |
+| Group titles (Plan, Collaborate) | The project menu is a flat list. Override `render_menu_node`: `super`, with a title row before the first item of a group. A fixed map says which item goes under which title | Built |
 | Count on Work packages | A menu item's `badge:` is a translation key. Override the private `badge_for`: `super` plus the number of open work packages the user may see. One count query per project page | Built |
 | Members and Project settings at the bottom | The same override puts a spacer row before the first of the two. Core already renders them last | Built |
 | Outline icons | CSS mask per item, for the twelve items the design draws | Built. Other items keep core's icon |
@@ -281,7 +281,7 @@ Two facts decide what is possible:
 
 For a signed in user, Home is one page without a sidebar:
 
-1. A greeting, and "Create work package" for a user who may create one in any project.
+1. A greeting.
 2. The instance announcement, when there is one.
 3. The administrator's welcome text, when it is switched on. The same component and the same setting as before.
 4. The user's own grid of widgets, drawn by `opce-my-page`. Adding, moving and removing widgets works as on My page, because it is that element.
@@ -366,7 +366,6 @@ None. `override_core_views!` is not called, and the plugin ships no file under `
 | `frontend/src/stimulus/controllers/dynamic/menus/main.controller.ts` | The two-layer menu: the arrow button's `descend` must keep toggling `open` on the row | Checksum in `core_guard.rb` |
 | `frontend/src/global_styles/layout/_main_menu.sass` | The two-layer menu: the rules that hide and show rows in the `open` and `closed` states, which the CSS undoes | Checksum in `core_guard.rb` |
 | `app/components/open_project/common/submenu_component.html.erb` and `.sass` | The two-layer menu: the classes of the links, group headers, search field and create button in a module's frame | Checksum in `core_guard.rb` |
-| `lib/redmine/menu_manager/top_menu/projects_menu.rb` | `Shell::ProjectMenu::Helper#render_projects_top_menu_node` | Checksum in `core_guard.rb` |
 | Eight files of core's create dialog and create actions, listed under `create_dialog` in `core_guard.rb` | `Shell::CreateDialog`: the script and `stylesheets/shell/70-create-modal.css` | Checksum in `core_guard.rb`; the script is not rendered when one differs |
 | `app/components/header/project_select_component.rb` and `.html.erb` | `Shell::ProjectMenu::Switcher#trigger_label`, which the template prints inside the button | Checksum in `core_guard.rb` |
 
@@ -421,7 +420,6 @@ The board `OpCreateWorkPackage` opens a new work package in a dialog over the pa
 
 `Shell::CreateDialog` renders a small script at the end of every page for a signed-in user. It catches a click on:
 
-- "Create work package" in the project menu,
 - the Create button of the work package, Gantt and other Angular pages (`button.add-work-package`),
 - a work package type in the quick add menu of the top bar, and any other link to `/projects/:id/work_packages/new` or `.../create_new`,
 
@@ -430,7 +428,7 @@ and fetches core's dialog for that project, with the type and the parent of the 
 | Need | How |
 |---|---|
 | Focus moves into the dialog | Core puts it in the subject |
-| Escape closes, focus returns | Core's Primer dialog closes on Escape. The script puts focus back on the control that opened it: the project menu action, the Create button, or the quick add button when the action was in its menu |
+| Escape closes, focus returns | Core's Primer dialog closes on Escape. The script puts focus back on the control that opened it: the Create button, or the quick add button when the action was in its menu |
 | Closing returns to where you were | Nothing navigates until a save |
 | Saving refreshes the view | Core redirects back to the page the dialog was opened on, so the list, the Gantt chart or the board reloads with the new work package and core's notice |
 | A click with Ctrl, Cmd, Shift or the middle button | Opens core's page in a new tab, as before |

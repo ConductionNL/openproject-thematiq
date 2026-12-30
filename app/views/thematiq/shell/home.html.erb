@@ -5,13 +5,6 @@
     render(Primer::OpenProject::PageHeader.new) do |header|
       header.with_title { t("thematiq.shell.home.greeting", name: User.current.firstname.presence || User.current.name) }
       header.with_breadcrumbs(nil)
-      if User.current.allowed_in_any_project?(:add_work_packages)
-        header.with_action_button(tag: :a, href: new_work_package_path, scheme: :primary, mobile_icon: :plus,
-                                  mobile_label: t("thematiq.shell.project_menu.create_work_package")) do |button|
-          button.with_leading_visual_icon(icon: :plus)
-          t("thematiq.shell.project_menu.create_work_package")
-        end
-      end
     end
   %>
 

@@ -11,7 +11,7 @@ module OpenProject
       # When OpenProject changes one of these files, the check fails and the helper overrides
       # switch themselves off. Read the new core file, adjust the shell, then update the checksum.
       module CoreGuard
-        # The checksums are those of 17.9.1; 17.9.2, 17.9.8 and 17.9.12 have the same 45 files, byte for byte.
+        # The checksums are those of 17.9.1; 17.9.2, 17.9.8 and 17.9.12 have the same 44 files, byte for byte.
         CORE_VERSION = "17.9.1 to 17.9.12"
 
         FILES = {
@@ -66,9 +66,6 @@ module OpenProject
           # and replaces the class "menu_root closed" in what render_menu returns.
           "lib/redmine/menu_manager/menu_helper.rb" =>
             "85b6e7c95cb5b1cfb2d64b1446aa6d32c37a099ffcc69eae32e4e0e33a3359d4",
-          # ProjectMenu overrides render_projects_top_menu_node.
-          "lib/redmine/menu_manager/top_menu/projects_menu.rb" =>
-            "e317ce71f292c155beb091e889e7707e0e013d73e1cbb76f412e2c6e619fb83d",
           # ProjectMenu overrides trigger_label, which the template prints inside the button.
           "app/components/header/project_select_component.rb" =>
             "8fd803f931972c6fbec7bd9ac8d927d6bbd414b1e12aa4c44018a229dd13ca0f",
@@ -174,7 +171,6 @@ module OpenProject
           ],
           project_menu: [
             "lib/redmine/menu_manager/menu_helper.rb",
-            "lib/redmine/menu_manager/top_menu/projects_menu.rb",
             "app/components/header/project_select_component.rb",
             "app/components/header/project_select_component.html.erb",
             "app/views/layouts/base.html.erb",

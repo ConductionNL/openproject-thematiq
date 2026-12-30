@@ -13,7 +13,6 @@ module OpenProject
       # Written against OpenProject 17.9.1:
       #   lib/redmine/menu_manager/menu_helper.rb               (render_menu, render_menu_node,
       #                                                          render_menu_toggler, badge_for)
-      #   lib/redmine/menu_manager/top_menu/projects_menu.rb    (render_projects_top_menu_node)
       #   app/components/header/project_select_component.rb     (trigger_label)
       # CoreGuard holds their checksums. Shell.install! skips this module when they differ.
       #
@@ -49,8 +48,6 @@ module OpenProject
           @tour_script ||= File.read(TOUR_SCRIPT_PATH)
         end
 
-        PLUS_ICON = "M12 5v14M5 12h14"
-
         def self.install!
           helper = ::Redmine::MenuManager::MenuHelper
           helper.prepend(Helper) unless helper.ancestors.include?(Helper)
@@ -74,11 +71,6 @@ module OpenProject
         end
 
         module Helper
-          # "Create work package" above the project switcher, for a user who may create one here.
-          def render_projects_top_menu_node
-            safe_join([thematiq_create_work_package_link, super].compact)
-          end
-
           # Core renders the list. This only starts a fresh record of the titles drawn in it.
           def render_menu(menu, project = nil)
             @thematiq_nav_drawn = []
@@ -137,23 +129,6 @@ module OpenProject
             else
               tag.li(t("thematiq.shell.project_menu.groups.#{group}"), class: "thematiq-nav-group")
             end
-          end
-
-          def thematiq_create_work_package_link
-            return unless @project&.persisted? && User.current.allowed_in_project?(:add_work_packages, @project)
-
-            link_to(new_project_work_packages_path(project_id: @project.identifier), class: "thematiq-nav-create") do
-              concat thematiq_outline_icon(ProjectMenu::PLUS_ICON, size: 18)
-              concat tag.span(t("thematiq.shell.project_menu.create_work_package"))
-            end
-          end
-
-          # An outline icon as in the designs: 24 px grid, stroke 1.75, the colour of the text around it.
-          # It is decoration, so it is hidden from screen readers. The text next to it is the name.
-          def thematiq_outline_icon(path, size: 20)
-            tag.svg(tag.path(d: path), width: size, height: size, viewBox: "0 0 24 24", fill: "none",
-                                       stroke: "currentColor", "stroke-width": "1.75", "stroke-linecap": "round",
-                                       "stroke-linejoin": "round", "aria-hidden": "true", focusable: "false")
           end
         end
 

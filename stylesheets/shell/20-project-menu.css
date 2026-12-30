@@ -1,7 +1,7 @@
 /* openproject-thematiq, shell layer: the project menu (design: OpNav).
  *
  * Builds on stylesheets/geometry/30-sidebar.css, which sets the width, the item height and the
- * active item. Here: what the shell adds. The create action, the project switcher with initials,
+ * active item. Here: what the shell adds. The project switcher with initials,
  * the group titles, the count, the bottom items and the outline icons.
  * Selectors are OpenProject 17.9.1 class names, plus the thematiq-* classes the shell renders.
  */
@@ -22,43 +22,18 @@
   --shell-icon-settings: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'/%3E%3C/svg%3E");
 }
 
-/* ---------- Top of the menu: create action, then the project switcher ---------- */
+/* ---------- Top of the menu: the project switcher ---------- */
 
-/* Core puts the switcher and the collapse button in one row. The create action gets a row of its
- * own above them. The rows follow the order of the markup, so the focus order is what you see. */
+/* The switcher and the collapse button in one row, the switcher as wide as the row allows. */
 #main-menu .main-menu--top-container > div:first-child {
   display: grid !important; /* core sets d-flex here, a Primer utility with !important */
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 20px 6px;
+  gap: 6px;
   align-items: center;
 }
 #main-menu .main-menu--top-container > div:first-child > .overflow-hidden { display: contents; }
-#main-menu .main-menu--top-container > div:first-child > .overflow-hidden > .thematiq-nav-create { grid-column: 1 / -1; }
 #main-menu .main-menu--top-container .main-menu--projects-divider { display: none; }
 #main-menu .main-menu--top-container { padding-bottom: 20px; }
-
-#main-menu a.thematiq-nav-create {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  box-sizing: border-box;
-  height: 42px;
-  padding: 0 12px;
-  border: 1px solid var(--thematiq-action-deep);
-  border-radius: var(--thematiq-radius);
-  background: var(--thematiq-action);
-  color: var(--thematiq-on-action);
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1;
-  text-decoration: none;
-  white-space: nowrap;
-}
-#main-menu a.thematiq-nav-create:hover,
-#main-menu a.thematiq-nav-create:focus { background: var(--thematiq-action-deep); color: var(--thematiq-on-action); text-decoration: none; }
-#main-menu a.thematiq-nav-create:focus-visible { outline: 2px solid var(--thematiq-primary-deep); outline-offset: 2px; }
-.thematiq-nav-create svg { flex: none; }
 
 /* Project switcher: initials, "Project" over the name, chevron. */
 #main-menu .op-project-select--trigger-button {

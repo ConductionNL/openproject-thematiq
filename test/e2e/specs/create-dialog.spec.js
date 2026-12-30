@@ -29,10 +29,20 @@ test.afterAll(async ({ request }) => {
 });
 
 test.describe("Create work package as a dialog", () => {
-  test("the project menu's action opens the dialog; Escape closes it and focus goes back", async ({ page }) => {
+  test("the project menu and Home have no create action of their own; quick add has the types", async ({ page }) => {
+    for (const path of [`/projects/${config.project}`, "/"]) {
+      await page.goto(path);
+      await expect(quickAdd(page)).toBeVisible();
+      await expect(page.locator("#main-menu, .thematiq-home .PageHeader").getByRole("link", { name: "Create work package" })).toHaveCount(0);
+      await quickAdd(page).click();
+      await expect(page.getByRole("menuitem", { name: "Task", exact: true })).toBeVisible();
+    }
+  });
+
+  test("the page's Create button opens the dialog by keyboard; Escape closes it and focus goes back", async ({ page }) => {
     await page.goto(`/projects/${config.project}/work_packages`);
     const start = page.url();
-    const action = page.locator("a.thematiq-nav-create");
+    const action = page.locator("wp-create-button button.add-work-package");
     await action.focus();
     await page.keyboard.press("Enter");
     await expectBoardDialog(page);
@@ -86,9 +96,10 @@ test.describe("Create work package as a dialog", () => {
 
   test("a click with a modifier key still opens core's page", async ({ page, context }) => {
     await page.goto(`/projects/${config.project}/work_packages`);
+    await quickAdd(page).click();
     const [tab] = await Promise.all([
       context.waitForEvent("page"),
-      page.locator("a.thematiq-nav-create").click({ modifiers: ["ControlOrMeta"] }),
+      page.getByRole("menuitem", { name: "Task", exact: true }).click({ modifiers: ["ControlOrMeta"] }),
     ]);
     await tab.waitForURL(new RegExp(`/projects/${config.project}/work_packages/new`));
     await expect(dialog(page)).toHaveCount(0);
