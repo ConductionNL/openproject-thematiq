@@ -34,6 +34,8 @@ All notable changes to the plugin. The numbers follow [semantic versioning](http
 ### More surfaces and components
 
 - A fixed main menu: one level, the same on every page. The submenu of a module, with saved views, shows as pills on its page, and "Save as pill" saves the current filter through OpenProject's own "Save as".
+- The filter and the versions of Roadmap are on its page: they stood under the menu, which is for modules only.
+- The current module has the light primary as its background and no stripe, as the selected entry of Files in Nextcloud.
 - "All projects" as the first row of the project switcher: the same module for all projects, with the global menu.
 - Home keeps the global menu, with Home marked in it. Before, it was a page without a menu.
 - No breadcrumbs above the title: the menu and the pills say where you are.

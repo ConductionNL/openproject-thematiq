@@ -9,10 +9,12 @@
  * none of this applies and core's menu is back.
  */
 
-/* The current module in the navigation colours of the design system. geometry/30-sidebar.css has the same for the
- * other menus; core marks a module with a grey of its own. */
-#main-menu .thematiq-nav-fixed .main-item-wrapper > a.selected {
-  background: var(--thematiq-v-nav-active-wash, var(--thematiq-primary-light));
+/* The current module: the light primary, as the selected entry of Files in Nextcloud. Core marks it with a grey of
+ * its own and a stripe on the left; the row has no stripe here. */
+#main-menu .menu_root.thematiq-nav-fixed > li > a.selected,
+#main-menu .menu_root.thematiq-nav-fixed > li > .main-item-wrapper > a.selected {
+  border-color: transparent !important; /* core's stripe has !important; its width stays, so the icons line up */
+  background: var(--thematiq-primary-light);
   color: var(--thematiq-v-nav-active-ink, var(--thematiq-primary-deep));
   font-weight: 600;
 }
@@ -28,6 +30,9 @@
 
 /* Core hides the block under the menu while a submenu shows. */
 #main-menu:has(.thematiq-nav-fixed) #sidebar.-hidden { display: block; }
+
+/* What Roadmap puts there is on the page: the script moves the filter and draws the versions as pills. */
+#main-menu:has(.thematiq-nav-fixed) #sidebar:is(.thematiq-nav-moved, :has(> form)) { display: none; }
 
 /* ---------- The views of the module, on the page ---------- */
 
@@ -71,6 +76,14 @@
 .thematiq-views__panel > summary { width: fit-content; list-style: none; }
 .thematiq-views__panel > summary::-webkit-details-marker { display: none; }
 .thematiq-views__panel-body { margin-top: 8px; padding: 12px 16px; border: 1px solid var(--thematiq-line); border-radius: var(--thematiq-radius-lg); background: var(--thematiq-surface); }
+/* The filter of Roadmap: a row of check boxes instead of a column. */
+.thematiq-views__panel-body > form > fieldset { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin: 0; padding: 0; border: 0; }
+.thematiq-views__panel-body > form > fieldset > :is(legend, .form--space) { display: none; }
+.thematiq-views__panel-body > form .form--field { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 8px; width: auto; margin: 0; padding: 0; }
+.thematiq-views__panel-body > form .form--field > .form--label { order: 2; }
+.thematiq-views__panel-body > form .form--field :is(.form--label, .form--field-container) { flex: none; width: auto; max-width: none; margin: 0; padding: 0; float: none; line-height: 20px; }
+.thematiq-views__panel-body > form .form--check-box-container { display: flex; margin: 0; padding: 0; }
+.thematiq-views__panel-body > form .button { margin: 0; }
 .thematiq-views__panel-body ul.main-menu--children { display: block; width: auto; height: auto; margin: 0; padding: 0; list-style: none; }
 
 /* On a phone the pills are one row that scrolls sideways, so the list stays in view. */

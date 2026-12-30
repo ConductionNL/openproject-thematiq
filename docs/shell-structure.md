@@ -224,7 +224,8 @@ No submenu in the project menu is drawn by the Angular frontend. That includes t
 | Activity (`activity`) | Lazy frame `activity_menu`, `ActivitiesController#menu`: a form with filters, not a list of links | No | 2 |
 | Wiki (`wiki-<slug>`) | Child `wiki_menu_partial` with the partial `wiki/menu_pages_tree`: a frame with `OpenProject::Sidemenu::FilterableTreeComponent`, a Primer tree view that loads the page tree | No | 2 |
 | Resource management | Lazy frame `resource_planners_sidemenu`. Only with an Enterprise token | No | 2, not tried: it needs the Enterprise edition |
-| Project home, News, Budgets, Roadmap, Forums, Repository | No submenu | | Nothing to nest |
+| Project home, News, Budgets, Forums, Repository | No submenu | | Nothing to nest |
+| Roadmap | No submenu, but `versions/index.html.erb` fills `#sidebar` under the menu with a filter form and links to the versions | Yes | The filter in a panel, the versions as pills |
 
 ### Why not render the frame modules on the server
 
@@ -248,6 +249,7 @@ So mechanism 1 and mechanism 2 come down to the same move: read the links in cor
 | Save a filter as a pill | "Save as pill" opens core's own "Save as": the name field on Projects, the dialog on work package views. A saved view is a pill because core lists it. It shows where core has that action, so not for modules without saved views |
 | More than ten views | The first ten show, and always the current one and saved work package views. "Show all N" adds the rest and moves focus to the first of them |
 | A submenu that is no list of links | The filters of Activity and the page tree of the wiki move into a panel that opens under a "Filters" or "Pages" pill |
+| Roadmap | Core puts a filter and a list of its versions under the menu, in `#sidebar`. The filter moves into the "Filters" panel and each version is a pill that goes to it on the page |
 | Notifications | Core fills the sidebar with its filters there. `render_menu` renders the global menu and puts the filters in a hidden block for the script |
 | One work package on its own page | No pills: it is not a list |
 

@@ -25,6 +25,35 @@ test.describe("shell", () => {
     expect(await names(), "the menu stays the same").toEqual(before);
   });
 
+  test("Roadmap has its filter and its versions on the page, not under the menu", async ({ page }) => {
+    await page.goto("/projects/your-scrum-project/roadmap");
+    await expect(page.locator("#sidebar")).toBeHidden();
+    const views = page.locator("[data-test-selector=thematiq-views]");
+    await views.getByRole("link", { name: "Sprint 2" }).click();
+    await expect(page.locator('[id="version-Sprint%202"]')).toBeInViewport();
+
+    await views.getByText("Filters", { exact: true }).click();
+    await views.getByRole("checkbox", { name: "Epic" }).uncheck();
+    await views.getByRole("button", { name: "Apply" }).click();
+    await expect(page).toHaveURL(/type_ids/);
+    await views.getByText("Filters", { exact: true }).click();
+    await expect(views.getByRole("checkbox", { name: "Epic" })).not.toBeChecked();
+  });
+
+  test("the current module has the light primary and no stripe", async ({ page }) => {
+    for (const path of [WORK_PACKAGES, "/projects/your-scrum-project/roadmap"]) {
+      await page.goto(path);
+      const current = page.locator('#main-menu .thematiq-nav-fixed a[aria-current="page"]');
+      await expect(current, path).toHaveCSS("border-left-color", "rgba(0, 0, 0, 0)");
+      const [drawn, light] = await current.evaluate((link) => {
+        const probe = document.body.appendChild(document.createElement("i"));
+        probe.style.background = getComputedStyle(link).getPropertyValue("--thematiq-primary-light");
+        return [getComputedStyle(link).backgroundColor, getComputedStyle(probe).backgroundColor];
+      });
+      expect(drawn, path).toBe(light);
+    }
+  });
+
   test("no page has breadcrumbs", async ({ page }) => {
     for (const path of ["/projects", "/projects/demo-project/work_packages", "/projects/demo-project/settings/general", "/admin/thematiq"]) {
       await page.goto(path);
