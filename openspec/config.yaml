@@ -1,0 +1,15 @@
+schema: spec-driven
+
+context: |
+  Project: openproject-thematiq
+  Repo: ConductionNL/openproject-thematiq
+  Type: OpenProject plugin (Ruby on Rails engine, Grape API v3 endpoints, vanilla JS inlined through view hooks)
+  Description: The house style of Thematiq for Nextcloud in OpenProject: token sets, the shell (top bar, app switcher,
+    project menu, Home) and the integration with Launchpad in Nextcloud.
+  Target: OpenProject 17.9.x. Every override of a core file is guarded by a checksum in
+    lib/open_project/thematiq/shell/core_guard.rb; a changed core file switches the override off and core's own UI is back.
+  Storage: plugin settings (Setting.plugin_openproject_thematiq, through OpenProject::Thematiq::Store) and the plugin's
+    own tables (never keys in core's user preferences).
+  Rules: generic code named by what it does; brand looks come from token sets; the boards on
+    identity.conduction.nl/screens are the UI canon; copy in English and Dutch, no em-dashes, no Title Case;
+    the plugin never touches the Enterprise token and ships only freely distributable logos.
