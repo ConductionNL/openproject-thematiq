@@ -7,7 +7,7 @@ Prototyped by Gina in a private fork (`openproject-gina`, branch `feat/launchpad
 ## What Changes
 
 - An administrator setting "Launchpad is the start page" (nl: "Launchpad is de startpagina"), off by default, effective only with a Nextcloud address.
-- With it on: the logo and the narrow-screen mark lead to Launchpad; the bar takes Launchpad's look and places (brand block "Projects" under the organisation name, tabs, search, New, bell, account); the app menu is Launchpad's fixed list of apps with OpenProject as "Projects" and Dossiq as "Cases", plus a "Create" section with what core's quick add offers on that page; links of the bar and app menu open in the same tab.
+- With it on: the logo and the narrow-screen mark lead to Launchpad; the bar takes Launchpad's look and places (brand block "Projects" under the organisation name, tabs, search, New, bell, account); the app menu is Launchpad's base apps with OpenProject as "Projects", then the fleet apps Nextcloud offers the person (no fixed entry per fleet app; Ruben, 30 Dec 2026), plus a "Create" section with what core's quick add offers on that page; links of the bar and app menu open in the same tab.
 - Each person can drag apps from the app menu onto the bar, off it, and along it (keyboard: Alt+P, Alt+arrow), at most six, stored per person in a new plugin table. Until they change it they get the administrator's row.
 - A new endpoint `/api/v3/thematiq_bar` lets Thematiq for Nextcloud keep its pins and this bar the same for a person who connected the OpenProject integration. The plugin opens no connection itself.
 - The account button shows the person's Nextcloud name when Nextcloud sent one.

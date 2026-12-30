@@ -2,12 +2,12 @@
 
 ### Requirement: The person's bar is available in OpenProject's API v3
 
-OpenProject MUST serve `GET` and `POST /api/v3/thematiq_bar` inside its API v3, acting only on the authenticated user, with any authentication API v3 accepts (Thematiq for Nextcloud uses the person's integration_openproject OAuth token). It MUST answer 401 or 403 without a signed-in user and 404 unless Launchpad is the start page and the table `thematiq_personal_tabs` is migrated. The answer MUST be `{"_type": "ThematiqBar", "apps": string[]|null, "known": string[], "name": string|null, "changedAt": string|null}` as defined in design.md, with apps named by their Nextcloud app ids (`integration_openproject` for OpenProject). The plugin MUST NOT open any connection to Nextcloud.
+OpenProject MUST serve `GET` and `POST /api/v3/thematiq_bar` inside its API v3, acting only on the authenticated user, with any authentication API v3 accepts (Thematiq for Nextcloud uses the person's integration_openproject OAuth token). It MUST answer 401 or 403 without a signed-in user and 404 unless Launchpad is the start page and the table `thematiq_personal_tabs` is migrated. The answer MUST be `{"_type": "ThematiqBar", "apps": string[]|null, "known": string[], "offered": object[]|null, "name": string|null, "changedAt": string|null}` as defined in design.md, with apps named by their Nextcloud app ids (`integration_openproject` for OpenProject). The plugin MUST NOT open any connection to Nextcloud.
 
 #### Scenario: A person who never changed the bar
 - GIVEN Launchpad is the start page and person "anna" never changed her bar
 - WHEN Nextcloud calls `GET /api/v3/thematiq_bar` with Anna's token
-- THEN the answer MUST be 200 with `apps` null, `changedAt` null, `name` null and `known` holding the 14 ids of design.md in menu order
+- THEN the answer MUST be 200 with `apps` null, `changedAt` null, `name` null, `offered` null and `known` holding the 12 base ids of design.md in menu order
 
 #### Scenario: Replace the apps
 - GIVEN Launchpad is the start page
@@ -15,6 +15,12 @@ OpenProject MUST serve `GET` and `POST /api/v3/thematiq_bar` inside its API v3, 
 - THEN the answer MUST be 200 with `apps` `["files", "spreed", "integration_openproject", "mail", "calendar", "tasks"]`
 - AND `changedAt` MUST be an ISO 8601 UTC time with microseconds
 - AND Anna's bar in OpenProject MUST show Files, Talk, Projects, Mail, Calendar, Tasks
+
+#### Scenario: Nextcloud offers the fleet apps
+- GIVEN Launchpad is the start page
+- WHEN Nextcloud posts `{"offered": [{"app": "pipelinq", "name": "Pipelinq", "path": "/apps/pipelinq/"}, {"app": "files", "name": "Files", "path": "/apps/files/"}, {"app": "evil", "name": "X", "path": "https://evil.example/"}]}` for Anna
+- THEN `offered` MUST hold only the Pipelinq entry, `known` MUST end with `pipelinq`, and `changedAt` MUST be unchanged
+- AND Anna MUST be able to pin `pipelinq` with a following `{"apps": ["pipelinq"]}`
 
 #### Scenario: An empty bar is a choice
 - WHEN Nextcloud posts `{"apps": []}` for Anna
