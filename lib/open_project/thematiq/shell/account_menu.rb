@@ -49,13 +49,24 @@ module OpenProject
           super
         end
 
+        # Core's avatar. Without a picture it shows initials, and those are of the name in the bar.
+        def thematiq_account_avatar(name)
+          options = { class: "op-top-menu-user-avatar", hover_card: { active: false }, avatar_image_alt_text: "", title: name }
+          return avatar(User.current, **options) if name == User.current.name
+
+          options = merge_default_avatar_options(User.current, options)
+          inputs = principal_avatar_inputs(User.current, options)
+          angular_component_tag("opce-principal", class: options[:class],
+                                                  inputs: inputs.merge(principal: inputs[:principal].merge(name:), hoverCard: false))
+        end
+
         # { avatar:, name:, role:, partials: [partial names], links: [{ href:, label:, icon:, divider:, options: }] }
         def thematiq_account_menu(items)
+          name = ::Thematiq::PersonalTabs.name_of(User.current)
           partial_items, link_items = items.partition { |item| item.partial.present? }
           {
-            avatar: avatar(User.current, class: "op-top-menu-user-avatar", hover_card: { active: false },
-                                         avatar_image_alt_text: ""),
-            name: User.current.name,
+            avatar: thematiq_account_avatar(name),
+            name:,
             role: thematiq_account_role,
             partials: partial_items.map(&:partial),
             links: link_items.map do |item|

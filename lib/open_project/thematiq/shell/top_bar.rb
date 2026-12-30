@@ -203,7 +203,7 @@ module OpenProject
         def thematiq_account_label
           role = thematiq_account_role
           tag.span(class: "thematiq-account") do
-            concat tag.strong(User.current.name, class: "thematiq-account--name")
+            concat tag.strong(::Thematiq::PersonalTabs.name_of(User.current), class: "thematiq-account--name")
             concat tag.span(role, class: "thematiq-account--role") if role.present?
           end
         end

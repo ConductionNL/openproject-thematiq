@@ -41,7 +41,8 @@ With Launchpad as the start page, `/api/v3/thematiq_bar` in OpenProject's own AP
 
 | Request | Answer |
 |---|---|
-| `GET` | `apps`: the apps in order, or `null` when the person never changed the bar. `known`: the apps this bar can hold. `changedAt`: when the bar last changed |
+| `GET` | `apps`: the apps in order, or `null` when the person never changed the bar. `known`: the apps this bar can hold. `changedAt`: when the bar last changed. `name`: the name this person has in Nextcloud, or `null` |
 | `POST` with `{"apps": [...]}` | The same, after replacing the apps. A name that is not in `known` is dropped, and at most six stay |
+| `POST` with `{"name": "Anna"}` | The same, after storing the name this person has in Nextcloud. Their own bar shows it, with its initials. An empty name removes it. Nobody else sees it, and the user in OpenProject keeps their name |
 
 Apps have the names of Nextcloud: `files`, `spreed`, and `integration_openproject` for OpenProject itself. Without a sign-in the answer is 401 or 403, and without Launchpad as the start page 404.
