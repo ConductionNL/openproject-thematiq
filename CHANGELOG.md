@@ -36,6 +36,7 @@ All notable changes to the plugin. The numbers follow [semantic versioning](http
 - A fixed main menu: one level, the same on every page. The submenu of a module, with saved views, shows as pills on its page, and "Save as pill" saves the current filter through OpenProject's own "Save as".
 - Home keeps the global menu, with Home marked in it. Before, it was a page without a menu.
 - No breadcrumbs above the title: the menu and the pills say where you are.
+- The menu collapses to a rail of icons. The collapse button did nothing before.
 - A brand stripe under the top bar, legal links at the end of every page and on the sign-in page, and a background behind the sign-in page (#87).
 - The list under the nine-dot button in three columns (#89).
 - E-mail in the house style, off by default, with the organisation's text and the legal links (#91).

@@ -1,0 +1,61 @@
+/* openproject-thematiq, shell layer: the collapsed menu, a rail of icons.
+ *
+ * Core collapses the menu to nothing. Here the icons stay, so every module is one click away. Core still keeps the
+ * state: its button on the edge of the menu, its hidden-navigation class and its memory per browser. The names
+ * are only hidden from view: a screen reader reads them, and the script puts them in a tooltip.
+ *
+ * From 1012 px, core's own breakpoint. Below it the menu is a panel over the page, open or gone, as in core.
+ * Scoped to .thematiq-nav-fixed, as 30-fixed-menu.css is.
+ */
+
+@media (min-width: 1012px) {
+  /* geometry/30-sidebar.css fixes the width at 264 px; the rail is the one other width. */
+  :root:has(#main.hidden-navigation .thematiq-nav-fixed) { --main-menu-width: 68px !important; }
+  #main.hidden-navigation #main-menu:has(.thematiq-nav-fixed) { width: 68px !important; min-width: 68px; max-width: 68px; }
+
+  /* One button: core's, on the edge of the menu. The arrow always shows, because the width cannot be dragged. */
+  #main:has(.thematiq-nav-fixed) :is(#menu-toggle--collapse-button, #menu-toggle--expand-button) { display: none; }
+  #main:has(.thematiq-nav-fixed) #main-menu .main-menu--top-container > div:first-child { grid-template-columns: minmax(0, 1fr); }
+  #main.hidden-navigation:has(.thematiq-nav-fixed) :is(.PageHeader-contextBar, .op-breadcrumbs, .wp-show--header-container--breadcrumb, .PageHeader--noBreadcrumb .PageHeader-titleBar) { margin-left: 0; }
+  #main-menu:has(.thematiq-nav-fixed) .main-menu--resizer { width: 0; border: 0; cursor: default; left: var(--main-menu-width); }
+  #main-menu:has(.thematiq-nav-fixed) .main-menu--navigation-toggler,
+  #main-menu:has(.thematiq-nav-fixed) .main-menu--navigation-toggler:not(.open) {
+    left: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    min-width: 24px;
+    height: 40px;
+    margin-left: -25px;
+    padding: 0;
+    border-radius: var(--thematiq-radius);
+    color: var(--thematiq-muted);
+  }
+  #main-menu:has(.thematiq-nav-fixed) .main-menu--navigation-toggler:hover { background: var(--thematiq-soft); color: var(--thematiq-ink); }
+  #main-menu:has(.thematiq-nav-fixed) .main-menu--navigation-toggler:focus-visible { outline: 2px solid var(--thematiq-action); outline-offset: -2px; }
+  #main-menu:has(.thematiq-nav-fixed) .main-menu--navigation-toggler > .resize-handle { display: none; }
+  #main-menu:has(.thematiq-nav-fixed) .main-menu--navigation-toggler.open > .collapse-menu { display: block; }
+
+  /* The rail. */
+  #main.hidden-navigation #main-menu:has(.thematiq-nav-fixed) #menu-sidebar { padding-left: 8px; padding-right: 8px; }
+  #main.hidden-navigation #main-menu:has(.thematiq-nav-fixed) .op-project-select--trigger-button { padding: 4px 0; justify-content: center; }
+  #main.hidden-navigation #main-menu:has(.thematiq-nav-fixed) .op-project-select--trigger-button :is(.Button-content, .Button-label) { justify-content: center; }
+  #main.hidden-navigation #main-menu:has(.thematiq-nav-fixed) .op-project-select--trigger-button .Button-trailingVisual { display: none; }
+  #main.hidden-navigation #main-menu ul.thematiq-nav-fixed > li a:not(.Button) { justify-content: center; padding-left: 0; padding-right: 0; }
+  #main.hidden-navigation #main-menu ul.thematiq-nav-fixed > li a > svg { margin-right: 0 !important; /* core sets mr-3, a Primer utility with !important */ }
+  #main.hidden-navigation #main-menu ul.thematiq-nav-fixed > li a::before { margin-right: 0; }
+  #main.hidden-navigation #main-menu:has(.thematiq-nav-fixed) :is(.thematiq-project--text, .thematiq-nav-fixed .op-menu--item-title, .thematiq-nav-group) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* The group titles leave a gap, so the groups stay apart. */
+  #main.hidden-navigation #main-menu ul.thematiq-nav-fixed > .thematiq-nav-group:not(:first-child) + li { margin-top: 18px; }
+  #main.hidden-navigation #main-menu:has(.thematiq-nav-fixed) #menu-sidebar > :not(.main-menu--top-container, .menu_root) { display: none; }
+}

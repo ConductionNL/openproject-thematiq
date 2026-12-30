@@ -201,8 +201,8 @@ class ShellTest < Minitest::Test
     refute_includes script, "<!--"
   end
 
-  def test_the_fixed_menu_only_applies_while_the_overrides_are_on
-    %w[30-fixed-menu.css].each do |name|
+  def test_the_fixed_menu_and_the_rail_only_apply_while_the_overrides_are_on
+    %w[30-fixed-menu.css 35-menu-rail.css].each do |name|
       css = File.read(File.expand_path("../../stylesheets/shell/#{name}", __dir__)).gsub(%r{/\*.*?\*/}m, "")
       selectors = css.gsub(/@media[^{]*\{/, "").scan(/([^{}]+)\{/).flatten.flat_map { |list| split_selectors(list) }
 
