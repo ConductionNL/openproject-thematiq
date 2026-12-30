@@ -1,6 +1,6 @@
 # Read endpoints
 
-Other apps on the same OpenProject, and other products, can read the plugin's design systems. Nothing here writes.
+Other apps on the same OpenProject, and other products, can read the plugin's design systems. Only the bar of a person, at the end, can be written.
 
 ## For anyone signed in
 
@@ -34,3 +34,14 @@ An unknown id answers 404.
 | 200 | The key is right: the file as JSON, with `Cache-Control: no-store`. |
 
 The share key and the pull settings are never part of the file. **Make a new key** stops the old one at once.
+
+## The bar of a person, shared with Nextcloud
+
+With Launchpad as the start page, `/api/v3/thematiq_bar` in OpenProject's own API holds the apps in the bar of the person who asks. Thematiq for Nextcloud uses it, with the token the person gave the OpenProject integration, to keep its pins and this bar the same. The plugin itself opens no connection.
+
+| Request | Answer |
+|---|---|
+| `GET` | `apps`: the apps in order, or `null` when the person never changed the bar. `known`: the apps this bar can hold. `changedAt`: when the bar last changed |
+| `POST` with `{"apps": [...]}` | The same, after replacing the apps. A name that is not in `known` is dropped, and at most six stay |
+
+Apps have the names of Nextcloud: `files`, `spreed`, and `integration_openproject` for OpenProject itself. Without a sign-in the answer is 401 or 403, and without Launchpad as the start page 404.

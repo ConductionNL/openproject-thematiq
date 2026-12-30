@@ -182,6 +182,25 @@ test.describe.serial("Launchpad as the start page", () => {
     await page.evaluate((tabs) => fetch("/thematiq/tabs", { method: "POST", body: JSON.stringify({ tabs }), headers: { "Content-Type": "application/json", "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]').content } }), start);
   });
 
+  test("a bar changed from Nextcloud shows in a page that was open, and only names the menu knows are kept", async ({ page, playwright, baseURL }) => {
+    await page.goto("/projects");
+    const headers = { "X-Requested-With": "XMLHttpRequest" };
+    const before = await (await page.request.get("/api/v3/thematiq_bar")).json();
+    expect(before.known).toContain("integration_openproject");
+    const bar = await page.request.post("/api/v3/thematiq_bar", { headers, data: { apps: ["spreed", "dashboard", "integration_openproject", "spreed"] } });
+    expect(bar.status()).toBe(200);
+    expect((await bar.json()).apps).toEqual(["spreed", "integration_openproject"]);
+    await page.waitForTimeout(1100);
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    await expect(page.locator(".thematiq-app-row a")).toHaveText(["Talk", "Projects"]);
+    expect((await page.request.post("/api/v3/thematiq_bar", { headers, data: { apps: "files" } })).status()).toBe(400);
+    await page.request.post("/api/v3/thematiq_bar", { headers, data: { apps: before.apps || ["launchpad", "files", "integration_openproject"] } });
+
+    const nobody = await playwright.request.newContext({ baseURL, storageState: { cookies: [], origins: [] } });
+    expect((await nobody.get("/api/v3/thematiq_bar")).status()).toBeGreaterThanOrEqual(401);
+    await nobody.dispose();
+  });
+
   test("on a phone the menu button opens the menu with the project switcher", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 800 });
     await page.goto("/projects");

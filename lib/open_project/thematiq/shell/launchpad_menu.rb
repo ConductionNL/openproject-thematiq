@@ -12,6 +12,9 @@ module OpenProject
         # icon: path data. view: the viewBox, when it is not the 24 px grid. Filled icons, as Nextcloud draws its apps.
         Entry = Struct.new(:key, :path, :icon, :view, keyword_init: true) do
           def view_box = view || "0 0 24 24"
+
+          # The name Nextcloud gives the app: its id in the address, and for OpenProject the app that links to it.
+          def app = path ? path[%r{\A/apps/([a-z0-9_]+)}, 1] : "integration_openproject"
         end
 
         MATERIAL = "0 -960 960 960"
@@ -81,6 +84,13 @@ module OpenProject
         # What may be a tab: an app of the menu, each once, at most MAX_TABS.
         def self.clean(wanted)
           (Array(wanted).grep(String) & keys).first(MAX_TABS)
+        end
+
+        # Between the names of this menu and the ones of Nextcloud. A name the other side does not have is left out.
+        def self.to_apps(wanted) = wanted.filter_map { |key| fetch(key)&.app }
+
+        def self.from_apps(apps)
+          Array(apps).filter_map { |app| ENTRIES.find { |entry| entry.app == app }&.key&.to_s }
         end
 
         # The tabs of a person: their own when they changed them, OpenProject left out if they took it off. Else the

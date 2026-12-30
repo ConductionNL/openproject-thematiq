@@ -31,6 +31,10 @@ module OpenProject
              }
       end
 
+      add_api_endpoint "API::V3::Root" do
+        mount ::API::V3::Thematiq::BarAPI
+      end
+
       # Serves the logos and fonts in public/ as plain static files, under /thematiq/.
       # Appended to the stack, so it cannot shadow a route of OpenProject: it only answers for a file that exists.
       initializer "openproject_thematiq.static_files" do |app|
