@@ -29,6 +29,13 @@ module OpenProject
                   "M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75")
         ].freeze
 
+        # The start page, first in the list when Launchpad is the start page. See Shell.launchpad_start?.
+        LAUNCHPAD = App.new(:launchpad, "/apps/launchpad/", "M3 3h8v10H3zM13 3h8v6h-8zM13 11h8v10h-8zM3 15h8v6H3z")
+
+        def self.list(launchpad: false)
+          launchpad ? [LAUNCHPAD, *APPS] : APPS
+        end
+
         # The address without a trailing slash, or nil when it is not an http or https address.
         # The value ends up in a link, so nothing else gets through.
         def self.normalize(value)

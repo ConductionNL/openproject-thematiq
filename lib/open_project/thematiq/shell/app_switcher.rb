@@ -74,10 +74,12 @@ module OpenProject
         # [{ id:, title:, entries: [{ key, label, line, href, path, octicon, external, current, upsell }] }]
         def thematiq_switcher_columns(items)
           current = AppRow.current_key(current_menu_item)
+          return thematiq_launchpad_columns(items) if Shell.launchpad_start?
+
           columns = []
           if (base = Shell.nextcloud_url)
             columns << { id: "nextcloud", title: t("thematiq.shell.app_switcher.nextcloud"),
-                         entries: NextcloudApps::APPS.map do |app|
+                         entries: NextcloudApps.list(launchpad: Shell.launchpad_start?).map do |app|
                            { key: app.key.to_s, label: t("thematiq.shell.app_switcher.apps.#{app.key}"),
                              href: NextcloudApps.url_for(app, base), path: app.icon, external: true }
                          end }
@@ -90,6 +92,21 @@ module OpenProject
                            current: key == current, upsell: item.enterprise_feature_missing? }
                        end }
           columns.each { |column| column[:entries].each { |entry| entry[:line] = thematiq_switcher_line(entry[:key]) } }
+        end
+
+        # With Launchpad as the start page the list is the menu of the workplace: the Nextcloud apps, and OpenProject as
+        # one app among them, "Projects". The modules of OpenProject are in the menu beside the page, under "All projects".
+        def thematiq_launchpad_columns(items)
+          base = Shell.nextcloud_url
+          entries = NextcloudApps.list(launchpad: true).map do |app|
+            { key: app.key.to_s, label: t("thematiq.shell.app_switcher.apps.#{app.key}"),
+              href: NextcloudApps.url_for(app, base), path: app.icon, external: true }
+          end
+          projects = items.find { |item| item.name.to_s == "projects" }
+          entries.insert(3, { key: "projects", label: projects&.caption || Setting.app_title, octicon: projects&.icon || :project,
+                              href: projects ? url_for(projects.url) : home_path, current: true })
+          entries.each { |entry| entry[:line] = thematiq_switcher_line(entry[:key]) }
+          [{ id: "launchpad", title: t("thematiq.shell.app_switcher.apps.launchpad"), entries: }]
         end
 
         # The second line of an entry. A module the plugin has no line for, from another plugin say, has none.

@@ -166,6 +166,7 @@ module Thematiq
     # The Nextcloud address for the app switcher links. Empty is fine: then the switcher shows OpenProject only.
     def update_shell
       if @store.save_nextcloud_url(params[:nextcloud_url])
+        @store.save_launchpad_start(params[:launchpad_start] == "1")
         record_change("shell")
         flash[:notice] = t(@store.nextcloud_url ? "thematiq.shell.settings.notice_saved" : "thematiq.shell.settings.notice_cleared")
       else
@@ -767,7 +768,7 @@ module Thematiq
     end
 
     BUNDLE_ERRORS = %w[empty too_large invalid_json not_a_bundle version unknown_keys settings customs custom_invalid active projects
-                       nextcloud_url top_bar_apps scopes scope_design_system scope_project cleared environment_marker
+                       nextcloud_url launchpad_start top_bar_apps scopes scope_design_system scope_project cleared environment_marker
                        deprecations custom_css own_tokens locks planned_switches footer_links email gallery appearance groups icon_pack].freeze
 
     def bundle_error_key(code)
