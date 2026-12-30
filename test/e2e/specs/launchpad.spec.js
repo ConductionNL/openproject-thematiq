@@ -233,6 +233,23 @@ test.describe.serial("Launchpad as the start page", () => {
     await page.request.post("/api/v3/thematiq_bar", { headers, data: { apps: before.apps || ["launchpad", "files", "integration_openproject"] } });
   });
 
+  test("the account button has the name from Nextcloud, as text, and only there", async ({ page }) => {
+    const headers = { "X-Requested-With": "XMLHttpRequest" };
+    const name = page.locator(".thematiq-account-menu--button .thematiq-account--name");
+    await page.goto("/projects");
+    const own = await name.textContent();
+    const answer = await page.request.post("/api/v3/thematiq_bar", { headers, data: { name: "Zoë <b>Quist</b>" } });
+    expect((await answer.json()).name).toBe("Zoë <b>Quist</b>");
+    await page.reload();
+    await expect(name).toHaveText("Zoë <b>Quist</b>");
+    await expect(page.locator(".thematiq-account-menu--button .op-avatar")).toHaveText(/^Z/);
+    expect((await (await page.request.get("/api/v3/users/me")).json()).name).toBe(own);
+    expect((await page.request.post("/api/v3/thematiq_bar", { headers, data: { name: ["x"] } })).status()).toBe(400);
+    await page.request.post("/api/v3/thematiq_bar", { headers, data: { name: "" } });
+    await page.reload();
+    await expect(name).toHaveText(own);
+  });
+
   test("on a phone the menu button opens the menu with the project switcher", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 800 });
     await page.goto("/projects");

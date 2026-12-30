@@ -81,6 +81,12 @@ module OpenProject
 
         def self.keys = ENTRIES.map { |entry| entry.key.to_s }
 
+        # A name as one line of at most 255 characters, or nil without one.
+        def self.clean_name(name)
+          line = name.to_s.scrub("").gsub(/[[:cntrl:]]+/, " ").gsub(/[[:space:]]+/, " ").strip[0, 255]
+          line unless line.nil? || line.empty?
+        end
+
         # What may be a tab: an app of the menu, each once, at most MAX_TABS.
         def self.clean(wanted)
           (Array(wanted).grep(String) & keys).first(MAX_TABS)

@@ -43,6 +43,12 @@ class PersonalTabsTest < Minitest::Test
     assert_equal %w[files projects], Menu.from_apps(["files", "dashboard", nil, 4, "integration_openproject"])
   end
 
+  def test_a_name_is_one_line_of_at_most_255_characters_or_nothing
+    assert_equal "Anna de Vries", Menu.clean_name("  Anna\n de\tVries ")
+    assert_equal 255, Menu.clean_name("a" * 400).size
+    [nil, "", " \n "].each { |empty| assert_nil Menu.clean_name(empty) }
+  end
+
   def test_the_answer_is_only_for_someone_signed_in_and_names_no_user
     source = File.read(File.expand_path("../../app/controllers/thematiq/tabs_controller.rb", __dir__))
     assert_includes source, "before_action :require_login"

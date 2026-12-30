@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Thematiq
-  # The tabs one person pinned to the top bar. See OpenProject::Thematiq::Shell::LaunchpadMenu.
+  # The tabs one person pinned to the top bar, and the name they have in Nextcloud. See OpenProject::Thematiq::Shell::LaunchpadMenu.
   #
   # A table of the plugin and not a key in core's user preferences: core refuses to save preferences with a key it does
   # not know, so a key left behind after removing the plugin would block a person's own settings page.
@@ -19,7 +19,21 @@ module Thematiq
       find_by(user_id: user.id) if user.logged? && ready?
     end
 
-    def keys_in_order = app_keys.split(",")
+    # nil when the row only holds a name.
+    def keys_in_order = app_keys&.split(",")
+
+    # The name for the bar: the one of Nextcloud when it sent one and Launchpad is the start page, else core's.
+    # Only this person sees it. Everywhere else, and for everyone else, the name in OpenProject stays.
+    def self.name_of(user)
+      (row_of(user)&.display_name if OpenProject::Thematiq::Shell.launchpad_start?).presence || user.name
+    end
+
+    # Stores the name. An empty one removes it. updated_at stays: it says when the tabs changed.
+    def self.rename(user, name)
+      clean = OpenProject::Thematiq::Shell::LaunchpadMenu.clean_name(name)
+      insert({ user_id: user.id }, unique_by: :user_id)
+      where(user_id: user.id).update_all(display_name: clean)
+    end
 
     # Stores what may be stored and returns it.
     def self.choose(user, keys)
@@ -28,9 +42,9 @@ module Thematiq
       tabs
     end
 
-    # Whether the migration has run. Before it, everyone has the row of the administrator.
+    # Whether the migrations have run. Before it, everyone has the row of the administrator.
     def self.ready?
-      connection.table_exists?(table_name)
+      connection.table_exists?(table_name) && column_names.include?("display_name")
     rescue ActiveRecord::ActiveRecordError
       false
     end

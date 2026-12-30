@@ -8,6 +8,7 @@ module API
       #
       #   GET  /api/v3/thematiq_bar                          the apps, or null when the person never changed the bar
       #   POST /api/v3/thematiq_bar  { "apps": ["files"] }   replaces them
+      #   POST /api/v3/thematiq_bar  { "name": "Anna" }      the name this person has in Nextcloud, for their own bar
       #
       # Apps have the names Nextcloud gives them. See docs/api.md.
       class BarAPI < ::API::OpenProjectAPI
@@ -16,8 +17,8 @@ module API
             def bar
               own = ::Thematiq::PersonalTabs.row_of(current_user)
               menu = ::OpenProject::Thematiq::Shell::LaunchpadMenu
-              { _type: "ThematiqBar", apps: own && menu.to_apps(own.keys_in_order), known: menu.to_apps(menu.keys),
-                changedAt: own&.updated_at&.utc&.iso8601(6) }
+              { _type: "ThematiqBar", apps: own&.keys_in_order && menu.to_apps(own.keys_in_order), name: own&.display_name, known: menu.to_apps(menu.keys),
+                changedAt: (own.updated_at if own&.keys_in_order)&.utc&.iso8601(6) }
             end
           end
 
@@ -29,9 +30,13 @@ module API
           get { bar }
 
           post do
-            raise ::API::Errors::BadRequest.new("apps is not a list") unless params[:apps].is_a?(Array)
+            raise ::API::Errors::BadRequest.new("apps is not a list") unless params[:apps].nil? || params[:apps].is_a?(Array)
+            raise ::API::Errors::BadRequest.new("name is not text") unless params[:name].nil? || params[:name].is_a?(String)
+            raise ::API::Errors::BadRequest.new("apps or name is missing") if params[:apps].nil? && params[:name].nil?
 
-            ::Thematiq::PersonalTabs.choose(current_user, ::OpenProject::Thematiq::Shell::LaunchpadMenu.from_apps(params[:apps]))
+            menu = ::OpenProject::Thematiq::Shell::LaunchpadMenu
+            ::Thematiq::PersonalTabs.choose(current_user, menu.from_apps(params[:apps])) if params[:apps]
+            ::Thematiq::PersonalTabs.rename(current_user, params[:name]) if params[:name]
             status 200
             bar
           end
