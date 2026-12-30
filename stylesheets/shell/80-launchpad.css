@@ -43,6 +43,32 @@
 .op-app-header .thematiq-brand--launchpad ~ .thematiq-app-row .thematiq-app-row--item[aria-current="page"] .thematiq-app-row--name { font-weight: 700; }
 .op-app-header .thematiq-brand--launchpad ~ .thematiq-app-row .thematiq-app-row--item:hover { background: var(--lp-line); }
 
+/* A person can take every tab off, and drag them on again. A tab that does not fit wraps under the row, out of sight. */
+.op-app-header .op-app-menu > .thematiq-brand--launchpad ~ .thematiq-app-row[data-thematiq-tabs-url] { flex: 0 1 auto; flex-wrap: wrap; min-width: 0; height: 40px; overflow: hidden; }
+.op-app-header .thematiq-brand--launchpad ~ .thematiq-app-row :is(.thematiq-app-row--item, .thematiq-app-row--name) { white-space: nowrap; }
+.op-app-header .thematiq-brand--launchpad ~ .thematiq-app-row .thematiq-app-row--item, .thematiq-launchpad--app { user-select: none; }
+.thematiq-app-row > .thematiq-launchpad--drop { box-sizing: border-box; width: 88px; height: 36px; border: 1px dashed var(--thematiq-on-bar); border-radius: var(--thematiq-radius); }
+:is(.thematiq-launchpad--app, .thematiq-brand--launchpad ~ .thematiq-app-row .thematiq-app-row--item)[data-thematiq-dragging] { opacity: 0.4; }
+.thematiq-launchpad--moving, .thematiq-launchpad--moving * { cursor: grabbing !important; }
+.thematiq-launchpad--ghost {
+  position: fixed;
+  inset: auto;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--thematiq-line);
+  border-radius: 8px;
+  background: var(--thematiq-surface);
+  color: var(--thematiq-ink);
+  font: 400 13px/18px var(--thematiq-font);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.thematiq-launchpad--ghost > [hidden] { display: none; }
+
 .op-app-header .op-app-menu > .thematiq-brand--launchpad ~ .Button--iconOnly::before { width: 22px; height: 22px; }
 /* The nine dots: bare until you point at them or the menu is open. */
 .op-app-header .op-app-menu > .thematiq-brand--launchpad ~ .Button--iconOnly.op-app-header--primer-button { background: transparent; }
@@ -64,6 +90,9 @@
   .op-app-header:has(.thematiq-brand--launchpad) :is(.op-app-header--start, .op-app-header--center, .op-app-header--end, .op-app-menu) { height: 63px; }
   .op-app-header .op-app-menu > .op-logo.thematiq-brand--launchpad:not(.op-logo--icon) { width: 231px; }
   .op-app-header .op-app-menu > .op-logo.thematiq-brand--launchpad:not(.op-logo--icon)::after { background: var(--lp-line); }
+
+  /* The tabs may shrink, the search and the account may not. */
+  .op-app-header:has(.thematiq-brand--launchpad) :is(.op-app-header--start, .op-app-menu) { min-width: 0; }
 
   /* The search: a white field with square corners. */
   .op-app-header:has(.thematiq-brand--launchpad) :is(.top-menu-search, .top-menu-search--button) { height: 40px; }
@@ -245,6 +274,12 @@
 .thematiq-launchpad--footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 40px; padding-top: 16px; border-top: 1px solid var(--thematiq-line); font-size: 14px; color: var(--thematiq-muted); }
 .thematiq-launchpad--settings { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border: 1px solid var(--thematiq-line); border-radius: 8px; background: var(--thematiq-surface); white-space: nowrap; }
 .thematiq-launchpad--settings:hover { background: var(--thematiq-primary-light); }
+
+/* Where core's compact form is still away, the tabs that fit stay. */
+@media screen and (min-width: 1012px) and (max-width: 1239px) {
+  .op-app-header:has(.thematiq-brand--launchpad) { grid-template-columns: minmax(0, 1fr) 200px max-content; }
+  .op-app-header .thematiq-brand--launchpad ~ .thematiq-app-row > li:not(:has([aria-current="page"])) { display: block; }
+}
 
 /* Narrow: two across, and the bar keeps core's compact form. */
 @media screen and (max-width: 1011px) {

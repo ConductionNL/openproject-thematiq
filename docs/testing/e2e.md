@@ -24,7 +24,7 @@ The end-to-end suite drives a real browser against a running OpenProject with th
 | `create-dialog-fields.spec.js` | The board's fields in the create dialog: every label in the board's rows of two; core saves parent, assignee, priority and dates; a refused value keeps what was filled in; the Nextcloud line only with an address, disabled with a note; one column at 390 px |
 | `create-dialog.spec.js` | The Create button and a type in the quick add menu open core's create dialog; Escape and Close return focus; core validates in the dialog and a save refreshes the Gantt chart; a click with a modifier key still opens core's page; 390 px |
 | `api.spec.js` | The read endpoints for a signed-in person, and thematiq's shell-tokens answer without a session |
-| `launchpad.spec.js` | Launchpad as the start page: the menu beside every page stays, the bar and the app menu are Launchpad's, and Create opens OpenProject's dialogs |
+| `launchpad.spec.js` | Launchpad as the start page: the menu beside every page stays, the bar and the app menu are Launchpad's, a person drags apps on and off the bar, and Create opens OpenProject's dialogs |
 | `app-switcher.spec.js` | The list under the nine-dot button: heading, tiles in four columns in a 640 px popover, a second line, the current entry, Manage apps, `aria-expanded`, arrow keys and Escape; one column without a Nextcloud address |
 | `icons.spec.js` | The icon library lists its sets and licences; an icon loads without a session |
 | `frontend-build.spec.js` | Which route runs: the plugin's Angular module marks the page only on the frontend route, and the admin page says which frontend runs. Set `THEMATIQ_E2E_FRONTEND=1` against a frontend route instance |

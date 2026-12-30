@@ -128,7 +128,8 @@ namespace :thematiq do
   task health: :environment do
     report = thematiq::Health.report(store: thematiq::Store.new,
                                      tables: { "uploads" => Thematiq::Upload.ready?, "scopes" => Thematiq::Scope.ready?,
-                                               "changes" => Thematiq::Change.ready? },
+                                               "changes" => Thematiq::Change.ready?,
+                                               "personal_tabs" => Thematiq::PersonalTabs.ready? },
                                      core_changed: thematiq::Shell::CoreGuard.changed_files)
     puts JSON.pretty_generate(report)
     exit(1) unless report["status"] == "ok"

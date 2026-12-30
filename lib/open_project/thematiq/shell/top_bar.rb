@@ -120,9 +120,11 @@ module OpenProject
         # the app switcher, so nothing is lost when the row folds on a narrow screen.
         def thematiq_app_row
           entries = thematiq_app_row_entries
-          return if entries.empty?
+          # With Launchpad as the start page a person drags apps on and off the row, so it is there when it is empty.
+          pins = { data: { thematiq_tabs_url: thematiq_tabs_path } } if Shell.launchpad_start? && User.current.logged?
+          return if entries.empty? && pins.nil?
 
-          tag.ul(class: "thematiq-app-row") do
+          tag.ul(class: "thematiq-app-row", **pins.to_h) do
             entries.each { |entry| concat tag.li(thematiq_app_row_item(entry)) }
           end
         end
@@ -141,17 +143,15 @@ module OpenProject
           AppRow.pick(Shell.top_bar_apps, all.keys, current).map { |key| all.fetch(key).merge(current: key == current) }
         end
 
-        # The tabs of Launchpad: Nextcloud's apps, and OpenProject as one tab, which is always the current one.
+        # The tabs of Launchpad: Nextcloud's apps, and OpenProject as one tab, which is the current one when it is there.
         # A module of OpenProject has no tab here, it is in the menu beside the page.
         def thematiq_launchpad_tabs
           base = Shell.nextcloud_url
-          keys = AppRow.pick(Shell.top_bar_apps & LaunchpadMenu::ENTRIES.map { |entry| entry.key.to_s },
-                             LaunchpadMenu::ENTRIES.map { |entry| entry.key.to_s }, "projects")
-          keys.map do |key|
-            next { label: t("thematiq.shell.launchpad.apps.projects"), href: projects_path, current: true, tab: true } if key == "projects"
+          LaunchpadMenu.tabs(::Thematiq::PersonalTabs.of(User.current), Shell.top_bar_apps).map do |key|
+            next { label: t("thematiq.shell.launchpad.apps.projects"), href: projects_path, current: true, tab: key } if key == "projects"
 
             { label: t("thematiq.shell.launchpad.apps.#{key}"),
-              href: NextcloudApps.url_for(LaunchpadMenu.fetch(key), base), external: true, tab: true }
+              href: NextcloudApps.url_for(LaunchpadMenu.fetch(key), base), external: true, tab: key }
           end
         end
 
@@ -178,7 +178,7 @@ module OpenProject
           options = { href: entry[:href], class: "thematiq-app-row--item" }
           options[:"aria-current"] = "page" if entry[:current]
           options[:"data-allow-external-link"] = "true" if entry[:external]
-          options[:"data-thematiq-same-tab"] = "true" if entry[:tab]
+          options.merge!("data-thematiq-same-tab": "true", "data-thematiq-tab": entry[:tab]) if entry[:tab]
 
           tag.a(**options) do
             concat thematiq_app_row_icon(entry) unless entry[:tab]

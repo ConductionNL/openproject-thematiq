@@ -564,7 +564,7 @@ module OpenProject
       def custom_top_bar_value(keys)
         allowed = Shell::AppRow.known(launchpad: launchpad_start?) | top_bar_apps.last
         picked = Array(keys).map { |key| key.to_s.strip }.reject(&:empty?).uniq
-        return false if picked.empty? || picked.size > Shell::AppRow::MAX
+        return false if picked.empty? || picked.size > Shell::AppRow.max(launchpad: launchpad_start?)
         return false unless picked.all? { |key| Shell::AppRow::KEY.match?(key) && allowed.include?(key) }
 
         picked.join(", ")

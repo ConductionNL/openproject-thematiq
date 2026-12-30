@@ -13,7 +13,7 @@ module Thematiq
 
       store = OpenProject::Thematiq::Store.new
       health = OpenProject::Thematiq::Health.report(
-        store:, tables: { "uploads" => Upload.ready?, "scopes" => Scope.ready?, "changes" => Change.ready? },
+        store:, tables: { "uploads" => Upload.ready?, "scopes" => Scope.ready?, "changes" => Change.ready?, "personal_tabs" => PersonalTabs.ready? },
         core_changed: OpenProject::Thematiq::Shell::CoreGuard.changed_files
       )
       counts = { "scopes" => Scope.ready? ? Scope.count : 0, "changes" => Change.ready? ? Change.count : 0 }

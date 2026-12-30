@@ -97,7 +97,8 @@ module OpenProject
           base = Shell.nextcloud_url
           LaunchpadMenu::ENTRIES.map do |entry|
             own = entry.path.nil?
-            { key: entry.key.to_s, label: t("thematiq.shell.launchpad.apps.#{entry.key}"), icon: entry.icon, view_box: entry.view_box,
+            { key: entry.key.to_s, label: t("thematiq.shell.launchpad.apps.#{entry.key}"),
+              icon: entry.icon, view_box: entry.view_box,
               href: own ? projects_path : NextcloudApps.url_for(entry, base), external: !own, current: own }
           end
         end
