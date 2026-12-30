@@ -128,6 +128,17 @@ The address is one optional plugin setting: the key `nextcloud_url` in `Setting.
 
 OpenProject opens these links in a new tab, because its link handling treats another host as external.
 
+## Launchpad as the start page
+
+An OpenProject that people open from Launchpad, the start page in Nextcloud, is one app of a workplace. **Launchpad is the start page** on the admin page turns that on. The key is `launchpad_start` in `Setting.plugin_openproject_thematiq`, read by `Shell.launchpad_start?`, and it only counts with a Nextcloud address. It is off by default.
+
+| What changes | How |
+|---|---|
+| The app switcher is the menu of the workplace: Launchpad, the Nextcloud apps, and OpenProject as one app, "Projects" | `Shell::AppSwitcher#thematiq_launchpad_columns`. The list of Nextcloud apps is fixed, see `NextcloudApps` |
+| The logo leads to Launchpad | `render_logo` and `render_logo_icon` |
+
+The modules of OpenProject are in the menu beside the page. The menu for all projects, the menu of a project and the menu of Administration stay.
+
 ## Sign-in page
 
 The design is the sign-in board of Nextcloud Zuiddrecht (`werkplek/NcLogin`), so both products open the same way. `Shell::SignIn` builds it without an override.
