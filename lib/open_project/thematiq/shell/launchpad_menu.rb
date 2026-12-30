@@ -56,6 +56,9 @@ module OpenProject
                           "M4 14c0 2.2 3.6 4 8 4s8-1.8 8-4v3c0 2.2-3.6 4-8 4s-8-1.8-8-4v-3Z"),
           Entry.new(key: :dossiq, path: "/apps/dossiq/",
                     icon: "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2m0 2v4h14V5H5m0 6v8h4v-8H5m6 0v8h8v-8h-8"),
+          Entry.new(key: :pipelinq, path: "/apps/pipelinq/",
+                    icon: "M9 4a3.5 3.5 0 1 0 0 7 3.500 3.500 0 0 0 0-7ZM2 20v-2.500C2 15 6 13 9 13s7 2 7 4.500V20Z" \
+                          "M18 5h4v2h-4ZM18 10h4v2h-4ZM18 15h3v2h-3Z"),
           Entry.new(key: :talk, path: "/apps/spreed/",
                     icon: "M12 2a10 10 0 1 0 5.2 18.5c1.2.5 3.9 1.9 4.6 1.3.7-.7-.8-3.7-1.2-4.9A10 10 0 0 0 12 2Z" \
                           "m0 3.8a6.2 6.2 0 1 1 0 12.4 6.2 6.2 0 0 1 0-12.4Z"),
