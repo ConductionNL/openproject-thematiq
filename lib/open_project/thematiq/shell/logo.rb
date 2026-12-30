@@ -72,6 +72,17 @@ module OpenProject
           "#{root}#{Assets::URL_PREFIX}/logos/#{emblem}"
         end
 
+        # The emblem in the brand block of Launchpad: a file named after the design system, white for the bar, else the
+        # emblem beside its logo. Nil without either; then the block shows the icon of Launchpad.
+        def self.launchpad_emblem_url(token_set, root: "")
+          file = "#{token_set.id}-emblem-white.svg"
+          if file.match?(/\A[a-z0-9-]+\.svg\z/) && File.file?(File.join(Catalogue::LOGO_DIRECTORY, file)) && !light?(token_set, token_set.vocabulary)
+            return "#{root}#{Assets::URL_PREFIX}/logos/#{file}"
+          end
+
+          emblem_url(token_set, root:)
+        end
+
         def self.pick(token_set, light:, root:)
           Assets.bundled.logo_url(token_set, root:, on_light: light)
         end

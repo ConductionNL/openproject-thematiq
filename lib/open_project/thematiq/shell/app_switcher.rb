@@ -39,6 +39,7 @@ module OpenProject
         def render_module_top_menu_node(item_groups = module_top_menu_item_groups)
           items = item_groups.flat_map { |group| group[:items] }
           return super if items.empty?
+          return thematiq_launchpad_dialog if Shell.launchpad_start?
 
           thematiq_switcher_dialog(items)
         rescue StandardError => e
@@ -50,14 +51,7 @@ module OpenProject
 
         def thematiq_switcher_dialog(items)
           columns = thematiq_switcher_columns(items)
-          dialog = Primer::Alpha::Dialog.new(id: DIALOG_ID, classes: "op-app-menu--item thematiq-switcher",
-                                             title: t("thematiq.shell.app_switcher.title"),
-                                             size: :small, position: :left)
-          render(dialog) do |d|
-            d.with_show_button(icon: CORE_ICON, scheme: :invisible, classes: "op-app-header--primer-button",
-                               test_selector: "op-app-header--modules-menu-button",
-                               "aria-label": t("thematiq.shell.app_switcher.title"),
-                               "aria-haspopup": "dialog", "aria-expanded": "false", "aria-controls": DIALOG_ID)
+          thematiq_app_dialog do |d|
             d.with_body do
               safe_join([call_hook(:module_menu_dialog_content_before),
                          render(partial: "thematiq/shell/app_switcher", locals: { columns: }),
@@ -71,15 +65,65 @@ module OpenProject
           end
         end
 
+        # With Launchpad as the start page: the apps of Launchpad, and what OpenProject can create for this person.
+        # The modules of OpenProject are in the menu beside the page, under "All projects".
+        def thematiq_launchpad_dialog
+          thematiq_app_dialog("thematiq-switcher_launchpad") do |d|
+            d.with_body do
+              safe_join([call_hook(:module_menu_dialog_content_before),
+                         render(partial: "thematiq/shell/launchpad_menu",
+                                locals: { entries: thematiq_launchpad_entries, actions: thematiq_create_actions,
+                                          first_apps: LaunchpadMenu::FIRST_APPS, first_actions: LaunchpadMenu::FIRST_ACTIONS }),
+                         call_hook(:module_menu_dialog_content_after)])
+            end
+          end
+        end
+
+        def thematiq_app_dialog(extra_class = nil, &)
+          dialog = Primer::Alpha::Dialog.new(id: DIALOG_ID, classes: ["op-app-menu--item thematiq-switcher", extra_class].compact.join(" "),
+                                             title: t("thematiq.shell.app_switcher.title"),
+                                             size: :small, position: :left)
+          render(dialog) do |d|
+            d.with_show_button(icon: CORE_ICON, scheme: :invisible, classes: "op-app-header--primer-button",
+                               test_selector: "op-app-header--modules-menu-button",
+                               "aria-label": t("thematiq.shell.app_switcher.title"),
+                               "aria-haspopup": "dialog", "aria-expanded": "false", "aria-controls": DIALOG_ID)
+            yield d
+          end
+        end
+
+        # [{ key, label, href, icon, view_box, external, current }]
+        def thematiq_launchpad_entries
+          base = Shell.nextcloud_url
+          LaunchpadMenu::ENTRIES.map do |entry|
+            own = entry.path.nil?
+            { key: entry.key.to_s, label: t("thematiq.shell.launchpad.apps.#{entry.key}"), icon: entry.icon, view_box: entry.view_box,
+              href: own ? projects_path : NextcloudApps.url_for(entry, base), external: !own, current: own }
+          end
+        end
+
+        # What core's quick add menu offers this person on this page, so core decides who may create what:
+        # a project, a work package of each type, an invitation. [{ label, href, icon, data }]
+        def thematiq_create_actions
+          return [] unless show_quick_add_menu?
+
+          project, others = first_level_menu_items_for(:quick_add_menu, @project).map do |item|
+            { name: item.name, label: item.caption, icon: item.icon, href: allowed_node_url(item, @project),
+              data: (item.html_options || {})[:data] || {} }
+          end.partition { |action| action[:name] == :new_project }
+          types = (work_package_quick_add_items || []).map do |item|
+            { label: item[:caption], icon: :"op-view-list", href: item[:href], data: {} }
+          end
+          project + types + others
+        end
+
         # [{ id:, title:, entries: [{ key, label, line, href, path, octicon, external, current, upsell }] }]
         def thematiq_switcher_columns(items)
           current = AppRow.current_key(current_menu_item)
-          return thematiq_launchpad_columns(items) if Shell.launchpad_start?
-
           columns = []
           if (base = Shell.nextcloud_url)
             columns << { id: "nextcloud", title: t("thematiq.shell.app_switcher.nextcloud"),
-                         entries: NextcloudApps.list(launchpad: Shell.launchpad_start?).map do |app|
+                         entries: NextcloudApps.list.map do |app|
                            { key: app.key.to_s, label: t("thematiq.shell.app_switcher.apps.#{app.key}"),
                              href: NextcloudApps.url_for(app, base), path: app.icon, external: true }
                          end }
@@ -92,21 +136,6 @@ module OpenProject
                            current: key == current, upsell: item.enterprise_feature_missing? }
                        end }
           columns.each { |column| column[:entries].each { |entry| entry[:line] = thematiq_switcher_line(entry[:key]) } }
-        end
-
-        # With Launchpad as the start page the list is the menu of the workplace: the Nextcloud apps, and OpenProject as
-        # one app among them, "Projects". The modules of OpenProject are in the menu beside the page, under "All projects".
-        def thematiq_launchpad_columns(items)
-          base = Shell.nextcloud_url
-          entries = NextcloudApps.list(launchpad: true).map do |app|
-            { key: app.key.to_s, label: t("thematiq.shell.app_switcher.apps.#{app.key}"),
-              href: NextcloudApps.url_for(app, base), path: app.icon, external: true }
-          end
-          projects = items.find { |item| item.name.to_s == "projects" }
-          entries.insert(3, { key: "projects", label: projects&.caption || Setting.app_title, octicon: projects&.icon || :project,
-                              href: projects ? url_for(projects.url) : home_path, current: true })
-          entries.each { |entry| entry[:line] = thematiq_switcher_line(entry[:key]) }
-          [{ id: "launchpad", title: t("thematiq.shell.app_switcher.apps.launchpad"), entries: }]
         end
 
         # The second line of an entry. A module the plugin has no line for, from another plugin say, has none.

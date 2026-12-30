@@ -314,7 +314,7 @@ end %>
 
 <% row = OpenProject::Thematiq::Shell::AppRow %>
 <% top_mode, top_keys = @store.top_bar_apps %>
-<% offered = row::KNOWN | top_keys %>
+<% offered = row.known(launchpad: @store.launchpad_start?) | top_keys %>
 <% slots = top_mode == "custom" ? top_keys : row::OPHEADER %>
 <%= render(Primer::Beta::Subhead.new(mt: 5)) do |component|
   component.with_heading(tag: :h3, size: :medium, id: "thematiq-top-bar") { t("thematiq.shell.top_bar.title") }
@@ -341,7 +341,7 @@ end %>
           <select name="tiles[]" id="thematiq-tile-<%= index + 1 %>" class="FormControl-select FormControl-medium">
             <option value=""><%= t("thematiq.shell.top_bar.empty") %></option>
             <% offered.each do |key| %>
-              <option value="<%= key %>" <%= "selected" if slots[index] == key %>><%= t("thematiq.shell.top_bar.tiles.#{key}", default: key) %><%= t("thematiq.shell.top_bar.from_nextcloud") if row::NEXTCLOUD_KEYS.include?(key) %></option>
+              <option value="<%= key %>" <%= "selected" if slots[index] == key %>><%= t("thematiq.shell.top_bar.tiles.#{key}", default: [:"thematiq.shell.launchpad.apps.#{key}", key]) %><%= t("thematiq.shell.top_bar.from_nextcloud") if row::NEXTCLOUD_KEYS.include?(key) %></option>
             <% end %>
           </select>
         </li>

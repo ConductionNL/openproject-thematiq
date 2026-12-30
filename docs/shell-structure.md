@@ -126,7 +126,7 @@ The list is Files, Mail, Calendar, Tasks, Talk and Contacts. It does not ask Nex
 
 The address is one optional plugin setting: the key `nextcloud_url` in `Setting.plugin_openproject_thematiq`, read through `OpenProject::Thematiq::Shell.nextcloud_url`. Only an `http` or `https` address counts. When it is empty the app switcher shows OpenProject's own modules and no Nextcloud column. The admin page has no field for it yet.
 
-OpenProject opens these links in a new tab, because its link handling treats another host as external.
+OpenProject opens these links in a new tab, because its link handling treats another host as external. With Launchpad as the start page the links of the bar and the app menu stay in the same tab, see `assets/app_switcher.js`.
 
 ## Launchpad as the start page
 
@@ -134,7 +134,10 @@ An OpenProject that people open from Launchpad, the start page in Nextcloud, is 
 
 | What changes | How |
 |---|---|
-| The app switcher is the menu of the workplace: Launchpad, the Nextcloud apps, and OpenProject as one app, "Projects" | `Shell::AppSwitcher#thematiq_launchpad_columns`. The list of Nextcloud apps is fixed, see `NextcloudApps` |
+| The app menu is the one of Launchpad: the same apps in the same order, with OpenProject as "Projects" and the rest under "More" | `Shell::AppSwitcher#thematiq_launchpad_dialog` and `Shell::LaunchpadMenu`. The list is fixed: it does not follow the apps installed in Nextcloud, nor the order or the pins a person set there |
+| Create in that menu holds what OpenProject can create on this page | The entries of core's quick add menu, so core decides who may create what |
+| The bar keeps the look and the places of Launchpad's: "Launchpad" with the name of this OpenProject over it, the tabs, the search, New, the bell and the account | `render_logo`, `thematiq_launchpad_tabs`, `render_quick_add_menu` and `stylesheets/shell/80-launchpad.css`. The tabs are the row of **Tiles in the top bar**; OpenProject always has one |
+| The emblem in the bar | `Shell::Logo.launchpad_emblem_url`: a white file named after the design system, else the emblem beside its logo, else the icon of Launchpad |
 | The logo leads to Launchpad | `render_logo` and `render_logo_icon` |
 
 The modules of OpenProject are in the menu beside the page. The menu for all projects, the menu of a project and the menu of Administration stay.
