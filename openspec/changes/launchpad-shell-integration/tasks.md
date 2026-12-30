@@ -4,7 +4,8 @@
 - [ ] 1.3 Unit tests (launchpad_start_test), admin page check
 
 ## 2. Launchpad's bar and app menu
-- [ ] 2.1 `Shell::LaunchpadMenu` (fixed entries, keys, Nextcloud ids, FIRST_APPS 8, FIRST_ACTIONS 3, MAX_TABS 6, DEFAULT_TABS)
+- [ ] 2.1 `Shell::LaunchpadMenu` (base entries, keys, Nextcloud ids, FIRST_APPS 8, FIRST_ACTIONS 3, MAX_TABS 6, DEFAULT_TABS); no fixed fleet entry
+- [ ] 2.1a Fleet apps from Nextcloud: column `offered` on `thematiq_personal_tabs`, `offered` in `GET`/`POST /api/v3/thematiq_bar` with its checks, the app switcher draws them under More with `LaunchpadMenu::ICONS` or the generic icon; tests for the offered scenarios (starts from Gina's draft #242)
 - [ ] 2.2 `thematiq_launchpad_dialog` and `_launchpad_menu.html.erb`: apps, More/Fewer, Create from core's quick add, footer, admin link
 - [ ] 2.3 Top bar: brand block (`Logo.launchpad_emblem_url`), tabs after the switcher, quick add labelled New; admin row max 6 with OpenProject always in it
 - [ ] 2.4 Same-tab links in `assets/app_switcher.js`; `stylesheets/shell/80-launchpad.css` from tokens only

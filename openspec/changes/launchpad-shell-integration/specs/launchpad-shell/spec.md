@@ -22,13 +22,13 @@ The admin page MUST offer a checkbox "Launchpad is the start page" (nl: "Launchp
 
 ### Requirement: The bar and the app menu are Launchpad's
 
-With Launchpad as the start page, the top bar MUST show, in order: the brand block (the token set's emblem or the generic Launchpad icon, the organisation name and "Projects" / "Projecten"), the app switcher, the person's tabs, the search, the quick add button labelled "New" / "Nieuw", the bell and the account. The app switcher MUST hold Launchpad's fixed list of apps (design.md) with OpenProject as "Projects" marked current and Dossiq as "Cases" (nl: "Zaken"), the first 8 visible and the rest under "More", and a section "Create" (nl: "Maken") with exactly the entries core's quick add menu offers this person on this page. Every link of the bar and the app menu MUST open in the same browser tab. The modules of OpenProject MUST stay in the menu beside the page.
+With Launchpad as the start page, the top bar MUST show, in order: the brand block (the token set's emblem or the generic Launchpad icon, the organisation name and "Projects" / "Projecten"), the app switcher, the person's tabs, the search, the quick add button labelled "New" / "Nieuw", the bell and the account. The app switcher MUST hold Launchpad's base apps (design.md) with OpenProject as "Projects" marked current, followed by the fleet apps Nextcloud offers the person, with the names Nextcloud gave them, the first 8 visible and the rest under "More". The plugin MUST NOT carry a fixed entry for any fleet app. The switcher MUST also hold a section "Create" (nl: "Maken") with exactly the entries core's quick add menu offers this person on this page. Every link of the bar and the app menu MUST open in the same browser tab. The modules of OpenProject MUST stay in the menu beside the page.
 
 #### Scenario: The app menu
 - GIVEN Launchpad is the start page
 - WHEN a signed-in user opens the app switcher
 - THEN it MUST list Launchpad, Projects, Activity, Files, Office, Photos, Teams and Mail, then "More"
-- AND activating "More" MUST reveal Register, Cases, Talk, Calendar, Contacts and Tasks
+- AND activating "More" MUST reveal Talk, Calendar, Contacts and Tasks, followed by the fleet apps Nextcloud offered the user
 - AND a section "Create" MUST list a new project only when core's quick add offers it
 
 #### Scenario: Same tab
@@ -36,10 +36,20 @@ With Launchpad as the start page, the top bar MUST show, in order: the brand blo
 - WHEN the user clicks the tab "Files" in the bar
 - THEN Files in Nextcloud MUST open in the same browser tab
 
-#### Scenario: Cases
-- GIVEN Launchpad is the start page and the user's language is Dutch
-- WHEN they open "More" in the app switcher
-- THEN the Dossiq entry MUST read "Zaken"
+#### Scenario: Fleet apps come from Nextcloud
+- GIVEN Launchpad is the start page and Nextcloud offered Anna `openregister` ("Register"), `dossiq` ("Zaken") and `pipelinq` ("Pipelinq")
+- WHEN Anna opens "More" in the app switcher
+- THEN it MUST list Register, Zaken and Pipelinq after Tasks, each linking to its path on the Nextcloud address in the same browser tab
+
+#### Scenario: An app Nextcloud does not offer
+- GIVEN Nextcloud offered Bob only `openregister`
+- WHEN Bob opens "More"
+- THEN Pipelinq and Zaken MUST NOT be listed
+
+#### Scenario: No list from Nextcloud yet
+- GIVEN Nextcloud never sent an offered list for Carla
+- WHEN Carla opens the app switcher
+- THEN it MUST list the base apps only, and nothing MUST raise
 
 ### Requirement: A person arranges their own bar
 

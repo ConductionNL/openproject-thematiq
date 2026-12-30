@@ -8,12 +8,17 @@ Thematiq for Nextcloud already has an app menu with pins (at most six apps in th
 - Plugin setting key `launchpad_start` (`true` or absent) in `Setting.plugin_openproject_thematiq`, written by `Store#save_launchpad_start` from a checkbox under the Nextcloud address on the admin page, with the hint text in the locales. `Shell.launchpad_start?` is true only when the key is `true` AND `Shell.nextcloud_url` is set.
 - The setting travels in the setup bundle (download, share, pull) as `launchpad_start`; an unreadable value fails the import with error code `launchpad_start` and changes nothing. The change log records "Launchpad becomes the start page." / "Launchpad is no longer the start page."
 
-### The app menu (fixed list)
-`Shell::LaunchpadMenu::ENTRIES`, in this order; the first 8 show, the rest under "More" (nl: "Meer") / "Fewer" (nl: "Minder"):
+### The app menu: Nextcloud's base apps fixed, fleet apps from Nextcloud
 
-launchpad, projects (OpenProject itself, no Nextcloud path, links to OpenProject's project list and is marked current), nextcloud_activity, files, office, photos, teams (`/apps/circles/teams`), mail | register (`/apps/openregister/`), dossiq (label "Cases" / "Zaken"), talk (`/apps/spreed/`), calendar, contacts, tasks.
+Ruben decided on 30 Dec 2026: Pipelinq stays in OpenProject's app menu, but the menu shows whichever Conduction fleet apps the Nextcloud side offers the person, not a hard-coded entry per app.
 
-The list is fixed: it does not ask Nextcloud which apps are installed or how a person ordered them. Icons are filled path data in the plugin, generic (no third-party logos).
+`Shell::LaunchpadMenu::ENTRIES` holds the base apps, in this order; the first 8 show, the rest under "More" (nl: "Meer") / "Fewer" (nl: "Minder"):
+
+launchpad, projects (OpenProject itself, no Nextcloud path, links to OpenProject's project list and is marked current), nextcloud_activity, files, office, photos, teams (`/apps/circles/teams`), mail | talk (`/apps/spreed/`), calendar, contacts, tasks.
+
+After the base apps, under "More", come the fleet apps Nextcloud offered this person (`offered`, see the API below), in the order Nextcloud sent them, with the name Nextcloud gave them in the person's language (so Dossiq reads "Cases" / "Zaken" when Nextcloud names it so). Nothing in the plugin names a fleet app: there is no fixed entry for Register, Dossiq, Pipelinq or any other. An offered app whose id is already a base app is skipped.
+
+Without an `offered` list for the person (an older Thematiq for Nextcloud, or no sync yet) the menu holds the base apps only. Icons are filled path data in the plugin, generic (no third-party logos): `LaunchpadMenu::ICONS` maps a Nextcloud app id to its path data for the base apps and the fleet apps the plugin knows (openregister, dossiq, pipelinq, and others as they are added); any other offered app gets the generic app icon. Gina's draft #242 (a fixed Pipelinq entry) is replaced by this rule.
 
 The "Create" section (nl: "Maken") lists what core's quick add menu offers this person on this page (new project first, then a work package of each type, then the rest such as invite), so core decides who may create what. The first 3 show, the rest behind "More". The footer says "Drag an app to the top bar to pin it, or press Alt+P." and, for administrators, links "Menu settings" to the admin page anchor `#thematiq-top-bar`.
 
@@ -53,7 +58,7 @@ Both sides MUST implement exactly this. Written by spec agent S1, 30 Dec 2026.
 
 | Data | Owner and store | Who writes it |
 |---|---|---|
-| The person's bar in OpenProject (ordered app list) | OpenProject plugin, table `thematiq_personal_tabs` (`user_id` unique, FK to `users` with `ON DELETE CASCADE`; `app_keys` text, null until the person changes the bar; `display_name` string(255), null; `created_at`, `updated_at`) | The person in OpenProject (drag, `POST /thematiq/tabs`), and Nextcloud on their behalf (`POST /api/v3/thematiq_bar`) |
+| The person's bar in OpenProject (ordered app list) | OpenProject plugin, table `thematiq_personal_tabs` (`user_id` unique, FK to `users` with `ON DELETE CASCADE`; `app_keys` text, null until the person changes the bar; `display_name` string(255), null; `offered` text (JSON list of the fleet apps Nextcloud offers the person), null until Nextcloud sends one; `created_at`, `updated_at`) | The person in OpenProject (drag, `POST /thematiq/tabs`), and Nextcloud on their behalf (`POST /api/v3/thematiq_bar`) |
 | The administrator's starting row of the bar | OpenProject plugin setting `top_bar_apps` (default `launchpad, files, mail, calendar, projects`) | OpenProject administrator |
 | The person's pins in Nextcloud | thematiq, user value (as today, `AppMenuPins`) | The person in Nextcloud |
 | What both sides last agreed on | thematiq, user value `thematiq` / `menu.pinned_shared` = JSON `{"pins": string[], "version": string, "retry": int}` | thematiq only |
@@ -92,7 +97,10 @@ thematiq MUST treat 404 as "this OpenProject has no shared bar" and keep its pin
   "_type": "ThematiqBar",
   "apps": ["launchpad", "files", "integration_openproject"],
   "known": ["launchpad", "integration_openproject", "activity", "files", "office", "photos", "circles",
-            "mail", "openregister", "dossiq", "spreed", "calendar", "contacts", "tasks"],
+            "mail", "spreed", "calendar", "contacts", "tasks", "openregister", "dossiq", "pipelinq"],
+  "offered": [{"app": "openregister", "name": "Register", "path": "/apps/openregister/"},
+              {"app": "dossiq", "name": "Zaken", "path": "/apps/dossiq/"},
+              {"app": "pipelinq", "name": "Pipelinq", "path": "/apps/pipelinq/"}],
   "name": "Anna de Vries",
   "changedAt": "2026-12-30T14:03:11.123456Z"
 }
@@ -102,7 +110,8 @@ thematiq MUST treat 404 as "this OpenProject has no shared bar" and keep its pin
 |---|---|---|
 | `_type` | `"ThematiqBar"` | Fixed |
 | `apps` | `string[]` or `null` | The person's bar, in order, as Nextcloud app ids. `null`: the person never changed the bar (they see the administrator's row). `[]` is a choice: an empty bar |
-| `known` | `string[]` | Every app this bar can hold, as Nextcloud app ids, in menu order |
+| `known` | `string[]` | Every app this bar can hold, as Nextcloud app ids, in menu order: the base apps, then the offered ones |
+| `offered` | `object[]` or `null` | The fleet apps Nextcloud last offered this person, as stored: `{app, name, path}` each. `null` when Nextcloud never sent a list (the menu then holds the base apps only) |
 | `name` | `string` or `null` | The Nextcloud name stored for this person's bar, or `null` when none was sent. The key is always present in this version; a caller MUST treat a missing key as "this OpenProject does not support names" and send none |
 | `changedAt` | `string` or `null` | ISO 8601 UTC with microseconds (`iso8601(6)`) of the last change of `apps`. `null` when `apps` is `null`. Storing a name does NOT change it. It is the version thematiq compares against |
 
@@ -114,11 +123,12 @@ Body `application/json`, at least one of:
 |---|---|
 | `{"apps": ["files", "spreed"]}` | Replaces the person's bar. Ids not in `known` are dropped, duplicates keep the first, at most **6** stay (in order). Sets `changedAt` |
 | `{"name": "Anna de Vries"}` | Stores the person's Nextcloud name for their own bar: one line (control characters and runs of whitespace become one space, trimmed), at most 255 characters. Empty after cleaning removes it (`name` becomes `null`). `changedAt` stays |
-| both keys | Both, apps first |
+| `{"offered": [{"app": "pipelinq", "name": "Pipelinq", "path": "/apps/pipelinq/"}]}` | Replaces the fleet apps of the person's app menu. An entry is kept only when `app` matches `^[a-z0-9_]+$`, is not a base app and not a duplicate, and `path` starts with `/apps/<app>` (a path on the Nextcloud address, never a full URL); `name` is cleaned like a name, at most 64 characters, the app id when empty. At most 30 entries stay, in order. `[]` empties the list. `changedAt` stays. A tab in `apps` whose app is no longer known stays stored and is not drawn |
+| more keys | Each, in the order offered, apps, name |
 
 Answers:
 - `200` with the same body as GET, after the change.
-- `400` (OpenProject `BadRequest`) when `apps` is present and not an array, `name` is present and not a string, or both are missing.
+- `400` (OpenProject `BadRequest`) when `apps` is present and not an array, `name` is present and not a string, `offered` is present and not an array of objects, or none of the three is present.
 - `401`/`403`/`404` as above.
 
 POST is idempotent: the same body twice gives the same state (only `changedAt` moves when `apps` is sent).
@@ -135,16 +145,14 @@ POST is idempotent: the same body twice gives the same state (only `changedAt` m
 | `photos` | `photos` | Photos / Foto's |
 | `teams` | `circles` | Teams / Teams |
 | `mail` | `mail` | Mail / Mail |
-| `register` | `openregister` | Register / Register |
-| `dossiq` | `dossiq` | Cases / Zaken |
 | `talk` | `spreed` | Talk / Talk |
 | `calendar` | `calendar` | Calendar / Agenda |
 | `contacts` | `contacts` | Contacts / Contacten |
 | `tasks` | `tasks` | Tasks / Taken |
 
 The Nextcloud app id of an entry is the first path segment after `/apps/` of its Nextcloud address; OpenProject
-itself is `integration_openproject` (the app that links to it). The list is fixed in the plugin (it does not ask
-Nextcloud what is installed). The maximum of 6 is the same constant on both sides (`AppMenuPins::MAX` = 6,
+itself is `integration_openproject` (the app that links to it). The base list above is fixed in the plugin; the fleet
+apps after it are the person's `offered` list from Nextcloud. `known` is the base ids followed by the offered ids. The maximum of 6 is the same constant on both sides (`AppMenuPins::MAX` = 6,
 `LaunchpadMenu::MAX_TABS` = 6).
 
 ### 3. The sync (thematiq's side; the plugin only stores)
