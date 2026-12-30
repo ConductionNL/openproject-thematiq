@@ -160,15 +160,16 @@ Differences from the design:
 | Count on Work packages | A menu item's `badge:` is a translation key. Override the private `badge_for`: `super` plus the number of open work packages the user may see. One count query per project page | Built |
 | Members and Project settings at the bottom | The same override puts a spacer row before the first of the two. Core already renders them last | Built |
 | Outline icons | CSS mask per item, for the twelve items the design draws | Built. Other items keep core's icon |
-| Submenus of the modules | The two-layer menu, see below | Built: the project menu stays on every page, the second level opens in place |
+| Submenus of the modules | No second level in the menu: the views of a module are pills on its page, see "The fixed menu" below | Built |
+| No breadcrumbs | `stylesheets/shell/37-breadcrumbs.css` hides them on every page, with the back link they turn into on a phone. The menu and the pills say where you are. A path inside a list, as for departments, stays | Built |
 
 Which items a user sees is still core's decision. The overrides add rows around the items that `first_level_menu_items_for` and `render_menu_node` let through. A user who may not see Members gets no Members row, and no spacer.
 
 An item this plugin does not know, from another plugin for example, stays in the group of the item before it.
 
-## Two-layer project menu: where each submenu comes from
+## The fixed menu: where each submenu comes from
 
-The design keeps the project menu in the sidebar on every project page. The module you are in opens in place and shows its own items under it. This section says where each module's second level comes from in OpenProject 17.9.1, read from the source in the image.
+The menu is one level and the same on every page. There is no drill-down in it: what core puts in a module's submenu shows on the page of that module, as a row of pills under the title. This section says where each module's second level comes from in OpenProject 17.9.1, read from the source in the image.
 
 ### What core already renders
 
@@ -191,9 +192,9 @@ No submenu in the project menu is drawn by the Angular frontend. That includes t
 
 | Menu item | What fills the second level | Rendered on the server with the page? | Mechanism |
 |---|---|---|---|
-| Project settings (`settings`) | Plain menu children `settings_*` from `config/initializers/menus.rb` and from modules. Rendered by `render_visible_children_list` | Yes, by core's menu and permission helpers | 1: core's own nested list, shown in place |
+| Project settings (`settings`) | Plain menu children `settings_*` from `config/initializers/menus.rb` and from modules. Rendered by `render_visible_children_list` | Yes, by core's menu and permission helpers | 1: core's own nested list |
 | Backlogs (`backlogs`) | Plain menu children `backlog` and `all_sprints` | Yes, the same way | 1 |
-| Work packages (`work_packages`) | Child `work_packages_query_select` with the partial `work_packages/menus/menu`: a lazy Turbo frame `work_packages_sidemenu`. `WorkPackages::MenusController#show` authorises, builds the items with `WorkPackages::Menu` (queries through `Query.visible`), renders `OpenProject::Common::SubmenuComponent` | No. The frame loads when it becomes visible | 2: core's frame, shown in place |
+| Work packages (`work_packages`) | Child `work_packages_query_select` with the partial `work_packages/menus/menu`: a lazy Turbo frame `work_packages_sidemenu`. `WorkPackages::MenusController#show` authorises, builds the items with `WorkPackages::Menu` (queries through `Query.visible`), renders `OpenProject::Common::SubmenuComponent` | No. The frame loads when it becomes visible | 2: core's frame |
 | Gantt (`gantt`) | Lazy frame `gantt_menu`, `Gantt::MenusController`, `Gantt::Menu` | No | 2 |
 | Boards (`boards`) | Lazy frame `boards_sidemenu`, `Boards::MenusController`, `Boards::Menu`. Adds a "create board" button for a user who may manage boards | No | 2 |
 | Calendar (`calendar_view`) | Lazy frame `calendar_sidemenu`, `Calendar::MenusController`, `Calendar::Menu` | No | 2 |
@@ -213,44 +214,30 @@ Each `Menu` class is plain Ruby with a public `menu_items`, so the page could ca
 
 - Each menus controller authorises on its own, passes its own parameters (`on_work_package_path`, `current_href`, `id`, `filters`) and some add a create button or a search field. Printing the links from the page means copying all of that for eleven modules, and guarding eleven more files.
 - It runs the module's queries on every project page, where core runs them only when the submenu is on screen.
-- The frame is core's own element. Shown in place it keeps core's search, group headers, create button and permission checks, with nothing copied.
+- The links in the frame are core's: which ones a user gets, their names, their order and which one is selected. Reading them there keeps all of that core's.
 
-So mechanism 1 and mechanism 2 come down to the same move: show core's `ul.main-menu--children` under its parent row instead of in a swapped sidebar. For Project settings and Backlogs the list is there with the page. For the others the frame inside it loads when the row opens.
+So mechanism 1 and mechanism 2 come down to the same move: read the links in core's `ul.main-menu--children` and draw them on the page. For Project settings, Administration and Backlogs the list is there with the page. For the others the script lets the hidden frame load.
 
 ### What is built
 
-`stylesheets/shell/30-nested-menu.css` shows core's second level under its row, to the sizes of "Navigation, nested" in the canon. `lib/open_project/thematiq/shell/assets/project_menu.js` is inlined at the end of the page through the hook `view_layouts_base_body_bottom`. Both mechanisms landed in one change, because they are the same rule on the same `ul`.
-
-No Ruby override was added for it. Two from the first project menu went away: the class of the list is no longer rewritten, and the Work packages row keeps core's `open` class.
-
-The CSS only applies while the project menu overrides are on. Every rule is scoped to a menu that holds the project switcher's initials, which only the override renders. When a guarded core file changes, the overrides and the two-layer menu switch off together and core's sidebar swap is back.
-
-### What the in-place menu needs
+`stylesheets/shell/30-fixed-menu.css` shows every row of the menu in both of core's states and hides the second level. `lib/open_project/thematiq/shell/assets/project_menu.js`, inlined at the end of the page through the hook `view_layouts_base_body_bottom`, draws the pills. Every rule about the menu is scoped to `.thematiq-nav-fixed`, a class only the override of `render_menu` sets. When a guarded core file changes, the overrides and the fixed menu switch off together and core's sidebar swap is back.
 
 | Need | How |
 |---|---|
-| The project menu always stays | CSS shows every row in both states of the list, `open` and `closed`. No markup changes |
-| The current module opens in place | Core already marks its row `open`. CSS shows `ul.main-menu--children` under an open row |
-| Expand and collapse from the parent | Core's own arrow button and `menus--main#descend`. The call toggles `open` on the row, which is all the CSS looks at |
-| No back arrow | CSS hides `div.main-menu--children-menu-header` |
-| A chevron on the parent | CSS mask on the arrow button: right when closed, down when open |
-| `aria-expanded`, `aria-controls` and a label on the parent control | Core sets none of the first two, and labels the button "Open ... sub-menu" in both states. The script sets "Expand ..." or "Collapse ..." and keeps the state in step |
-| The create action as a quiet last row | CSS on the create button core renders in a module's frame. Only modules that have one show it, and only to a user who may create |
-| More than 8 entries: the first 6 and "Show all N" | The script counts the entries once the list is on screen, hides the rest and adds a button. The button shows them in place and moves focus to the first one that was hidden. The current entry is never hidden. Without the script every entry shows |
-| `aria-current="page"` on the current child | Core marks the current link with the class `selected` only. The same script adds the attribute |
-| The parent as "contains the current page" | CSS: a selected parent with a selected link below it |
-| No icons on level two | CSS hides the icon in a submenu row |
-| No inner scrollbar | CSS lets the list grow. The sidebar scrolls as a whole, as core's `#menu-sidebar` already does |
+| The menu always stays the same | CSS shows every row in both states of the list, `open` and `closed`, and hides `ul.main-menu--children` and the back arrow. `render_menu_toggler` returns nothing, so no row has an arrow |
+| The views of a module as filters on its page | The script reads core's links and draws them as links in a `nav` under the page title, above the tabs of a single page. The selected one has `aria-current="page"` |
+| The groups of core's submenu | A thin line between them, and the title of the group as its accessible name |
+| Save a filter as a pill | "Save as pill" opens core's own "Save as": the name field on Projects, the dialog on work package views. A saved view is a pill because core lists it. It shows where core has that action, so not for modules without saved views |
+| More than ten views | The first ten show, and always the current one and saved work package views. "Show all N" adds the rest and moves focus to the first of them |
+| A submenu that is no list of links | The filters of Activity and the page tree of the wiki move into a panel that opens under a "Filters" or "Pages" pill |
+| Notifications | Core fills the sidebar with its filters there. `render_menu` renders the global menu and puts the filters in a hidden block for the script |
+| One work package on its own page | No pills: it is not a list |
 
-### Differences from the design
+Administration and My account keep their own menus, because they are areas of their own. Their second level shows as pills too.
 
-- **No search field.** Core puts a search field at the top of most submenus. The design has none, so it is hidden. "Show all" takes its place for a long list.
-- **The create row keeps core's text**, "Board" for example, where the design says "New board". Work packages has no create row: core has no "save this view" action in the submenu.
-- **The toggle label uses the item's name as it is written**: "Collapse Work packages". The design writes it in lower case, which is wrong for names in other languages.
-- **Opening a row moves focus to its first entry** when the list is already loaded. That is core's `descend`. Closing leaves focus on the toggle.
-- **Arrow keys.** Core's lists are plain links, so Tab moves through them. The wiki tree is a Primer tree view and has arrow keys of its own. Nothing traps Escape.
-- **The wiki tree is not shortened.** It is a tree, not a list, and has its own filter.
-- **Resource management** was not tried. Its submenu needs the Enterprise edition.
+### Differences from core
+
+- **No search field and no create button** from the submenus. The page of each module has its own create button, and "Show all" takes the place of the search.
 
 ## Home and My page as one page
 
@@ -279,7 +266,7 @@ Two facts decide what is possible:
 
 ### What is built: option a
 
-For a signed in user, Home is one page without a sidebar:
+For a signed in user, Home is one page, with the global menu beside it and Home marked in it:
 
 1. A greeting.
 2. The instance announcement, when there is one.
@@ -318,7 +305,7 @@ OpenProject draws the chart in Angular (`frontend/src/app/features/work-packages
 | Weekends shaded | CSS on core's `wp-timeline--non-working-day` | Built. Core only marks them at Days and Weeks |
 | Today line and its label | CSS on core's line; the label is `content: attr(data-label)`, set by the script from `en.yml` | Built |
 | Dependency lines | Core draws its lines for rows of 40 px (`wp-timeline-relations.directive.ts` multiplies by 40), so with rows of 44 px they miss the bars. The script reads which bar follows which from the classes of core's lines, hides those, and draws its own in one SVG | Built |
-| Chips "All open" and "Milestones only" | Links to core's own two default Gantt views (`Gantt::DefaultQueryGeneratorService`), with the count of open work packages on the first | Built. "Critical path" is left out: OpenProject has no critical path |
+| Chips "All open" and "Milestones only" | The pills every module has, see "The fixed menu" | Built. "Critical path" is left out: OpenProject has no critical path |
 | Today | Scrolls the timeline to the today line | Built |
 | Zoom | A list of core's five levels. It presses core's zoom buttons, which the stylesheet hides | Built. The board lists three levels |
 | View switch | Links to the project's Work packages and Boards, taken from the project menu, so a module that is off or not allowed has no link | Built |
@@ -330,7 +317,7 @@ OpenProject draws the chart in Angular (`frontend/src/app/features/work-packages
 
 Everything is scoped to the class `thematiq-gantt` on the body, which only the script sets. The script is rendered by the hook `view_layouts_base_body_bottom` on a project's Gantt page, and only while the core files of the part `gantt` in `core_guard.rb` are those of 17.9.1. When one differs, core's Gantt shows with the plugin's colours and nothing else.
 
-What it costs on an upgrade: eleven guarded frontend files. A change in the bar markup, the header or the line classes trips the guard; a change in the Angular bundle that keeps these files does not, and shows in the pixel diff.
+What it costs on an upgrade: ten guarded frontend files. A change in the bar markup, the header or the line classes trips the guard; a change in the Angular bundle that keeps these files does not, and shows in the pixel diff.
 
 ## Icons
 
@@ -363,15 +350,15 @@ None. `override_core_views!` is not called, and the plugin ships no file under `
 | `lib/redmine/menu_manager/top_menu/module_menu.rb` | `Shell::AppSwitcher#render_module_top_menu_node`, which renders the plugin's list in place of core's and calls core's `module_top_menu_item_groups`; the private `more_top_menu_items` the row of apps reads | Checksum in `core_guard.rb` |
 | `app/views/layouts/base.html.erb` | The header and menu markup the files in `stylesheets/shell/` style, and where the hooks run | Checksum in `core_guard.rb` |
 | `lib/redmine/menu_manager/menu_helper.rb` | `Shell::ProjectMenu::Helper`: `render_menu`, `render_menu_node`, `render_menu_toggler`, `badge_for`. One of them fills in a label core leaves empty | Checksum in `core_guard.rb` |
-| `frontend/src/stimulus/controllers/dynamic/menus/main.controller.ts` | The two-layer menu: the arrow button's `descend` must keep toggling `open` on the row | Checksum in `core_guard.rb` |
-| `frontend/src/global_styles/layout/_main_menu.sass` | The two-layer menu: the rules that hide and show rows in the `open` and `closed` states, which the CSS undoes | Checksum in `core_guard.rb` |
-| `app/components/open_project/common/submenu_component.html.erb` and `.sass` | The two-layer menu: the classes of the links, group headers, search field and create button in a module's frame | Checksum in `core_guard.rb` |
+| `frontend/src/stimulus/controllers/dynamic/menus/main.controller.ts` | The fixed menu: the `open` and `closed` states it undoes | Checksum in `core_guard.rb` |
+| `frontend/src/global_styles/layout/_main_menu.sass` | The fixed menu: the rules that hide and show rows in the `open` and `closed` states, which the CSS undoes | Checksum in `core_guard.rb` |
+| `app/components/open_project/common/submenu_component.html.erb` and `.sass` | The pills: the classes of the links and group titles in a module's frame | Checksum in `core_guard.rb` |
 | Eight files of core's create dialog and create actions, listed under `create_dialog` in `core_guard.rb` | `Shell::CreateDialog`: the script and `stylesheets/shell/70-create-modal.css` | Checksum in `core_guard.rb`; the script is not rendered when one differs |
 | `app/components/header/project_select_component.rb` and `.html.erb` | `Shell::ProjectMenu::Switcher#trigger_label`, which the template prints inside the button | Checksum in `core_guard.rb` |
 
 | `app/controllers/homescreen_controller.rb`, `app/views/homescreen/index.html.erb`, `app/components/homescreen/blocks_grid_component.rb`, `config/initializers/homescreen.rb` | `Shell::Home::HomePage#index`, and the plugin's Home template, which renders everything core's Home view renders | Checksum in `core_guard.rb` |
 | `modules/my_page/app/controllers/my/page_controller.rb` | `Shell::Home::MyPage#show`, a redirect to Home | Checksum in `core_guard.rb` |
-| Eleven files of core's Gantt, listed under `gantt` in `core_guard.rb`: the timeline cells, header, grid, today line and dependency lines, the zoom buttons, the "More actions" menu and the default Gantt views | `Shell::Gantt`: the script and `stylesheets/shell/60-gantt.css` | Checksum in `core_guard.rb`; the script is not rendered when one differs |
+| Ten files of core's Gantt, listed under `gantt` in `core_guard.rb`: the timeline cells, header, grid, today line and dependency lines, the zoom buttons and the "More actions" menu | `Shell::Gantt`: the script and `stylesheets/shell/60-gantt.css` | Checksum in `core_guard.rb`; the script is not rendered when one differs |
 
 `lib/open_project/thematiq/shell/core_guard.rb` records the SHA-256 of each file in OpenProject 17.9.1.
 
@@ -397,7 +384,7 @@ You notice it in one of three ways: `script/check-core.rb` exits 1, the log says
    - For `lib/open_project/thematiq/shell/top_bar.rb`: `top_menu_left_menu_items` still returns the app switcher first, `more_top_menu_items` still returns the menu items of the app switcher, and `lateral_user_menu_button(dialog, avatar)` still puts `avatar` inside the button.
    - For `lib/open_project/thematiq/shell/project_menu.rb`: `render_menu` still sets `@menu`, `render_menu_node` still returns one `<li>` per item, `badge_for(item)` still returns a span or nil, and the switcher template still prints `trigger_label` inside the button.
    - For `lib/open_project/thematiq/shell/home.rb`: compare core's `homescreen/index.html.erb` with `app/views/thematiq/shell/home.html.erb`. Whatever core's view renders, the plugin's must render too. While this part is off, Home and My page are two pages again and "My page" is back in the menus.
-   - For `stylesheets/shell/30-nested-menu.css` and the script: a row with a submenu is still `li` with `div.main-item-wrapper` and `ul.main-menu--children`, the arrow button still toggles `open` on the row, and a module's frame still uses the `op-submenu--*` classes.
+   - For `stylesheets/shell/30-fixed-menu.css` and the script: a row with a submenu is still `li` with `div.main-item-wrapper` and `ul.main-menu--children`, and a module's frame still uses the `op-submenu--*` classes.
 3. If they hold, nothing in the plugin needs to change. Update the checksum and `CORE_VERSION` in `core_guard.rb`.
 4. If one moved, change the override to fit, then update the checksum.
 5. Start the instance and compare the top bar with the design, with `spike/pixdiff.py`.

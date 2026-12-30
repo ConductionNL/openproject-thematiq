@@ -11,7 +11,7 @@ module OpenProject
       # When OpenProject changes one of these files, the check fails and the helper overrides
       # switch themselves off. Read the new core file, adjust the shell, then update the checksum.
       module CoreGuard
-        # The checksums are those of 17.9.1; 17.9.2, 17.9.8 and 17.9.12 have the same 44 files, byte for byte.
+        # The checksums are those of 17.9.1; 17.9.2, 17.9.8 and 17.9.12 have the same 43 files, byte for byte.
         CORE_VERSION = "17.9.1 to 17.9.12"
 
         FILES = {
@@ -71,8 +71,8 @@ module OpenProject
             "8fd803f931972c6fbec7bd9ac8d927d6bbd414b1e12aa4c44018a229dd13ca0f",
           "app/components/header/project_select_component.html.erb" =>
             "04bbbc96f85f3e37ce71eeafa4cd72f87da2da1098601b3a25e98f65eb1716e5",
-          # The two-layer menu shows core's nested list in place. It leans on the classes this
-          # controller toggles from the arrow button (open and closed, on the list and on the row),
+          # The fixed menu hides core's nested list and draws its links on the page. It leans on the classes this
+          # controller toggles (open and closed, on the list and on the row),
           "frontend/src/stimulus/controllers/dynamic/menus/main.controller.ts" =>
             "f024c5a86bf083571199ed16b0ec4ba9485c3f036e85e7baf2a5cba98ceb7d36",
           # on the rules that hide and show rows in those two states,
@@ -127,9 +127,6 @@ module OpenProject
           # Export PDF opens the entry "Export" of core's "More actions" menu.
           "frontend/src/app/shared/components/op-context-menu/handlers/op-settings-dropdown-menu.directive.ts" =>
             "7daf1b6d320d380084a41e0d8a81b586f04f383e0ab7c5d675fa596facd10f0c",
-          # The chips are core's two default Gantt views.
-          "modules/gantt/app/services/gantt/default_query_generator_service.rb" =>
-            "fb8abe768c97a0719f2513d5b22e1e7069eff27d356c8f6ded7ae36bb1331e37",
           # The timeline cells and the containers the stylesheet and the lines are placed in.
           "frontend/src/global_styles/content/work_packages/timelines/_timelines.sass" =>
             "7c7c5185bf36be6d6ae8193812e5ab9908fe59311762135184d6acc1a482a589",
@@ -200,7 +197,6 @@ module OpenProject
             "frontend/src/app/features/work-packages/components/wp-table/timeline/cells/timeline-milestone-cell-renderer.ts",
             "frontend/src/app/features/work-packages/components/wp-buttons/wp-timeline-toggle-button/wp-timeline-toggle-button.html",
             "frontend/src/app/shared/components/op-context-menu/handlers/op-settings-dropdown-menu.directive.ts",
-            "modules/gantt/app/services/gantt/default_query_generator_service.rb",
             "frontend/src/global_styles/content/work_packages/timelines/_timelines.sass"
           ],
           pdf_export: [

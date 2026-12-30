@@ -1564,16 +1564,15 @@ en:
       project_menu:
         project: "Project"
         open: "open"
-        expand: "Expand %{name}"
-        collapse: "Collapse %{name}"
+        views: "Views"
         show_all: "Show all %{count}"
+        save_view: "Save as pill"
+        filters: "Filters"
+        pages: "Pages"
         groups:
           plan: "Plan"
           together: "Collaborate"
       gantt:
-        chips_label: "Views"
-        all_open: "All open"
-        milestones: "Milestones only"
         today: "Today"
         zoom: "Zoom"
         zoom_levels:

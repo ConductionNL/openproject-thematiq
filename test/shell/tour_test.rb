@@ -11,10 +11,10 @@ require "open_project/thematiq/shell/project_menu"
 class TourTest < Minitest::Test
   SCRIPT = OpenProject::Thematiq::Shell::ProjectMenu.tour_script
 
-  def kept(steps, nested_menu: true)
+  def kept(steps, fixed_menu: true)
     harness = <<~JS
       global.window = global;
-      global.document = { querySelector: () => (#{nested_menu} ? {} : null) };
+      global.document = { querySelector: () => (#{fixed_menu} ? {} : null) };
       #{SCRIPT}
       window.EnjoyHint = function () { const that = this; that.set = (data) => { that.data = data; }; };
       const tour = new window.EnjoyHint({});
@@ -38,7 +38,7 @@ class TourTest < Minitest::Test
   end
 
   def test_without_the_plugins_menu_the_tour_is_left_as_core_wrote_it
-    assert_equal 3, kept(STEPS, nested_menu: false).size
+    assert_equal 3, kept(STEPS, fixed_menu: false).size
   end
 
   def test_the_page_renders_the_script_with_the_menu_script

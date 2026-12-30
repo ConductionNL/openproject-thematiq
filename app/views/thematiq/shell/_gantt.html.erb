@@ -3,12 +3,7 @@
 <% project = local_assigns[:project] %>
 <% if gantt.installed? && gantt.page?(controller: local_assigns[:controller], project:) %>
   <% kit = begin
-       gantt.kit(
-         chips: gantt.chips(project:,
-                            path: ->(params) { project_gantt_index_path(project, params) },
-                            open_count: gantt.open_count(project:, user: User.current)),
-         texts: gantt.texts(->(key) { t(key) })
-       )
+       gantt.kit(texts: gantt.texts(->(key) { t(key) }))
      rescue StandardError => e
        Rails.logger.error("[openproject-thematiq] The Gantt additions are off on this page: #{e.class}: #{e.message}")
        nil

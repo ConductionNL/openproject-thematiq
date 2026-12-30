@@ -3,25 +3,10 @@
  * core's own Gantt shows. Sizes are the board's: the row height of the table (--table-timeline--row-height in geometry/10-variables.css), a header of 44 px in
  * two rows of 22, bars of 20 px with a radius of 4, a 14 px milestone, lines of 1.75 px. */
 
-/* ---- the row under the title: chips, Today, zoom, view switch ---- */
+/* ---- the row under the title: Today, zoom, view switch ---- */
 body.thematiq-gantt .thematiq-gantt__bar {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 20px 0 4px;
   font-family: var(--thematiq-font); font-size: 14px;
-}
-body.thematiq-gantt .thematiq-gantt__chips { display: flex; flex-wrap: wrap; gap: 8px; }
-body.thematiq-gantt .thematiq-gantt__chip {
-  display: inline-flex; align-items: center; gap: 8px; height: 38px; box-sizing: border-box; padding: 0 14px;
-  border-radius: 19px; border: 1px solid var(--thematiq-field); background: var(--thematiq-surface);
-  color: var(--thematiq-ink); font-weight: 600; text-decoration: none; white-space: nowrap;
-}
-body.thematiq-gantt .thematiq-gantt__chip:hover { background: var(--thematiq-ground); text-decoration: none; }
-body.thematiq-gantt .thematiq-gantt__chip[aria-current="page"] { border-color: var(--thematiq-ink); background: var(--thematiq-ink); color: var(--thematiq-surface); }
-body.thematiq-gantt .thematiq-gantt__count {
-  padding: 1px 7px; border-radius: 10px; font-size: 12px; line-height: 18px;
-  background: var(--thematiq-soft); color: var(--thematiq-text);
-}
-body.thematiq-gantt .thematiq-gantt__chip[aria-current="page"] .thematiq-gantt__count {
-  background: color-mix(in srgb, var(--thematiq-surface) 22%, var(--thematiq-ink)); color: var(--thematiq-surface);
 }
 body.thematiq-gantt .thematiq-gantt__spacer { flex: 1 1 auto; }
 body.thematiq-gantt .thematiq-gantt__button {
@@ -52,7 +37,7 @@ body.thematiq-gantt .thematiq-gantt__view[aria-current="page"] {
   background: var(--thematiq-surface); color: var(--thematiq-ink);
   box-shadow: 0 1px 2px color-mix(in srgb, var(--thematiq-ink) 12%, transparent);
 }
-body.thematiq-gantt .thematiq-gantt__chip:focus-visible, body.thematiq-gantt .thematiq-gantt__button:focus-visible,
+body.thematiq-gantt .thematiq-gantt__button:focus-visible,
 body.thematiq-gantt .thematiq-gantt__select:focus-visible, body.thematiq-gantt .thematiq-gantt__view:focus-visible {
   outline: 2px solid var(--thematiq-action); outline-offset: 2px;
 }

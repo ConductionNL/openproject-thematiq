@@ -40,7 +40,7 @@ class GanttTest < Minitest::Test
   def test_the_script_reads_every_text_it_gets
     script = Shell::Gantt.script
 
-    Shell::Gantt::TEXT_KEYS.map { |key| key.tr(".", "_") }.reject { |key| key.start_with?("zoom_levels_") || %w[all_open milestones].include?(key) }.each do |key|
+    Shell::Gantt::TEXT_KEYS.map { |key| key.tr(".", "_") }.reject { |key| key.start_with?("zoom_levels_") }.each do |key|
       assert_match(/T(\.#{key}\b|\["#{key}"\])|"#{key}"/, script, "the script never reads #{key}")
     end
     assert_includes script, '"zoom_levels_" + level'

@@ -16,10 +16,9 @@ module OpenProject
       #   app/components/header/project_select_component.rb     (trigger_label)
       # CoreGuard holds their checksums. Shell.install! skips this module when they differ.
       #
-      # The two-layer menu itself is CSS and a small script on core's own markup: every item with a
-      # submenu already has its second level as a ul inside its li. stylesheets/shell/30-nested-menu.css
-      # shows that list under the item instead of in a swapped sidebar. Its rules only apply when
-      # these overrides are on: they are scoped to the initials the switcher override renders.
+      # The menu has one level, in a project and outside one. Core still renders the submenu of a module inside
+      # its li; stylesheets/shell/30-fixed-menu.css hides it, and the script below shows its links as pills on
+      # the page of the module.
       module ProjectMenu
         # Which title an item goes under. This only decides where a title is drawn.
         # An item that is not listed stays in the group of the item before it.
@@ -32,7 +31,7 @@ module OpenProject
         # These sit at the foot of the menu, under a spacer and without a title.
         BOTTOM = %w[members settings].freeze
 
-        # The script that keeps aria-expanded and aria-current in step with core's classes.
+        # The script that shows the views of the open module as pills on its page.
         # It is inlined at the end of the page, because the official image serves no plugin assets.
         SCRIPT_PATH = File.expand_path("assets/project_menu.js", __dir__)
 
@@ -71,10 +70,17 @@ module OpenProject
         end
 
         module Helper
-          # Core renders the list. This only starts a fresh record of the titles drawn in it.
+          # Core renders the list. This starts a fresh record of the titles drawn in it, and marks the list as
+          # fixed: stylesheets/shell/30-fixed-menu.css only applies to a list with that class.
+          #
+          # Notifications has no menu of its own kind: core fills the sidebar with its filters. Those go into a hidden
+          # block the script reads, and the global menu stays where it is on every other page.
           def render_menu(menu, project = nil)
+            filters = super if menu == :notifications_menu
+            menu = :global_menu if filters
             @thematiq_nav_drawn = []
-            super
+            list = super(menu, project)&.sub('class="menu_root ', 'class="menu_root thematiq-nav-fixed ')&.html_safe # rubocop:disable Rails/OutputSafety
+            filters ? safe_join([list, tag.div(filters, class: "thematiq-nav-source", hidden: true)].compact) : list
           end
 
           # A group title, or the spacer above the bottom items, before the first item that needs one.
@@ -88,17 +94,9 @@ module OpenProject
 
           private
 
-          # Core names the arrow button after the item's title attribute, which is empty on the
-          # selected item. Core never shows the arrow there. In the two-layer menu it shows on every
-          # item with a submenu, so it gets its name. On other items the label is not empty and
-          # nothing is replaced.
-          def render_menu_toggler(node)
-            html = super
-            return html unless @menu == :project_menu
-
-            nameless = %(aria-label="#{h(I18n.t(:label_go_forward, module: ''))}")
-            named = %(aria-label="#{h(I18n.t(:label_go_forward, module: node.caption(@project)))}")
-            html.sub(nameless, named).html_safe # rubocop:disable Rails/OutputSafety
+          # No arrow: the menu has one level. The views of a module show on its page, see assets/project_menu.js.
+          def render_menu_toggler(_node)
+            "".html_safe
           end
 
           # The number of open work packages the user may see in this project, on the menu item.

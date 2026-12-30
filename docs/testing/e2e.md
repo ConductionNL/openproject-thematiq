@@ -19,7 +19,7 @@ The end-to-end suite drives a real browser against a running OpenProject with th
 | `editor.spec.js` | The live preview follows typing in each group, the colour picker and Reset work, a bad colour blocks saving; a value of the full vocabulary is found by search, checked, saved and exported |
 | `transfer.spec.js` | A custom design system survives export, delete and import; a broken file is refused; each Figma format uploads again with the same values |
 | `uploads.spec.js` | Each kind of upload shows where it should, hostile files are cleaned or refused, the public file route serves without a session and refuses near misses |
-| `shell.spec.js` | The two-layer project menu, the dossiq bar (brand block, app switcher, search, buttons, no tiles), Home and `/my/page`, the sizes of the canon |
+| `shell.spec.js` | The fixed menu, the pills with the views of a module and "Save as pill", the dossiq bar (brand block, app switcher, search, buttons, no tiles), Home and `/my/page`, the sizes of the canon |
 | `top-bar.spec.js` | The field for the tiles of the top bar: an own row shows in its order, no row shows no tiles, an empty own row is refused |
 | `create-dialog-fields.spec.js` | The board's fields in the create dialog: every label in the board's rows of two; core saves parent, assignee, priority and dates; a refused value keeps what was filled in; the Nextcloud line only with an address, disabled with a note; one column at 390 px |
 | `create-dialog.spec.js` | The Create button and a type in the quick add menu open core's create dialog; Escape and Close return focus; core validates in the dialog and a save refreshes the Gantt chart; a click with a modifier key still opens core's page; 390 px |
@@ -48,7 +48,7 @@ The end-to-end suite drives a real browser against a running OpenProject with th
 | `short-form.spec.js` | Two colours open in the editor, unsaved, and save as a custom design system; a colour that is not a hex value is refused |
 | `surfaces.spec.js` | A brand stripe under the top bar; the legal links on every page and the sign-in page; an uploaded sign-in background |
 | `switch.spec.js` | The apply dialog lists what changes and applies nothing; Apply repaints the page without a reload; an unticked value is kept in a new custom design system; a trial is seen by the administrator only, then discarded or published |
-| `gantt.spec.js` | The Gantt page as the board draws it: chips, actions and view switch; the header, weekends and today at Weeks and Days; bars, the parent, the milestone, the dependency lines and the legend; Export PDF opens core's export dialog; 390 px |
+| `gantt.spec.js` | The Gantt page as the board draws it: pills, actions and view switch; the header, weekends and today at Weeks and Days; bars, the parent, the milestone, the dependency lines and the legend; Export PDF opens core's export dialog; 390 px |
 | `tour.spec.js` | OpenProject's introduction tour skips the step at core's return arrow, which the project menu does not have, and its close button sits below the top bar |
 
 A test that checks a known fault is marked with `test.fail()`. None is marked now: the two that were (the table header at 45 px, the top bar wider than the window on a module page) pass since findings 2 and 6 were fixed. When a marked test passes, Playwright reports it as failed with "expected to fail, but passed". Remove the `test.fail()` line then.
