@@ -562,7 +562,7 @@ module OpenProject
 
       # The stored text of a custom row, or false when the picked keys cannot be used.
       def custom_top_bar_value(keys)
-        allowed = Shell::AppRow::KNOWN | top_bar_apps.last
+        allowed = Shell::AppRow.known(launchpad: launchpad_start?) | top_bar_apps.last
         picked = Array(keys).map { |key| key.to_s.strip }.reject(&:empty?).uniq
         return false if picked.empty? || picked.size > Shell::AppRow::MAX
         return false unless picked.all? { |key| Shell::AppRow::KEY.match?(key) && allowed.include?(key) }

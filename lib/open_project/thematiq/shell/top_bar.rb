@@ -26,7 +26,8 @@ module OpenProject
         # Moving the elements, not just their CSS order, keeps the focus order equal to what you see.
         def top_menu_left_menu_items
           switcher, *rest = super
-          rest + [thematiq_app_row, switcher].compact
+          # Launchpad has its tabs after the app switcher.
+          rest + (Shell.launchpad_start? ? [switcher, thematiq_app_row] : [thematiq_app_row, switcher]).compact
         end
 
         # The square mark of a narrow screen leads where the brand block leads.
@@ -34,7 +35,7 @@ module OpenProject
           return super unless Shell.launchpad_start?
 
           link_to(t("thematiq.shell.launchpad.go"), thematiq_start_url,
-                  data: { auto_theme_switcher_target: "mobileLogo", allow_external_link: true },
+                  data: { auto_theme_switcher_target: "mobileLogo", allow_external_link: true, thematiq_same_tab: true },
                   class: ["op-logo", "op-logo--icon", "op-logo--link",
                           ("op-logo--icon_white" unless User.current.pref.light_high_contrast_theme?)].compact)
         end
@@ -46,19 +47,19 @@ module OpenProject
         # rule of Shell::Logo and core's theme switcher keep working on it.
         def render_logo
           token_set = OpenProject::Thematiq.active_token_set
+          return thematiq_launchpad_brand(token_set) if Shell.launchpad_start?
+
           emblem = Logo.emblem_url(token_set).present?
           named = emblem || Assets.bundled.logo_url(token_set).present?
           mode_class = "op-logo--link_high_contrast" if User.current.pref.light_high_contrast_theme?
           tag.div(class: ["op-logo", "thematiq-brand", ("thematiq-brand--has-emblem" if emblem)].compact) do
             link_to(thematiq_start_url, class: "thematiq-brand--link",
-                                        data: { test_selector: "thematiq-brand",
-                                                allow_external_link: (true if Shell.launchpad_start?) }.compact) do
+                                        data: { test_selector: "thematiq-brand" }) do
               concat tag.span(class: ["op-logo--link", mode_class].compact, "aria-hidden": "true",
                               data: { auto_theme_switcher_target: "desktopLogo" })
               concat(tag.span(class: "thematiq-brand--text") do
                 concat tag.span(token_set.name, class: "thematiq-brand--organisation") if emblem
                 concat tag.strong(Setting.app_title, class: ["thematiq-brand--app", ("sr-only" unless named)].compact)
-                concat tag.span(", #{t('thematiq.shell.launchpad.go')}", class: "sr-only") if Shell.launchpad_start?
               end)
             end
           end
@@ -67,7 +68,37 @@ module OpenProject
           super
         end
 
+        # With Launchpad as the start page the bar keeps the look of Launchpad's: the label of the create button is
+        # drawn by the stylesheet, which reads it here.
+        def render_quick_add_menu
+          menu = super
+          return menu unless menu.present? && Shell.launchpad_start?
+
+          tag.div(menu, class: "thematiq-new", style: "--lp-new-label: '#{t('thematiq.shell.launchpad.new').gsub(/[^[:alnum:] ]/, '')}'")
+        end
+
         private
+
+        # The brand block of Launchpad: its emblem, the name of the app you are in as its tab has it, and above it the program.
+        def thematiq_launchpad_brand(token_set)
+          tag.div(class: ["op-logo", "thematiq-brand", "thematiq-brand--has-emblem", "thematiq-brand--launchpad",
+                          "thematiq-brand--set-#{token_set.id}"]) do
+            link_to(thematiq_start_url, class: "thematiq-brand--link",
+                                        data: { test_selector: "thematiq-brand", allow_external_link: true, thematiq_same_tab: true }) do
+              emblem = Logo.launchpad_emblem_url(token_set, root: OpenProject::Configuration["rails_relative_url_root"].to_s)
+              concat(tag.span(class: "thematiq-brand--mark", "aria-hidden": "true") do
+                next tag.img(src: emblem, alt: "") if emblem
+
+                tag.svg(tag.path(d: LaunchpadMenu.fetch(:launchpad).icon), viewBox: "0 0 24 24", fill: "currentColor", focusable: "false")
+              end)
+              concat(tag.span(class: "thematiq-brand--text") do
+                concat tag.span(Setting.app_title, class: "thematiq-brand--organisation")
+                concat tag.strong(t("thematiq.shell.launchpad.apps.projects"), class: "thematiq-brand--app")
+                concat tag.span(", #{t('thematiq.shell.launchpad.go')}", class: "sr-only")
+              end)
+            end
+          end
+        end
 
         # Where the logo leads: Launchpad when that is the start page, core's home otherwise.
         def thematiq_start_url
@@ -101,6 +132,8 @@ module OpenProject
         # core's own menu and permission helpers. A module the instance has no licence for stays in
         # the app switcher, where core marks it.
         def thematiq_app_row_entries
+          return thematiq_launchpad_tabs if Shell.launchpad_start?
+
           all = thematiq_app_row_candidates
           current = AppRow.current_key(current_menu_item)
           current = nil unless all.key?(current)
@@ -108,10 +141,24 @@ module OpenProject
           AppRow.pick(Shell.top_bar_apps, all.keys, current).map { |key| all.fetch(key).merge(current: key == current) }
         end
 
+        # The tabs of Launchpad: Nextcloud's apps, and OpenProject as one tab, which is always the current one.
+        # A module of OpenProject has no tab here, it is in the menu beside the page.
+        def thematiq_launchpad_tabs
+          base = Shell.nextcloud_url
+          keys = AppRow.pick(Shell.top_bar_apps & LaunchpadMenu::ENTRIES.map { |entry| entry.key.to_s },
+                             LaunchpadMenu::ENTRIES.map { |entry| entry.key.to_s }, "projects")
+          keys.map do |key|
+            next { label: t("thematiq.shell.launchpad.apps.projects"), href: projects_path, current: true, tab: true } if key == "projects"
+
+            { label: t("thematiq.shell.launchpad.apps.#{key}"),
+              href: NextcloudApps.url_for(LaunchpadMenu.fetch(key), base), external: true, tab: true }
+          end
+        end
+
         def thematiq_app_row_candidates
           all = {}
           if (base = Shell.nextcloud_url)
-            NextcloudApps.list(launchpad: Shell.launchpad_start?).each do |app|
+            NextcloudApps.list.each do |app|
               all[app.key.to_s] = { label: t("thematiq.shell.app_switcher.apps.#{app.key}"),
                                     href: NextcloudApps.url_for(app, base), path: app.icon, external: true }
             end
@@ -131,9 +178,10 @@ module OpenProject
           options = { href: entry[:href], class: "thematiq-app-row--item" }
           options[:"aria-current"] = "page" if entry[:current]
           options[:"data-allow-external-link"] = "true" if entry[:external]
+          options[:"data-thematiq-same-tab"] = "true" if entry[:tab]
 
           tag.a(**options) do
-            concat thematiq_app_row_icon(entry)
+            concat thematiq_app_row_icon(entry) unless entry[:tab]
             concat tag.span(entry[:label].to_s, class: "thematiq-app-row--name")
           end
         end

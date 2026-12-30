@@ -49,10 +49,14 @@ module OpenProject
       # Setting.plugin_openproject_thematiq. Empty gives the row of the design, "none" gives no row.
       TOP_BAR_APPS_SETTING = "top_bar_apps"
 
-      # The wanted keys, see Shell::AppRow.
+      # The wanted keys, see Shell::AppRow. With Launchpad as the start page they are its tabs, and empty gives the
+      # usual ones.
       def self.top_bar_apps
         settings = Setting.plugin_openproject_thematiq
-        AppRow.wanted(settings.respond_to?(:to_h) ? settings.to_h.stringify_keys[TOP_BAR_APPS_SETTING] : nil)
+        value = settings.respond_to?(:to_h) ? settings.to_h.stringify_keys[TOP_BAR_APPS_SETTING] : nil
+        return LaunchpadMenu::DEFAULT_TABS if value.to_s.strip.empty? && launchpad_start?
+
+        AppRow.wanted(value)
       end
 
       # Called from the engine's to_prepare block.
@@ -65,6 +69,7 @@ module OpenProject
         require "open_project/thematiq/shell/create_dialog"
         require "open_project/thematiq/shell/create_dialog_fields"
         require "open_project/thematiq/shell/nextcloud_apps"
+        require "open_project/thematiq/shell/launchpad_menu"
         require "open_project/thematiq/shell/app_row"
         require "open_project/thematiq/shell/logo"
         require "open_project/thematiq/shell/sign_in"

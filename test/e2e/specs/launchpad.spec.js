@@ -44,16 +44,66 @@ test.describe.serial("Launchpad as the start page", () => {
     expect([inside.x, inside.y, inside.width]).toEqual([outside.x, outside.y, outside.width]);
   });
 
-  test("the logo leads to Launchpad, and the app switcher holds its apps with Projects among them", async ({ page }) => {
+  test("the bar is Launchpad's: Projects beside the logo with OpenProject over it, and its tabs with Projects as the current one", async ({ page }) => {
+    for (const path of ["/projects", "/work_packages"]) {
+      await page.goto(path);
+      const brand = page.locator("[data-test-selector=thematiq-brand]");
+      await expect(brand).toHaveAttribute("href", `${NEXTCLOUD}/apps/launchpad/`);
+      await expect(brand.locator(".thematiq-brand--organisation")).toHaveText("OpenProject");
+      await expect(brand.locator(".thematiq-brand--app")).toHaveText("Projects");
+      const tabs = page.locator(".thematiq-app-row a");
+      await expect(tabs.first()).toHaveAttribute("href", `${NEXTCLOUD}/apps/launchpad/`);
+      await expect(page.locator('.thematiq-app-row [aria-current="page"]')).toHaveText("Projects");
+    }
+    const names = await page.locator(".op-app-header .op-app-menu").evaluate((menu) => [...menu.querySelectorAll(".thematiq-brand--link, .Button--iconOnly, .thematiq-app-row")].map((e) => Math.round(e.getBoundingClientRect().left)));
+    expect(names).toEqual([...names].sort((a, b) => a - b));
+  });
+
+  test("the app menu holds the apps of Launchpad, with Projects as the current one, and the rest under More", async ({ page }) => {
     await page.goto("/work_packages");
-    await expect(page.locator("[data-test-selector=thematiq-brand]")).toHaveAttribute("href", `${NEXTCLOUD}/apps/launchpad/`);
     await page.getByRole("button", { name: "All apps and modules" }).click();
-    const names = page.locator("#thematiq-switcher .thematiq-apps--name");
-    await expect(names).toHaveText(["Launchpad", "Files", "Mail", "Projects", "Calendar", "Tasks", "Talk", "Contacts"]);
-    await expect(page.locator("#thematiq-switcher .thematiq-apps--item").first()).toHaveAttribute("href", `${NEXTCLOUD}/apps/launchpad/`);
-    await expect(page.locator('#thematiq-switcher [aria-current="page"]')).toContainText("Projects");
-    await page.locator("#thematiq-switcher").getByRole("link", { name: /^Projects/ }).click();
+    const menu = page.locator("#thematiq-switcher");
+    const shown = menu.locator(".thematiq-launchpad--app:visible .thematiq-launchpad--name");
+    await expect(shown).toHaveText(["Launchpad", "Projects", "Activity", "Files", "Office", "Photos", "Teams", "Mail"]);
+    await expect(menu.getByRole("link", { name: "Launchpad" })).toHaveAttribute("href", `${NEXTCLOUD}/apps/launchpad/`);
+    await expect(menu.locator('[aria-current="page"]')).toHaveText("Projects");
+    const more = menu.locator(".thematiq-launchpad--more");
+    await more.click();
+    await expect(more).toHaveAttribute("aria-expanded", "true");
+    await expect(shown).toHaveCount(14);
+    await more.click();
+    await expect(shown).toHaveCount(8);
+    await menu.getByRole("link", { name: "Projects" }).click();
     await expect(page).toHaveURL(/\/projects/);
+  });
+
+  test("the apps, the tabs and the logo open in the same tab", async ({ page }) => {
+    await page.route(`${NEXTCLOUD}/**`, (route) => route.fulfill({ contentType: "text/html", body: "<title>Nextcloud</title>" }));
+    const open = [
+      ["/apps/mail/", async () => { await page.getByRole("button", { name: "All apps and modules" }).click(); await page.locator('#thematiq-switcher [data-thematiq-app="mail"]').click(); }],
+      ["/apps/files/", async () => page.locator(".thematiq-app-row a", { hasText: "Files" }).click()],
+      ["/apps/launchpad/", async () => page.locator("[data-test-selector=thematiq-brand]").click()],
+    ];
+    for (const [path, click] of open) {
+      await page.goto("/projects", { waitUntil: "load" });
+      await expect(page.locator(".op-app-header a[data-thematiq-same-tab][rel]").first()).toBeAttached();
+      await expect(page.locator(".op-app-header a[data-thematiq-same-tab][target], .op-app-header a[data-thematiq-same-tab][aria-describedby]")).toHaveCount(0);
+      await click();
+      await expect(page).toHaveURL(`${NEXTCLOUD}${path}`);
+      expect(page.context().pages()).toHaveLength(1);
+    }
+  });
+
+  test("Create holds what OpenProject can create here, and opens its dialog", async ({ page }) => {
+    await page.goto("/projects/demo-project");
+    await page.getByRole("button", { name: "All apps and modules" }).click();
+    const create = page.locator(".thematiq-launchpad--create");
+    await expect(create.getByRole("link", { name: "Project", exact: true })).toBeVisible();
+    await create.getByRole("button", { name: "More" }).click();
+    await expect(create.getByRole("link", { name: "Invite user" })).toBeVisible();
+    await create.getByRole("link", { name: "Task", exact: true }).click();
+    await expect(page.locator("#thematiq-switcher")).toBeHidden();
+    await expect(page.locator("#create-work-package-dialog")).toBeVisible();
   });
 
   test("on a phone the menu button opens the menu with the project switcher", async ({ page }) => {

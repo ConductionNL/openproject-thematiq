@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "open_project/thematiq/shell/launchpad_menu"
+
 module OpenProject
   module Thematiq
     module Shell
@@ -24,6 +26,11 @@ module OpenProject
         MODULE_KEYS = %w[home my_page my_time_tracking projects portfolios activity work_packages gantt team_planners boards
                          calendar_view meetings news cost_reports_global wikis].freeze
         KNOWN = (NEXTCLOUD_KEYS + MODULE_KEYS).freeze
+        # With Launchpad as the start page the row holds tabs of Launchpad: Nextcloud's apps, and "projects", OpenProject itself.
+        def self.known(launchpad: false)
+          launchpad ? LaunchpadMenu::ENTRIES.map { |entry| entry.key.to_s } : KNOWN
+        end
+
         KEY = /\A[a-z0-9_-]{1,40}\z/
 
         # A project menu item whose global module has another name.
