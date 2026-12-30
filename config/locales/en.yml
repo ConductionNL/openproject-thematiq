@@ -1561,8 +1561,20 @@ en:
         welcome: "Welcome message"
         widgets: "Your widgets"
         more: "More on this instance"
-      project_menu:
+      project_kind_column: "Kind"
+      project_kind:
+        portfolio: "Portfolio"
+        program: "Program"
+        release_train: "Release train"
+        scrum: "Scrum team"
+        kanban: "Kanban team"
+        waterfall: "Project"
+        prince2: "Project"
+        pm2: "Project"
+        pm2_agile: "Project"
+        task_list: "Simple project"
         project: "Project"
+      project_menu:
         open: "open"
         views: "Views"
         show_all: "Show all %{count}"

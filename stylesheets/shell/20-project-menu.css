@@ -1,7 +1,7 @@
 /* openproject-thematiq, shell layer: the project menu (design: OpNav).
  *
  * Builds on stylesheets/geometry/30-sidebar.css, which sets the width, the item height and the
- * active item. Here: what the shell adds. The project switcher with initials,
+ * active item. Here: what the shell adds. The project switcher,
  * the group titles, the count, the bottom items and the outline icons.
  * Selectors are OpenProject 17.9.1 class names, plus the thematiq-* classes the shell renders.
  */
@@ -35,7 +35,7 @@
 #main-menu .main-menu--top-container .main-menu--projects-divider { display: none; }
 #main-menu .main-menu--top-container { padding-bottom: 20px; }
 
-/* Project switcher: initials, "Project" over the name, chevron. */
+/* Project switcher: the icon of the kind (25-project-kind.css), the kind over the name, chevron. */
 #main-menu .op-project-select--trigger-button {
   width: 100%;
   height: auto;
@@ -52,19 +52,6 @@
   flex: 1 1 auto;
   min-width: 0;
   white-space: normal;
-}
-.thematiq-project--initials {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--thematiq-radius);
-  background: var(--thematiq-primary-deep);
-  color: var(--thematiq-surface);
-  font-size: 12px;
-  font-weight: 700;
 }
 .thematiq-project--text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
 .thematiq-project--label { font-size: 12px; font-weight: 400; color: var(--thematiq-muted); }
