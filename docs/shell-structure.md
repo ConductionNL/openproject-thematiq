@@ -46,7 +46,7 @@ The design is the dossiq bar of Nextcloud Zuiddrecht (`werkplek/DqKop` on identi
 
 | Item in the design | Mechanism | Status |
 |---|---|---|
-| Bar colour | thematiq's header colours where the set has them (`color-header-background`, `color-header-text`; white with ink for Zuiddrecht, Cunningham and 20 more), the primary colour and its text otherwise. The variable layer writes them as `--thematiq-bar`, `--thematiq-on-bar` and their fill, line, edge and muted text (`Variables::Generator#bar_declarations`). Core's own `--header-bg-color` keeps the primary | Built |
+| Bar colour | The workplace bar where the set has one (`component-header-background-color`, `component-header-color`; cobalt for Conduction 2026), then thematiq's header colours (`color-header-background`, `color-header-text`; white with ink for Zuiddrecht, Cunningham and 20 more), the primary colour and its text otherwise. The variable layer writes them as `--thematiq-bar`, `--thematiq-on-bar` and their fill, line, edge and muted text (`Variables::Generator#bar_declarations`). Core's own `--header-bg-color` keeps the primary | Built |
 | Bar height, columns, spacing | CSS: 68 px with a 1 px line, padding 0 20 px 0 14 px, three columns with the search (at most 560 px) in the middle | Built |
 | Brand block: emblem, organisation, app name | Override `render_logo`: one link home with core's logo element inside, the design system's name and `Setting.app_title`. The emblem is a file beside the bundled logo (`zuiddrecht-emblem.svg`); a design system without one shows its logo and the app name | Built |
 | App switcher as a filled 40 px square after a line | Override `top_menu_left_menu_items`: the logo first, the switcher after it. CSS for the square and the line | Built |

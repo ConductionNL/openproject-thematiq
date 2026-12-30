@@ -165,8 +165,8 @@ Generated from the code by `script/generate-docs.rb`. Do not edit by hand: `test
 | `header-icon-filter` | `--nldesign-header-icon-filter` | filter | header | carried |
 | `header-link-color` | `--nldesign-header-link-color` | color | header | carried |
 | `nav-link-color` | `--nldesign-nav-link-color` | color | header | carried |
-| `component-header-background-color` | `--nldesign-component-header-background-color` | color | header | carried |
-| `component-header-color` | `--nldesign-component-header-color` | color | header | carried |
+| `component-header-background-color` | `--nldesign-component-header-background-color` | color | header | drawn |
+| `component-header-color` | `--nldesign-component-header-color` | color | header | drawn |
 | `component-header-hover-background-color` | `--nldesign-component-header-hover-background-color` | color | header | carried |
 | `component-navigation-color` | `--nldesign-component-navigation-color` | color | header | carried |
 | `brand-stripe-color-1` | `--nldesign-brand-stripe-color-1` | color | brand | drawn |
