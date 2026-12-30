@@ -12,10 +12,14 @@ module Thematiq
 
     # The keys, in order, or nil when this person never changed them. An empty list is a choice: no tabs.
     def self.of(user)
-      return unless user.logged? && ready?
-
-      find_by(user_id: user.id)&.app_keys&.split(",")
+      row_of(user)&.keys_in_order
     end
+
+    def self.row_of(user)
+      find_by(user_id: user.id) if user.logged? && ready?
+    end
+
+    def keys_in_order = app_keys.split(",")
 
     # Stores what may be stored and returns it.
     def self.choose(user, keys)

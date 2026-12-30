@@ -35,6 +35,14 @@ class PersonalTabsTest < Minitest::Test
     refute store.save_top_bar_apps("custom", Menu.keys.first(7))
   end
 
+  def test_every_app_has_a_name_of_its_own_in_nextcloud_and_comes_back_the_same
+    apps = Menu.to_apps(Menu.keys)
+    assert_equal Menu.keys.size, apps.uniq.size
+    assert_equal Menu.keys, Menu.from_apps(apps)
+    assert_equal %w[launchpad integration_openproject activity files office photos circles mail openregister dossiq spreed calendar contacts tasks], apps
+    assert_equal %w[files projects], Menu.from_apps(["files", "dashboard", nil, 4, "integration_openproject"])
+  end
+
   def test_the_answer_is_only_for_someone_signed_in_and_names_no_user
     source = File.read(File.expand_path("../../app/controllers/thematiq/tabs_controller.rb", __dir__))
     assert_includes source, "before_action :require_login"
