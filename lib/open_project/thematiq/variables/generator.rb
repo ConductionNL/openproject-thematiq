@@ -111,8 +111,9 @@ module OpenProject
           "--thematiq-bar-current" => [0.16, "color-mix(in srgb, var(--thematiq-on-primary) 16%, transparent)"]
         }.freeze
 
-        # The top bar of the shell, as Nextcloud with thematiq draws it (the dossiq bar): thematiq's header colours
-        # where the set gives them, the primary colour and its text otherwise. Zuiddrecht's header is white with
+        # The top bar of the shell, as Nextcloud with thematiq draws it (the dossiq bar): the workplace bar
+        # (component-header) where the set gives one, then thematiq's header colours, the primary colour and its
+        # text otherwise. Conduction's website has a white header and its workplace a cobalt bar. Zuiddrecht's header is white with
         # ink. The fill of the app button and the search field and the bar's lines follow the bar: the set's ground
         # and line on a light bar, a layer of the bar's text on a coloured one. The second value is the fallback
         # outside the light theme.
@@ -124,7 +125,7 @@ module OpenProject
           "--thematiq-bar-edge" => "var(--thematiq-bar)",
           "--thematiq-bar-muted" => "var(--thematiq-on-bar)"
         }.freeze
-        BAR_KEYS = %w[color-header-background color-header-text].freeze
+        BAR_KEYS = %w[component-header-background-color component-header-color color-header-background color-header-text].freeze
 
         ROOT_SHAPE = {
           "--thematiq-radius" => :radius,
@@ -244,8 +245,8 @@ module OpenProject
         # The colour of the shell's top bar: thematiq's header background when it is a plain colour, the primary
         # otherwise. nil when neither can be measured. The logo follows the same rule (Shell::Logo).
         def self.bar_colour(tokens, vocabulary)
-          header = vocabulary && vocabulary["color-header-background"]
-          bar = header if header && Contrast.rgba(header)&.last == 1.0
+          headers = (vocabulary || {}).values_at("component-header-background-color", "color-header-background")
+          bar = headers.compact.find { |header| Contrast.rgba(header)&.last == 1.0 }
           bar ||= tokens["primary"]
           bar if bar && Contrast.rgba(bar)
         end
@@ -255,8 +256,9 @@ module OpenProject
           bar = bar_colour(tokens, vocabulary)
           return nil unless bar
 
-          wanted = vocabulary && vocabulary["color-header-text"]
-          return wanted if wanted && (Contrast.ratio(wanted, bar) || 0) >= Contrast::MINIMUM
+          texts = (vocabulary || {}).values_at("component-header-color", "color-header-text").compact
+          wanted = texts.find { |text| (Contrast.ratio(text, bar) || 0) >= Contrast::MINIMUM }
+          return wanted if wanted
 
           Contrast.best_on(bar, [WHITE, tokens["ink"], "#1b1c1d"].compact)
         end

@@ -20,10 +20,11 @@ async function primaryOf(page) {
   return page.locator("body").evaluate((el) => getComputedStyle(el).getPropertyValue("--thematiq-primary").trim().toLowerCase());
 }
 
-// The colour of the top bar for an exported design system: thematiq's header colour where it has one, else the primary.
+// The colour of the top bar for an exported design system: the workplace bar, thematiq's header colour, else the primary.
 function barColour(set) {
-  const header = set.vocabulary && set.vocabulary["color-header-background"];
-  return /^#[0-9a-f]{6}$/i.test(header || "") ? header : set.tokens.primary;
+  const vocabulary = set.vocabulary || {};
+  const headers = [vocabulary["component-header-background-color"], vocabulary["color-header-background"]];
+  return headers.find((header) => /^#[0-9a-f]{6}$/i.test(header || "")) || set.tokens.primary;
 }
 
 // The id of the design system that is active now: the checked radio button of the picker.

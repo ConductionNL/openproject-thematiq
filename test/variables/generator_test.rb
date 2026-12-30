@@ -107,6 +107,17 @@ class GeneratorTest < Minitest::Test
     assert_includes light, "  --thematiq-on-bar: #1b1c1d;"
   end
 
+  # Conduction 2026: a white header on the website, a cobalt bar in the workplace. Nextcloud draws the second.
+  def test_the_workplace_bar_wins_over_the_website_header
+    token_set = TokenSet.from_set({ "id" => "t", "name" => "T", "tokens" => FULL,
+                                    "vocabulary" => { "color-header-background" => "#ffffff", "color-header-text" => "#152d5c",
+                                                      "component-header-background-color" => "#21468b", "component-header-color" => "#ffffff" } })
+    light = blocks(Generator.new(token_set).css)[Generator::LIGHT_SCOPE]
+
+    assert_includes light, "  --thematiq-bar: #21468b;"
+    assert_includes light, "  --thematiq-on-bar: #ffffff;"
+  end
+
   def test_other_modes_take_the_bar_from_cores_header
     assert_includes blocks(Generator.new(set(FULL)).css)["[data-color-mode]"], "--thematiq-bar: var(--header-bg-color);"
   end
