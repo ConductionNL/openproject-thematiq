@@ -304,6 +304,11 @@ end %>
         placeholder: "https://cloud.example.org",
         input_width: :large
       )) %>
+  <label class="thematiq-editor__toggle" for="thematiq-launchpad-start">
+    <input type="checkbox" name="launchpad_start" id="thematiq-launchpad-start" value="1" aria-describedby="thematiq-launchpad-start-hint" <%= "checked" if @store.launchpad_start? %>>
+    <%= t("thematiq.shell.settings.launchpad_start") %>
+  </label>
+  <p class="thematiq-editor__hint" id="thematiq-launchpad-start-hint"><%= t("thematiq.shell.settings.launchpad_start_hint") %></p>
   <%= render(Primer::Beta::Button.new(type: :submit, mt: 2)) { t("thematiq.shell.settings.save") } %>
 <% end %>
 

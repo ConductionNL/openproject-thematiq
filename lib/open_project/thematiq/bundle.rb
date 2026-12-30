@@ -24,7 +24,7 @@ module OpenProject
       MAX_SCOPES = 5000
 
       # The settings a bundle carries. Anything else in the plugin's settings is not part of the setup.
-      SETTING_KEYS = %w[active_id active_custom customs projects_may_choose project_choices nextcloud_url top_bar_apps
+      SETTING_KEYS = %w[active_id active_custom customs projects_may_choose project_choices nextcloud_url launchpad_start top_bar_apps
                         environment_label environment_colour deprecations custom_css custom_css_enabled own_tokens
                         planned_switches locked_projects footer_links email_styled email_footer gallery_enabled gallery_url
                         appearance_link_enabled group_choices icon_pack].freeze
@@ -139,6 +139,8 @@ module OpenProject
         url = settings["nextcloud_url"]
         raise Refused, "nextcloud_url" unless url.nil? || Shell::NextcloudApps.normalize(url) == url
 
+        raise Refused, "launchpad_start" unless [nil, true, false].include?(settings["launchpad_start"])
+
         apps = settings["top_bar_apps"]
         raise Refused, "top_bar_apps" unless apps.nil? || (apps.is_a?(String) && apps.length <= 500)
 
@@ -242,6 +244,7 @@ module OpenProject
         list << ["projects_may_choose", { to: a["projects_may_choose"] == true }] if (b["projects_may_choose"] == true) != (a["projects_may_choose"] == true)
         list << ["project_choices", {}] if Array(b["project_choices"]).sort != Array(a["project_choices"]).sort
         list << ["nextcloud_url", { to: a["nextcloud_url"] }] if b["nextcloud_url"] != a["nextcloud_url"]
+        list << ["launchpad_start", { to: a["launchpad_start"] == true }] if (b["launchpad_start"] == true) != (a["launchpad_start"] == true)
         list << ["top_bar_apps", {}] if b["top_bar_apps"].to_s != a["top_bar_apps"].to_s
 
         scopes_before = scopes_of(before)
