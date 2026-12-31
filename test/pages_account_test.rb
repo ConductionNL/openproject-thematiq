@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 require "test_helper"
+require "yaml"
+require "open_project/thematiq/pages"
 require "open_project/thematiq/store"
 require "open_project/thematiq/pages/account"
 
@@ -37,6 +39,17 @@ class PagesAccountTest < Minitest::Test
 
     assert_equal [{ role: "job_title", id: 12, value: "Release train engineer" }], fields
     assert_empty Account.fields({}, [12], ->(_id) { nil })
+  end
+
+  def test_the_drawer_is_registered_and_the_view_saves_through_core_form
+    root = File.expand_path("..", __dir__)
+    assert_equal "OpenProject::Thematiq::Pages::Account::Drawing", OpenProject::Thematiq::Pages::DRAWERS["account"]
+    assert Account::Drawing.private_method_defined?(:thematiq_page_account)
+    view = File.read(File.join(root, "app/views/thematiq/pages/account.html.erb"))
+    assert_includes view, "url: my_account_path, method: :patch"
+    assert_includes view, "my_notifications_path"
+    names = YAML.load_file(File.join(root, "config/locales/en.yml")).dig("en", "thematiq", "pages", "account", "alerts")
+    assert_equal Account::ALERTS.keys.map(&:to_s).sort, names.keys.sort
   end
 
   def test_an_identity_provider_address_is_read_only

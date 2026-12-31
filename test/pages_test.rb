@@ -105,7 +105,7 @@ class PagesTest < Minitest::Test
 
   def installed_fake
     klass = Class.new(FakeController)
-    assert_equal ["account"], Pages.install!([Pages.find("account")], controllers: ->(_page) { klass })
+    assert_equal ["account"], Pages.install!([Pages.find("account")], controllers: ->(_page) { klass }, drawers: {})
     klass
   end
 
@@ -122,8 +122,8 @@ class PagesTest < Minitest::Test
 
   def test_install_is_idempotent_and_skips_a_controller_that_cannot_draw_the_page
     klass = installed_fake
-    assert_empty Pages.install!([Pages.find("account")], controllers: ->(_page) { klass })
-    assert_empty Pages.install!([Pages.find("activity")], controllers: ->(_page) { PlainController })
+    assert_empty Pages.install!([Pages.find("account")], controllers: ->(_page) { klass }, drawers: {})
+    assert_empty Pages.install!([Pages.find("activity")], controllers: ->(_page) { PlainController }, drawers: {})
     refute(PlainController.ancestors.any? { |mod| mod.instance_variable_get(:@thematiq_page) })
   end
 

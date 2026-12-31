@@ -1477,6 +1477,26 @@ en:
           members: "A project's members"
           notifications: "Notifications"
           admin_overview: "Administration overview"
+      account:
+        title: "Account settings"
+        intro: "Your profile in one place, and where to change notifications, appearance, security and language."
+        save: "Save"
+        change: "Change"
+        "on": "on"
+        "off": "off"
+        mail_from_provider: "Your e-mail address comes from your sign-in provider and is changed there."
+        sections:
+          profile: "Profile"
+          notifications: "Notifications"
+          appearance: "Appearance"
+          security: "Security"
+          language: "Language"
+        alerts:
+          mentioned: "Mentions"
+          assigned: "Assigned to me"
+          dates: "Date alerts"
+          news: "News"
+          comments: "Comments"
       profile:
         title: "Profile attributes"
         rules: "Account settings and Members show these user attributes. Pick the attribute OpenProject already has for each; Thematiq never creates one. A row left empty is not shown: with no Organisation, Members shows no organisation pills and no organisation column."

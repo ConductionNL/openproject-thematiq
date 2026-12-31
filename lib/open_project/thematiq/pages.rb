@@ -24,6 +24,10 @@ module OpenProject
 
       KEYS = ALL.map(&:key).freeze
 
+      # The module that gives a page's controller its thematiq_page_<key>, prepended before the takeover.
+      # A page without one stays core's.
+      DRAWERS = { "account" => "OpenProject::Thematiq::Pages::Account::Drawing" }.freeze
+
       def self.find(key)
         ALL.find { |page| page.key == key.to_s }
       end
@@ -86,9 +90,13 @@ module OpenProject
 
       # Prepends the takeover of every installable page whose controller can draw it. Called from Shell's
       # install step; `controllers` maps a page to its controller class, for tests.
-      def self.install!(pages = installable, controllers: ->(page) { Object.const_get(page.controller) })
+      def self.install!(pages = installable, controllers: ->(page) { Object.const_get(page.controller) }, drawers: DRAWERS)
         pages.each_with_object([]) do |page, installed|
           controller = controllers.call(page)
+          if (drawer = drawers[page.key]) && Object.const_defined?(drawer)
+            mod = Object.const_get(drawer)
+            controller.prepend(mod) unless controller.ancestors.include?(mod)
+          end
           next unless controller.method_defined?(:"thematiq_page_#{page.key}") ||
                       controller.private_method_defined?(:"thematiq_page_#{page.key}")
           next if controller.ancestors.any? { |mod| mod.instance_variable_get(:@thematiq_page) == page.key }

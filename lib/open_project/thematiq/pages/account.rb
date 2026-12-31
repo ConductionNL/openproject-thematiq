@@ -40,6 +40,23 @@ module OpenProject
           end
         end
 
+        # Prepended to MyController with the takeover (Pages::DRAWERS). Draws the page; core's form action saves it.
+        module Drawing
+          private
+
+          def thematiq_page_account
+            store = OpenProject::Thematiq::Store.new
+            fields = ::UserCustomField.where(id: store.profile_attributes.values).pluck(:id)
+            @thematiq_fields = Account.fields(store.profile_attributes, fields, lambda { |id|
+              @user.custom_value_for(id)&.value
+            })
+            setting = @user.notification_settings.find_by(project_id: nil) || ::NotificationSetting.new(user: @user)
+            @thematiq_alerts = Account.alerts(setting)
+            @thematiq_mail_editable = Account.mail_editable?(@user)
+            render "thematiq/pages/account", layout: "no_menu"
+          end
+        end
+
         # An e-mail address that comes from an identity provider cannot be changed here.
         def self.mail_editable?(user)
           !(user.respond_to?(:ldap_auth_source_id) && user.ldap_auth_source_id) &&

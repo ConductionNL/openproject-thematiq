@@ -1,0 +1,60 @@
+<%# Account settings as the OpAccount board draws them. See OpenProject::Thematiq::Pages::Account. ?classic=1 shows core's page. %>
+<% html_title t("thematiq.pages.account.title") %>
+<div class="thematiq-account" data-test-selector="thematiq-account">
+  <header class="thematiq-account__head">
+    <div>
+      <h1 class="thematiq-account__title"><%= t("thematiq.pages.account.title") %></h1>
+      <p class="thematiq-account__intro"><%= t("thematiq.pages.account.intro") %></p>
+    </div>
+    <button type="submit" form="thematiq-account-form" class="button -primary"><%= t("thematiq.pages.account.save") %></button>
+  </header>
+  <div class="thematiq-account__columns">
+    <nav class="thematiq-account__nav" aria-label="<%= t("thematiq.pages.account.title") %>">
+      <% %w[profile notifications appearance security language].each_with_index do |key, index| %>
+        <a href="#thematiq-account-<%= key %>" <%= 'aria-current="true"'.html_safe if index.zero? %> data-turbo="false"><%= t("thematiq.pages.account.sections.#{key}") %></a>
+      <% end %>
+    </nav>
+    <div class="thematiq-account__sections">
+      <%= form_with url: my_account_path, method: :patch, id: "thematiq-account-form", data: password_confirmation_data_attribute({ turbo: false }) do %>
+        <section class="thematiq-account__card" id="thematiq-account-profile">
+          <h2><%= t("thematiq.pages.account.sections.profile") %></h2>
+          <div class="thematiq-account__grid">
+            <label><%= ::User.human_attribute_name(:firstname) %>
+              <input type="text" name="user[firstname]" value="<%= @user.firstname %>" class="form--text-field" required></label>
+            <label><%= ::User.human_attribute_name(:lastname) %>
+              <input type="text" name="user[lastname]" value="<%= @user.lastname %>" class="form--text-field" required></label>
+            <label><%= ::User.human_attribute_name(:mail) %>
+              <% if @thematiq_mail_editable %>
+                <input type="email" name="user[mail]" value="<%= @user.mail %>" class="form--text-field" required>
+              <% else %>
+                <input type="email" value="<%= @user.mail %>" class="form--text-field" readonly aria-describedby="thematiq-account-mail-note">
+                <span id="thematiq-account-mail-note" class="thematiq-account__note"><%= t("thematiq.pages.account.mail_from_provider") %></span>
+              <% end %>
+            </label>
+            <% @thematiq_fields.each do |field| %>
+              <label><%= t("thematiq.pages.profile.roles.#{field[:role]}") %>
+                <input type="text" name="user[custom_field_values][<%= field[:id] %>]" value="<%= field[:value] %>" class="form--text-field"
+                       data-thematiq-profile="<%= field[:role] %>"></label>
+            <% end %>
+          </div>
+        </section>
+      <% end %>
+      <section class="thematiq-account__card" id="thematiq-account-notifications">
+        <h2><%= t("thematiq.pages.account.sections.notifications") %></h2>
+        <ul class="thematiq-account__alerts" data-test-selector="thematiq-account-alerts">
+          <% @thematiq_alerts.each do |key, on| %>
+            <li class="<%= "is-on" if on %>" data-alert="<%= key %>"><%= t("thematiq.pages.account.alerts.#{key}") %>
+              <%= on ? t("thematiq.pages.account.on") : t("thematiq.pages.account.off") %></li>
+          <% end %>
+        </ul>
+        <%= link_to t("thematiq.pages.account.change"), my_notifications_path, class: "button" %>
+      </section>
+      <% { "appearance" => my_interface_path, "security" => my_security_path, "language" => my_locale_path }.each do |key, path| %>
+        <section class="thematiq-account__card" id="thematiq-account-<%= key %>">
+          <h2><%= t("thematiq.pages.account.sections.#{key}") %></h2>
+          <%= link_to t("thematiq.pages.account.change"), path, class: "button" %>
+        </section>
+      <% end %>
+    </div>
+  </div>
+</div>
