@@ -24,7 +24,7 @@ This starts a throwaway OpenProject with the plugin on your own machine. You nee
    ```bash
    git clone https://github.com/ConductionNL/openproject-thematiq.git
    cd openproject-thematiq
-   docker compose -f docker/compose.yml up -d --build
+   OPENPROJECT_IMAGE="$(cat .github/openproject-image)" docker compose -f docker/compose.yml up -d --build
    ```
 
 2. Wait for the first start. OpenProject creates and fills its database, which takes a few minutes. It took about three minutes on the machine this was tried on, with the OpenProject image already on disk. A later start is faster. This command follows the log; stop following with Ctrl+C once the page opens.
@@ -49,7 +49,7 @@ Stop it and remove its volumes, so nothing is left:
 docker compose -f docker/compose.yml down -v
 ```
 
-Is port 8080 already in use? Then the first command fails with "port is already allocated". Put another port in front of every one of these commands, for example `THEMATIQ_PORT=8090 docker compose -f docker/compose.yml up -d --build`, and open that port instead.
+Is port 8080 already in use? Then the first command fails with "port is already allocated". Put another port in front of every one of these commands, for example `THEMATIQ_PORT=8090 OPENPROJECT_IMAGE="$(cat .github/openproject-image)" docker compose -f docker/compose.yml up -d --build`, and open that port instead.
 
 To run the end-to-end tests against this instance, follow [docs/testing/e2e.md](docs/testing/e2e.md): `cd test/e2e && npm ci && npx playwright install chromium`, then `THEMATIQ_E2E_URL=http://localhost:8080 THEMATIQ_E2E_PASSWORD='<admin password>' npm test`.
 
@@ -102,7 +102,7 @@ OpenProject installs a plugin by building your own image on top of theirs. These
 3. Build the image from the repository root.
 
    ```bash
-   docker build -f docker/Dockerfile -t openproject-thematiq:17 .
+   docker build -f docker/Dockerfile --build-arg OPENPROJECT_IMAGE="$(cat .github/openproject-image)" -t openproject-thematiq:17 .
    ```
 
 4. Run that image the way you run OpenProject now, with the same volumes and the same environment. Only the image name changes. For a first try on your own machine:
@@ -131,7 +131,7 @@ What you need on top of the default route: about 6 GB of memory for the build st
 1. Build the `frontend` target of the same Dockerfile. Without `--target` you get the default route.
 
    ```bash
-   docker build -f docker/Dockerfile --target frontend -t openproject-thematiq:frontend .
+   docker build -f docker/Dockerfile --build-arg OPENPROJECT_IMAGE="$(cat .github/openproject-image)" --target frontend -t openproject-thematiq:frontend .
    ```
 
    The build argument `THEMATIQ_NODE_MEMORY_MB` sets the heap of the Angular build in MB, 6144 by default. OpenProject's own build uses 4096.
@@ -141,7 +141,7 @@ What you need on top of the default route: about 6 GB of memory for the build st
 To try it with compose, on port 8081 and with volumes of its own, name the service:
 
 ```bash
-docker compose -f docker/compose.yml --profile frontend up -d --build openproject-frontend
+OPENPROJECT_IMAGE="$(cat .github/openproject-image)" docker compose -f docker/compose.yml --profile frontend up -d --build openproject-frontend
 ```
 
 Without the service name, `--profile frontend` starts both instances. Put `THEMATIQ_FRONTEND_PORT=8091` in front for another port. The end-to-end tests know the route by `THEMATIQ_E2E_FRONTEND=1`.
@@ -360,7 +360,7 @@ A task that changes the setup leaves a row in the history.
 
 ### The design system as code
 
-Set the environment variable `THEMATIQ_DESIGN_SYSTEM` to the id of a design system, for example `zuiddrecht`. It wins over the admin page, which then says so and turns Apply off. An id that is not there is ignored, and the admin page and the health report say so. `docker/compose.yml` passes the variable through: `THEMATIQ_DESIGN_SYSTEM=zuiddrecht docker compose -f docker/compose.yml up -d`.
+Set the environment variable `THEMATIQ_DESIGN_SYSTEM` to the id of a design system, for example `zuiddrecht`. It wins over the admin page, which then says so and turns Apply off. An id that is not there is ignored, and the admin page and the health report say so. `docker/compose.yml` passes the variable through: `THEMATIQ_DESIGN_SYSTEM=zuiddrecht OPENPROJECT_IMAGE="$(cat .github/openproject-image)" docker compose -f docker/compose.yml up -d`.
 
 ### A branding package that applies itself
 

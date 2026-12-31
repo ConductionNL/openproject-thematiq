@@ -1,13 +1,16 @@
 # Development image: OpenProject with this plugin installed.
-# Build from the repository root: docker build -f docker/Dockerfile -t openproject-thematiq:dev .
+# Build from the repository root:
+#   docker build -f docker/Dockerfile --build-arg OPENPROJECT_IMAGE="$(cat .github/openproject-image)" -t openproject-thematiq:dev .
 # See https://www.openproject.org/docs/installation-and-operations/installation/docker/ ("Using this container with custom plugins").
 #
 # Two routes. Without --target you get the default image, which reuses OpenProject's prebuilt frontend.
 # With --target frontend, OpenProject's Angular frontend is rebuilt with the plugin's module in frontend/module
 # linked in. See docs/design/frontend-build-variant.md.
 
-# Pinned to the release the plugin is tested on. The :17 tag moves with every 17.x release.
-FROM openproject/openproject:17.9.12@sha256:06694bce8d5538e22edc2daa6fca3ccf8d6c5290f4d209e1043e077fa72624d2 AS plugin
+# The release the plugin is tested on, pinned by digest in .github/openproject-image (the :17 tag moves with every
+# 17.x release). No default here: the unit tests and this image must test the same OpenProject.
+ARG OPENPROJECT_IMAGE
+FROM ${OPENPROJECT_IMAGE} AS plugin
 
 COPY . /app/custom-plugins/openproject-thematiq
 COPY docker/Gemfile.plugins /app/Gemfile.plugins

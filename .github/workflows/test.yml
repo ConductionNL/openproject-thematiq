@@ -27,7 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Pull the OpenProject image
-        run: docker pull openproject/openproject:17.9.12@sha256:06694bce8d5538e22edc2daa6fca3ccf8d6c5290f4d209e1043e077fa72624d2
+        run: docker pull "$(cat .github/openproject-image)"
       - name: Unit tests
         run: bin/test
       - name: Unit tests of the frontend module
@@ -45,7 +45,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build and start OpenProject with the plugin
-        run: docker compose -f docker/compose.yml up -d --build
+        run: OPENPROJECT_IMAGE="$(cat .github/openproject-image)" docker compose -f docker/compose.yml up -d --build
       - name: Wait for the first start
         run: |
           for attempt in $(seq 1 90); do

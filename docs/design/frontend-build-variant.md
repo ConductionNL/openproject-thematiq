@@ -57,13 +57,13 @@ The official image ships that manifest, so on top of the image the script never 
 
 ```bash
 # Default route, unchanged
-docker build -f docker/Dockerfile -t openproject-thematiq:17 .
+docker build -f docker/Dockerfile --build-arg OPENPROJECT_IMAGE="$(cat .github/openproject-image)" -t openproject-thematiq:17 .
 
 # Frontend route
-docker build -f docker/Dockerfile --target frontend -t openproject-thematiq:frontend .
+docker build -f docker/Dockerfile --build-arg OPENPROJECT_IMAGE="$(cat .github/openproject-image)" --target frontend -t openproject-thematiq:frontend .
 
 # Frontend route with compose, on port 8081, with volumes of its own
-docker compose -f docker/compose.yml --profile frontend up -d --build openproject-frontend
+OPENPROJECT_IMAGE="$(cat .github/openproject-image)" docker compose -f docker/compose.yml --profile frontend up -d --build openproject-frontend
 ```
 
 The compose service is named on purpose: `--profile frontend up` without a service name starts both instances.
