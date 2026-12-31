@@ -33,6 +33,8 @@ All notable changes to the plugin. The numbers follow [semantic versioning](http
 
 ### More surfaces and components
 
+- "All projects" as the first row of the project switcher: the same module for all projects, with the global menu, or Home for a module without such a page. It steps aside while the switcher searches (#208).
+- An icon for the kind of a project in the switcher and before the name in the projects table, and a column "Kind" for that table, from OpenProject's workspace type and a project attribute "Way of working".
 - A brand stripe under the top bar, legal links at the end of every page and on the sign-in page, and a background behind the sign-in page (#87).
 - The list under the nine-dot button in three columns (#89).
 - E-mail in the house style, off by default, with the organisation's text and the legal links (#91).

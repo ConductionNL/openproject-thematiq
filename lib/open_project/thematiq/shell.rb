@@ -11,6 +11,7 @@ module OpenProject
     #   Shell::CreateDialogFields  the board's fields in that dialog: parent, assignee, priority and dates
     #   Shell::TopBar         two small overrides of OpenProject's top menu helpers
     #   Shell::ProjectMenu    the overrides of the project menu helpers and the project switcher
+    #   Shell::ProjectKind    the icon and label for the kind of a project, before its name
     #   Shell::Home           Home and My page as one page
     #   Shell::NextcloudApps  the Nextcloud column of the app switcher
     #   Shell::AppRow         which apps and modules the top bar shows as icons
@@ -62,12 +63,13 @@ module OpenProject
         require "open_project/thematiq/shell/app_switcher"
         require "open_project/thematiq/shell/account_menu"
 
+        require "open_project/thematiq/shell/project_kind"
         require "open_project/thematiq/shell/project_menu"
 
         require "open_project/thematiq/shell/home"
         require "open_project/thematiq/shell/gantt"
 
-        { top_bar: [TopBar, AppSwitcher, AccountMenu], project_menu: [ProjectMenu], home: [Home],
+        { top_bar: [TopBar, AppSwitcher, AccountMenu], project_menu: [ProjectMenu], project_kinds: [ProjectKind], home: [Home],
           create_dialog: [CreateDialogFields] }.each do |part, overrides|
           changed = CoreGuard.changed_files(part:)
           next overrides.each(&:install!) if changed.empty?

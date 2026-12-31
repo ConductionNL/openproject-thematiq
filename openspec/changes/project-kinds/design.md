@@ -14,7 +14,7 @@ The attribute value is folded (lower case, spaces, dashes, dots and the superscr
 | prince2 | prince2 | Project · PRINCE2 | flag | attention |
 | tasklist, takenlijst, simple | task_list | Simple project / Eenvoudig project | checklist | neutral |
 
-- Labels of scrum, kanban and task_list are the kind name alone; the others are "<kind name> · <value as the administrator wrote it>".
+- Labels of scrum, kanban, task_list and release_train are the kind name alone; the others are "<kind name> · <value as the administrator wrote it>".
 - Any other value: the icon of a project (or core's kind) and the label "<core kind> · <value>".
 - No attribute or no value: core's kind: portfolio (briefcase, tone done), program (layers, done), project (board, neutral).
 - A portfolio stays a portfolio whatever the value. A program becomes a release train only with a SAFe value.

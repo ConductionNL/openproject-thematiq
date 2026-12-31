@@ -31,6 +31,63 @@ test.describe("shell", () => {
     await expect(page).toHaveURL(new RegExp(`${WORK_PACKAGES}$`));
   });
 
+  test("All projects in the switcher leaves the project and keeps the module", async ({ page }) => {
+    await openWorkPackages(page);
+    await page.locator("#projects-menu").click();
+    const row = page.locator("[data-test-selector=thematiq-all-projects]");
+    await expect(row).toHaveCount(1);
+    await row.click();
+    await page.waitForURL((url) => url.pathname === "/work_packages");
+    // Outside a project the switcher button shows no kind: the project is left.
+    await expect(page.locator("#projects-menu .thematiq-project--label")).toHaveCount(0);
+  });
+
+  // Scenario "A module without a global page" (#208): Project settings has no page for all projects, so Home.
+  test("All projects from a module without a global page leads Home", async ({ page }) => {
+    await page.goto(`/projects/${config.project}/settings/general`);
+    await page.locator("#projects-menu").click();
+    const row = page.locator("[data-test-selector=thematiq-all-projects]");
+    await expect(row).toHaveCount(1);
+    await row.click();
+    await page.waitForURL((url) => url.pathname === "/");
+    await expect(page.locator("#projects-menu .thematiq-project--label")).toHaveCount(0);
+  });
+
+  // Scenario "Hidden during search" (#208): a search is for a project by name, so the row steps aside.
+  test("All projects steps aside while the switcher searches", async ({ page }) => {
+    await openWorkPackages(page);
+    await page.locator("#projects-menu").click();
+    const row = page.locator("[data-test-selector=thematiq-all-projects]");
+    await expect(row).toHaveCount(1);
+    const search = page
+      .locator('input[data-test-selector="op-header-project-select--search"], [data-test-selector="op-header-project-select--search"] input')
+      .first();
+    await expect(row).toBeVisible();
+    // Absent when the server renders the list for the query, hidden when the tree filters it: neither shows.
+    await search.fill("Demo");
+    await expect(row).toBeHidden();
+    await search.fill("");
+    await expect(row).toBeVisible();
+  });
+
+  test("a project shows the icon and the name of its kind", async ({ page }) => {
+    await openWorkPackages(page);
+    const button = page.locator("#projects-menu");
+    await expect(button.locator(".thematiq-kind[data-kind]")).toBeVisible();
+    await expect(button.locator(".thematiq-project--label")).toHaveText(/\S/);
+    await page.goto("/projects");
+    await expect(page.locator(".projects-table--name .thematiq-kind").first()).toBeVisible();
+
+    // The kind as text is a column, not part of the name.
+    const columns = encodeURIComponent("name thematiq_kind");
+    await page.goto(`/projects?columns=${columns}`);
+    await expect(page.locator("#project-table thead")).toContainText(/kind/i);
+    await expect(page.locator("#project-table tbody td.thematiq_kind").first()).toHaveText(/\S/);
+    await page.locator("#project-table th", { hasText: /kind/i }).getByRole("button").click();
+    await expect(page.getByRole("menuitem", { name: "Remove column" })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "Filter by" })).toHaveCount(0);
+  });
+
   // The dossiq bar: the brand block, the app switcher, the search in the middle, the buttons, no tiles and no quick add.
   test("the top bar is the dossiq bar", async ({ page }) => {
     await openWorkPackages(page);
