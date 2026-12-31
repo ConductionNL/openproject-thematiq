@@ -51,7 +51,7 @@ jobs:
           ref: ${{ github.event_name == 'schedule' && 'development' || '' }}
       - name: Build the frontend route
         # The heap of the Angular build, in MB. The runner has 16 GB.
-        run: THEMATIQ_NODE_MEMORY_MB=6144 docker compose -f docker/compose.yml --profile frontend build openproject-frontend
+        run: THEMATIQ_NODE_MEMORY_MB=6144 OPENPROJECT_IMAGE="$(cat .github/openproject-image)" docker compose -f docker/compose.yml --profile frontend build openproject-frontend
       - name: Start it
         run: docker compose -f docker/compose.yml --profile frontend up -d openproject-frontend
       - name: Wait for the first start

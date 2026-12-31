@@ -56,6 +56,16 @@ class OpenProjectImageTest < Minitest::Test
     refute_match LITERAL, workflow
   end
 
+  def test_every_workflow_that_builds_the_image_passes_the_image_file
+    Dir[File.join(ROOT, ".github/workflows/*.yml")].each do |path|
+      File.read(path).each_line do |line|
+        next unless line.include?("docker compose") && line.match?(/\b(build|up\b.*--build)/)
+
+        assert_includes line, 'OPENPROJECT_IMAGE="$(cat .github/openproject-image)"', "#{File.basename(path)}: #{line.strip}"
+      end
+    end
+  end
+
   def test_the_gemspec_declares_the_supported_range_and_edition
     assert_equal "~> 17.9.0", gemspec.metadata["openproject_versions"]
     assert_equal "community", gemspec.metadata["openproject_edition"]
