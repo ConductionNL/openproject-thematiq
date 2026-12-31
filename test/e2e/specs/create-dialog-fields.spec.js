@@ -59,6 +59,14 @@ test.describe("The board's fields in the create dialog", () => {
     await page.keyboard.press("Escape");
   });
 
+  // Scenario "Assigned to me" (#250): the person may be assigned in the project, so Assignee starts with them,
+  // and the quick add opens this one dialog only.
+  test("the dialog starts with the person as assignee, one dialog only", async ({ page }) => {
+    await openDialog(page);
+    await expect(page.locator("dialog[open], [role=dialog][open]")).toHaveCount(1);
+    await expect(dialog(page).locator('[data-thematiq-field="assignee"]')).toContainText("OpenProject Admin");
+  });
+
   test("core saves the parent, the assignee, the priority and the dates", async ({ page, request }) => {
     await openDialog(page);
     const subject = `${SUBJECT_PREFIX} ${Date.now().toString(36)}`;

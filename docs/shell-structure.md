@@ -447,6 +447,18 @@ Core's form, `WorkPackages::Dialogs::CreateForm`, renders the type, the subject,
 
 The values go in `work_package[...]` like core's own fields: core's controller permits them, `CreateService` sets and validates them, an error shows in the dialog with what was filled in, and a change of type redraws the form with the values kept. The stylesheet puts them in the board's rows of two: Type and Parent, Subject, Description, Assignee and Priority, the two dates, then the Nextcloud line and the custom fields; one column on a phone. The type shows its name in the ink of the other fields, as drawn, not core's coloured capitals.
 
+**Parent** offers work packages of the project and of its ancestors that the person may see, searched by #id or subject (core's typeahead). **Assignee** starts with the person when core lists them as a possible assignee in the project, so the one dialog does what a second dialog used to; a work package that already has an assignee keeps it.
+
+**Other plugins can keep types out of Parent.** openproject-portfoliq does so for its register types, a risk say, which are never a parent. It registers a filter once, at start:
+
+```ruby
+OpenProject::Thematiq::Shell::CreateDialogFields.register_parent_filter(:portfoliq) do |types|
+  types.reject { |type| register_type?(type) }
+end
+```
+
+The block gets the types a parent could have and returns the ones it may have. A filter can only take types away; a second registration under the same key replaces the first; filters run in the order they were registered. A filter that raises is skipped, and the log says so once. With no filter, Parent offers every type. The plugin reads no data of the plugin that registers one.
+
 **"Link the project folder in Nextcloud"** shows only when a Nextcloud address is set, and then disabled, with a note. Nothing in the plugin can link a folder: OpenProject links Nextcloud folders through a file storage that an administrator sets up per project. Ticking the box could only pretend, so it is drawn as the board has it and says where folders are linked.
 
 ### Differences from the board
