@@ -423,6 +423,7 @@ en:
         upload: "Uploaded a file"
         remove_upload: "Removed an uploaded file"
         shell: "Changed the Nextcloud address"
+        launchpad_start: "Changed the start page"
         top_bar: "Changed the tiles of the top bar"
         scopes: "Changed the design systems per project and module"
         project_design: "Changed the design system of a project"

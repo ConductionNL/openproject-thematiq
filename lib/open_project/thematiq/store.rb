@@ -522,9 +522,11 @@ module OpenProject
         data[LAUNCHPAD_START_KEY] == true
       end
 
+      # True when the choice changed, so the change log only records a real switch.
       def save_launchpad_start(value)
+        changed = launchpad_start? != (value ? true : false)
         write(LAUNCHPAD_START_KEY => value ? true : nil)
-        true
+        changed
       end
 
       # --- the row of tiles in the top bar ---

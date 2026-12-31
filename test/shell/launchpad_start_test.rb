@@ -41,4 +41,43 @@ class LaunchpadStartTest < Minitest::Test
     refute_includes source("lib/open_project/thematiq/shell/project_menu.rb"), "launchpad_start?"
     refute_includes source("lib/open_project/thematiq/shell/top_bar.rb"), "projects_top_menu", "the project switcher is not in the top bar"
   end
+  # Scenario "Turning it on": the logo leads to Launchpad, and the change log records the switch in its own words.
+  def test_scenario_turning_it_on
+    store = OpenProject::Thematiq::Store.new(backend: MemoryBackend.new({}))
+    store.save_nextcloud_url("https://cloud.example.org")
+
+    assert store.save_launchpad_start(true), "turning it on is a change"
+    refute store.save_launchpad_start(true), "saving it on again is not"
+    assert_equal "https://cloud.example.org/apps/launchpad/",
+                 Shell::NextcloudApps.url_for(Shell::NextcloudApps::LAUNCHPAD, store.nextcloud_url)
+
+    texts = YAML.load_file(File.join(ROOT, "config/locales/en.yml")).dig("en", "thematiq")
+    assert_equal "Launchpad becomes the start page.", texts.dig("bundle", "changes", "launchpad_start_on")
+    assert_equal "Changed the start page", texts.dig("history", "actions", "launchpad_start")
+    controller = source("app/controllers/thematiq/admin_controller.rb")
+    assert_includes controller, 'record_change("launchpad_start"'
+    assert_includes controller, "thematiq.bundle.changes.launchpad_start_on"
+    assert_includes source("app/models/thematiq/change.rb"), " launchpad_start]"
+  end
+
+  # Scenario "Without an address it has no effect": Shell.launchpad_start? asks for the address too.
+  def test_scenario_without_an_address_it_has_no_effect
+    assert_match(/LAUNCHPAD_START_SETTING\] == true && !nextcloud_url\.nil\?/, source("lib/open_project/thematiq/shell.rb"))
+    assert_includes source("lib/open_project/thematiq/shell/top_bar.rb"), "return configurable_home_url unless Shell.launchpad_start?"
+  end
+
+  # Scenario "Bundle with a broken value": "maybe" is refused, with its own message, and nothing is written.
+  def test_scenario_bundle_with_a_broken_value
+    bundle = OpenProject::Thematiq::Bundle.build(settings: { "launchpad_start" => "maybe" }, scopes: [], plugin_version: "0.1.0")
+    error = assert_raises(OpenProject::Thematiq::Bundle::Refused) do
+      OpenProject::Thematiq::Bundle.read(OpenProject::Thematiq::Bundle.dump(bundle), catalogue: OpenProject::Thematiq::Catalogue.bundled)
+    end
+    assert_equal "launchpad_start", error.code
+    assert_includes source("app/controllers/thematiq/admin_controller.rb"), "nextcloud_url launchpad_start top_bar_apps"
+
+    [true, false, nil].each do |value|
+      ok = OpenProject::Thematiq::Bundle.build(settings: { "launchpad_start" => value }, scopes: [], plugin_version: "0.1.0")
+      OpenProject::Thematiq::Bundle.read(OpenProject::Thematiq::Bundle.dump(ok), catalogue: OpenProject::Thematiq::Catalogue.bundled)
+    end
+  end
 end
