@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "test_helper"
+require "yaml"
 
 # The two settings of the pages Thematiq draws (#249): one switch per page, and the mapped profile attributes.
 class StorePagesTest < Minitest::Test
@@ -49,6 +50,15 @@ class StorePagesTest < Minitest::Test
     refute s.save_profile_attributes({ "job_title" => "99" }, [12, 13])
     refute s.save_profile_attributes({ "job_title" => "12; drop" }, [12, 13])
     assert_equal({ "location" => 13 }, s.profile_attributes)
+  end
+
+  def test_the_admin_page_offers_every_role_and_saves_against_core_attributes
+    root = File.expand_path("..", __dir__)
+    roles = YAML.load_file(File.join(root, "config/locales/en.yml")).dig("en", "thematiq", "pages", "profile", "roles")
+    assert_equal Store::PROFILE_ROLES.sort, roles.keys.sort
+    controller = File.read(File.join(root, "app/controllers/thematiq/admin_controller.rb"))
+    assert_includes controller, "@store.save_profile_attributes(mapping, ::UserCustomField.pluck(:id))"
+    assert_includes File.read(File.join(root, "app/views/thematiq/admin/show.html.erb")), 'name="profile_attributes[<%= role %>]"'
   end
 
   def test_a_broken_stored_mapping_reads_as_nothing

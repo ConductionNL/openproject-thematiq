@@ -1477,6 +1477,19 @@ en:
           members: "A project's members"
           notifications: "Notifications"
           admin_overview: "Administration overview"
+      profile:
+        title: "Profile attributes"
+        rules: "Account settings and Members show these user attributes. Pick the attribute OpenProject already has for each; Thematiq never creates one. A row left empty is not shown: with no Organisation, Members shows no organisation pills and no organisation column."
+        none: "Not shown"
+        save: "Save profile attributes"
+        notice_saved: "Saved."
+        error_invalid: "That user attribute does not exist. Nothing was saved."
+        roles:
+          job_title: "Job title"
+          organisation: "Organisation"
+          location: "Location"
+          working_time: "Working time"
+          skills: "Skills"
     shell:
       sign_in:
         lead: "For the staff of %{organisation}."

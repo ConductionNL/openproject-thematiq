@@ -21,6 +21,7 @@ Rails.application.routes.draw do
   post "admin/thematiq/shell", to: "thematiq/admin#update_shell", as: :admin_thematiq_shell
   post "admin/thematiq/top-bar", to: "thematiq/admin#update_top_bar", as: :admin_thematiq_top_bar
   post "admin/thematiq/pages", to: "thematiq/admin#update_pages", as: :admin_thematiq_pages
+  post "admin/thematiq/profile-attributes", to: "thematiq/admin#update_profile_attributes", as: :admin_thematiq_profile_attributes
   post "admin/thematiq/custom-css", to: "thematiq/admin#update_custom_css", as: :admin_thematiq_custom_css
   post "admin/thematiq/own-tokens", to: "thematiq/admin#update_own_token", as: :admin_thematiq_own_tokens
   get "thematiq/api/v1/icons", to: "thematiq/api#icons", as: :thematiq_api_icons, format: false

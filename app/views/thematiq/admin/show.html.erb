@@ -364,6 +364,28 @@ end %>
   <%= render(Primer::Beta::Button.new(type: :submit, mt: 2)) { t("thematiq.pages.settings.save") } %>
 <% end %>
 
+<% mapped = @store.profile_attributes %>
+<% user_fields = ::UserCustomField.order(:position).to_a %>
+<%= render(Primer::Beta::Subhead.new(mt: 5)) do |component|
+  component.with_heading(tag: :h3, size: :medium, id: "thematiq-profile-attributes") { t("thematiq.pages.profile.title") }
+end %>
+<%= form_with(url: admin_thematiq_profile_attributes_path, method: :post, data: { turbo: false }, id: "thematiq-profile-form") do %>
+  <p class="thematiq-editor__hint" id="thematiq-profile-rules"><%= t("thematiq.pages.profile.rules") %></p>
+  <% OpenProject::Thematiq::Store::PROFILE_ROLES.each do |role| %>
+    <div class="FormControl mb-2">
+      <label class="FormControl-label" for="thematiq-profile-<%= role %>"><%= t("thematiq.pages.profile.roles.#{role}") %></label>
+      <select name="profile_attributes[<%= role %>]" id="thematiq-profile-<%= role %>" class="FormControl-select FormControl-medium"
+              aria-describedby="thematiq-profile-rules">
+        <option value=""><%= t("thematiq.pages.profile.none") %></option>
+        <% user_fields.each do |field| %>
+          <option value="<%= field.id %>" <%= "selected" if mapped[role] == field.id %>><%= field.name %></option>
+        <% end %>
+      </select>
+    </div>
+  <% end %>
+  <%= render(Primer::Beta::Button.new(type: :submit, mt: 2)) { t("thematiq.pages.profile.save") } %>
+<% end %>
+
 <% module_rows = Thematiq::Scope.ready? ? Thematiq::Scope.rows.select { |r| r.project_id.nil? }.to_h { |r| [r.module_name, r.design_system_id] } : {} %>
 <% chosen_for_projects = @store.project_choices %>
 <%# Built once: every custom design system is checked again on the way out, and there are eleven lists. %>
