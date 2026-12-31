@@ -53,7 +53,8 @@ module OpenProject
         }.freeze
 
         # The label of these says it all. The others name the way of working after it: "Project · PM²".
-        PLAIN = %i[scrum kanban task_list].freeze
+        # A release train is one whatever the administrator called it ("SAFe", "Agile release train").
+        PLAIN = %i[scrum kanban task_list release_train].freeze
 
         Kind = Struct.new(:key, :method_name) do
           def tone = ICONS.fetch(key).first

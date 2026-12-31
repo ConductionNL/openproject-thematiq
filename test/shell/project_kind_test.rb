@@ -4,6 +4,15 @@ require "test_helper"
 require "yaml"
 require "open_project/thematiq/shell/project_kind"
 
+# Without Rails there is no I18n: the names come from en.yml, as OpenProject would read them.
+unless defined?(I18n)
+  module I18n
+    def self.t(key)
+      YAML.load_file(File.expand_path("../../config/locales/en.yml", __dir__)).dig("en", *key.split("."))
+    end
+  end
+end
+
 class ProjectKindTest < Minitest::Test
   Kinds = OpenProject::Thematiq::Shell::ProjectKind
   ROOT = File.expand_path("../..", __dir__)
@@ -47,5 +56,37 @@ class ProjectKindTest < Minitest::Test
     css = File.read(File.join(ROOT, "stylesheets/shell/25-project-kind.css"))
 
     (Kinds::ICONS.values.map(&:first).uniq - [:neutral]).each { |tone| assert_includes css, ".thematiq-kind--#{tone} {" }
+  end
+
+  # The labels of the scenarios in openspec/changes/project-kinds/specs/project-kinds/spec.md, through Kind#label.
+  def label(type, value = nil) = Kinds.pick(type, value).label
+
+  def test_scenario_a_scrum_team
+    assert_equal :scrum, key("project", "Scrum")
+    assert_equal "Scrum team", label("project", "Scrum")
+  end
+
+  def test_scenario_a_project_with_a_method
+    assert_equal :pm2, key("project", "PM²")
+    assert_equal "Project · PM²", label("project", "PM²")
+  end
+
+  def test_scenario_an_unknown_value
+    assert_equal :project, key("project", "Spotify model")
+    assert_equal "Project · Spotify model", label("project", "Spotify model")
+  end
+
+  def test_scenario_no_attribute
+    assert_equal %w[Portfolio Program Project], %w[portfolio program project].map { |type| label(type) }
+  end
+
+  def test_scenario_no_right_to_see_the_attribute
+    # ways_of_working leaves out a project whose attributes the user may not see, so pick gets no value.
+    assert_equal "Project", label("project", nil)
+  end
+
+  def test_scenario_switcher_button
+    assert_equal :release_train, key("project", "SAFe")
+    assert_equal "Release train", label("project", "SAFe")
   end
 end
