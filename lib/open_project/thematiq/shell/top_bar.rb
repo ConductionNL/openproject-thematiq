@@ -102,7 +102,7 @@ module OpenProject
             all[item.name.to_s] ||= { label: item.caption, href: url_for(item.url),
                                       path: AppRow::ICONS[item.name.to_s], octicon: item.icon }
           end
-          all
+          all.slice(*AppSwitcher.filter_keys(User.current, all.keys))
         end
 
         # The name is real text in the link. The stylesheet shows it under the icon on the current

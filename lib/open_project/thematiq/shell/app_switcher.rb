@@ -36,6 +36,63 @@ module OpenProject
           @script ||= File.read(SCRIPT_PATH)
         end
 
+        # Lets another plugin narrow the app menu per user, openproject-portfoliq's Simplified mode for example.
+        # A filter is called with the user and the keys of the entries that user would see (AppRow's keys:
+        # "files", "home", "work_packages"), and returns the keys to keep. It can only take entries away: a key
+        # it adds is ignored, and the order stays the menu's. Filters run in the order they were registered.
+        # A filter that raises or returns something other than a list is skipped, and the log says so.
+        # The plugin reads no data of the plugin that registers one. Applies to the list under the nine-dot
+        # button and to the row of tiles in the top bar.
+        def self.register_filter(callable = nil, &block)
+          filter = callable || block
+          raise ArgumentError, "a filter must respond to #call" unless filter.respond_to?(:call)
+
+          filters << filter
+          filter
+        end
+
+        def self.filters
+          @filters ||= []
+        end
+
+        # For tests: forget every registered filter.
+        def self.reset_filters!
+          @filters = []
+        end
+
+        # The keys this user keeps, in the order given. Without a filter, all of them.
+        def self.filter_keys(user, keys)
+          keys = keys.map(&:to_s)
+          filters.reduce(keys) do |kept, filter|
+            result = filter.call(user, kept.dup)
+            unless result.is_a?(Array)
+              log_filter_failure(filter, "returned #{result.class}, not a list")
+              next kept
+            end
+            wanted = result.map(&:to_s)
+            kept.select { |key| wanted.include?(key) }
+          rescue StandardError => e
+            log_filter_failure(filter, "#{e.class}: #{e.message}")
+            kept
+          end
+        end
+
+        # The columns of the list with only the entries the filters keep for this user. An emptied column goes.
+        def self.filter_columns(user, columns)
+          return columns if filters.empty?
+
+          kept = filter_keys(user, columns.flat_map { |column| column[:entries].map { |entry| entry[:key] } })
+          columns.map { |column| column.merge(entries: column[:entries].select { |entry| kept.include?(entry[:key].to_s) }) }
+                 .reject { |column| column[:entries].empty? }
+        end
+
+        def self.log_filter_failure(filter, reason)
+          return unless defined?(::Rails) && ::Rails.respond_to?(:logger) && ::Rails.logger
+
+          ::Rails.logger.error("[openproject-thematiq] An app menu filter was skipped (#{filter.inspect}): #{reason}")
+        end
+        private_class_method :log_filter_failure
+
         def render_module_top_menu_node(item_groups = module_top_menu_item_groups)
           items = item_groups.flat_map { |group| group[:items] }
           return super if items.empty?
@@ -90,6 +147,7 @@ module OpenProject
                            current: key == current, upsell: item.enterprise_feature_missing? }
                        end }
           columns.each { |column| column[:entries].each { |entry| entry[:line] = thematiq_switcher_line(entry[:key]) } }
+          AppSwitcher.filter_columns(User.current, columns)
         end
 
         # The second line of an entry. A module the plugin has no line for, from another plugin say, has none.
