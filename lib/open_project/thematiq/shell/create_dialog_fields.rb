@@ -52,6 +52,66 @@ module OpenProject
           attributes.flat_map { |attribute| [attribute, attribute.delete_suffix("_id")] }.uniq
         end
 
+        # Lets another plugin keep types out of the Parent field, openproject-portfoliq's register types for
+        # example. The block gets the types a parent could have and returns the ones it may have. A second
+        # registration under the same key replaces the first. A filter that raises is skipped, and the log says
+        # so once per key. The plugin reads no data of the plugin that registers one.
+        def self.register_parent_filter(key, &block)
+          raise ArgumentError, "a parent filter needs a block" unless block
+
+          parent_filters[key.to_s] = block
+        end
+
+        def self.parent_filters
+          @parent_filters ||= {}
+        end
+
+        # For tests: forget every registered parent filter.
+        def self.reset_parent_filters!
+          @parent_filters = {}
+          @logged_parent_filters = nil
+        end
+
+        # The types a parent may have, after every registered filter. A filter can only take types away.
+        def self.parent_types(types)
+          parent_filters.reduce(types.to_a) do |kept, (key, filter)|
+            result = filter.call(kept.dup)
+            raise TypeError, "returned #{result.class}, not a list" unless result.is_a?(Array)
+
+            wanted = result
+            kept.select { |type| wanted.include?(type) }
+          rescue StandardError => e
+            log_parent_filter_failure(key, e)
+            kept
+          end
+        end
+
+        # The API filters of the Parent field: work packages of these projects and, when another plugin narrowed
+        # them, of these types only. A type filter that keeps nothing offers no parent at all.
+        def self.parent_candidate_filters(project_ids, type_ids = nil)
+          filters = [{ name: "project", operator: "=", values: project_ids.map(&:to_s) }]
+          return filters if type_ids.nil?
+
+          filters << { name: "type", operator: "=", values: type_ids.empty? ? ["0"] : type_ids.map(&:to_s) }
+        end
+
+        # The assignee the dialog starts with: the one the work package has, else the person when they may be
+        # assigned in the project, else nobody.
+        def self.default_assignee_id(current, user_id, assignable)
+          current || (user_id if assignable)
+        end
+
+        def self.log_parent_filter_failure(key, error)
+          @logged_parent_filters ||= {}
+          return if @logged_parent_filters[key]
+
+          @logged_parent_filters[key] = true
+          return unless defined?(::Rails) && ::Rails.respond_to?(:logger) && ::Rails.logger
+
+          ::Rails.logger.error("[openproject-thematiq] The parent filter #{key} was skipped: #{error.class}: #{error.message}")
+        end
+        private_class_method :log_parent_filter_failure
+
         module FormFields
           def render_custom_fields(form:)
             begin
@@ -92,9 +152,36 @@ module OpenProject
                 openDirectly: false,
                 appendTo: wrapper_id,
                 inputValue: work_package.parent_id,
+                filters: thematiq_parent_filters,
                 data: { "test-selector": "thematiq-create-parent" }
               }
             )
+          end
+
+          # Work packages of the project and of the ancestors this person may see, of the types other plugins allow.
+          def thematiq_parent_filters
+            project = work_package.project
+            return [] if project.nil?
+
+            ids = project.self_and_ancestors.visible(User.current).pluck(:id)
+            ids |= [project.id]
+            type_ids = CreateDialogFields.parent_filters.empty? ? nil : CreateDialogFields.parent_types(::Type.all).map(&:id)
+            CreateDialogFields.parent_candidate_filters(ids, type_ids)
+          end
+
+          def thematiq_default_assignee_id
+            CreateDialogFields.default_assignee_id(work_package.assigned_to_id, User.current.id, thematiq_assignable?)
+          end
+
+          # Whether the person may be assigned in the project, as core's assignee list decides.
+          def thematiq_assignable?
+            project = work_package.project
+            return false if project.nil? || !User.current.logged?
+
+            ::Principal.possible_assignee(project).exists?(id: User.current.id)
+          rescue StandardError => e
+            Rails.logger.error("[openproject-thematiq] Could not tell whether the person may be assigned: #{e.class}: #{e.message}")
+            false
           end
 
           def thematiq_assigned_to_id_field(form)
@@ -114,7 +201,7 @@ module OpenProject
                   { name: "status", operator: "!", values: [::Principal.statuses["locked"].to_s] },
                   { name: "member", operator: "=", values: [work_package.project_id.to_s] }
                 ],
-                inputValue: work_package.assigned_to_id,
+                inputValue: thematiq_default_assignee_id,
                 focusDirectly: false,
                 appendTo: wrapper_id,
                 data: { "test-selector": "thematiq-create-assignee" }

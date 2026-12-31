@@ -15,7 +15,7 @@
 - [ ] 4.2 Administration overview cards and lines per permission, Plugins from core's registry, recent changes; `Pages::AdminOverview.register_card`
 
 ## 5. Create dialog
-- [ ] 5.1 Parent candidates from the project and its ancestors; `Shell::CreateDialogFields.register_parent_filter`; the person preselected as assignee
+- [x] 5.1 Parent candidates from the project and its ancestors; `Shell::CreateDialogFields.register_parent_filter`; the person preselected as assignee
 
 ## 6. Done
 - [ ] 6.1 en and nl locale keys under `thematiq.pages.`; e2e per page with a check specific to it; docs/shell-structure.md "Pages drawn by Thematiq" and the two extension points; CHANGELOG
