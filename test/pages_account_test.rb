@@ -1,0 +1,47 @@
+# frozen_string_literal: true
+
+require "test_helper"
+require "open_project/thematiq/store"
+require "open_project/thematiq/pages/account"
+
+# The decisions of the Account settings page (#249).
+class PagesAccountTest < Minitest::Test
+  Account = OpenProject::Thematiq::Pages::Account
+
+  Setting = Struct.new(:mentioned, :assignee, :due_date, :start_date, :news_added, :work_package_commented, keyword_init: true)
+  Alert = Struct.new(:value) do
+    def present? = !value.nil?
+  end
+  User = Struct.new(:ldap_auth_source_id, :identity_url)
+
+  # Scenario "Notifications summary": mentions on and date alerts off.
+  def test_scenario_notifications_summary
+    setting = Setting.new(mentioned: true, assignee: false, due_date: Alert.new(nil), start_date: Alert.new(nil),
+                          news_added: false, work_package_commented: false)
+
+    alerts = Account.alerts(setting).to_h
+    assert alerts[:mentioned]
+    refute alerts[:dates]
+    assert_equal %i[mentioned assigned dates news comments], Account.alerts(setting).map(&:first)
+  end
+
+  def test_a_date_alert_counts_as_on_and_an_unreadable_setting_as_off
+    on = Setting.new(mentioned: false, assignee: true, due_date: Alert.new(1), start_date: Alert.new(nil))
+    assert Account.alerts(on).to_h[:dates]
+    refute Account.alerts(Object.new).to_h[:mentioned]
+  end
+
+  # Scenario "Saving the job title" reads its field from the mapping; an unmapped or deleted attribute is left out.
+  def test_profile_fields_follow_the_mapping
+    fields = Account.fields({ "job_title" => 12, "organisation" => 99 }, [12, 13], ->(id) { "Release train engineer" if id == 12 })
+
+    assert_equal [{ role: "job_title", id: 12, value: "Release train engineer" }], fields
+    assert_empty Account.fields({}, [12], ->(_id) { nil })
+  end
+
+  def test_an_identity_provider_address_is_read_only
+    assert Account.mail_editable?(User.new(nil, nil))
+    refute Account.mail_editable?(User.new(3, nil))
+    refute Account.mail_editable?(User.new(nil, "oidc:keycloak"))
+  end
+end
