@@ -10,6 +10,7 @@ require "time"
 require "open_project/thematiq/custom_css"
 require "open_project/thematiq/email"
 require "open_project/thematiq/gallery"
+require "open_project/thematiq/pages"
 require "open_project/thematiq/federation"
 require "open_project/thematiq/variables/generator"
 require "open_project/thematiq/shell/nextcloud_apps"
@@ -553,6 +554,62 @@ module OpenProject
         return false unless picked.all? { |key| Shell::AppRow::KEY.match?(key) && allowed.include?(key) }
 
         picked.join(", ")
+      end
+
+      # --- pages drawn by Thematiq: one switch per page (Pages::KEYS) ---
+      #
+      # The key and the reading are the pages': Pages::SETTING, read by Pages.on?. Stored as the keys of the pages
+      # switched off, so a page added later starts on.
+
+      PAGE_TAKEOVERS_KEY = Pages::SETTING
+
+      # The keys of the pages that are on.
+      def pages_on
+        Pages::KEYS - Pages.switched_off(data[PAGE_TAKEOVERS_KEY])
+      end
+
+      # Stores which pages are on. Unknown keys are ignored. Returns true.
+      def save_pages_on(keys)
+        wanted = Array(keys).map(&:to_s)
+        off = Pages::KEYS.reject { |key| wanted.include?(key) }
+        write(PAGE_TAKEOVERS_KEY => off.empty? ? nil : off.join(", "))
+        true
+      end
+
+      # --- profile attributes: which existing user attribute holds the job title, organisation, ... ---
+      #
+      # The plugin never creates a user attribute; an administrator maps the ones core already has. Stored as
+      # { role => custom field id }. A role left empty is not shown.
+
+      PROFILE_ATTRIBUTES_KEY = "profile_attributes"
+      PROFILE_ROLES = %w[job_title organisation location working_time skills].freeze
+
+      # { role => id } for the mapped roles.
+      def profile_attributes
+        stored = data[PROFILE_ATTRIBUTES_KEY]
+        return {} unless stored.is_a?(Hash)
+
+        stored.each_with_object({}) do |(role, id), mapped|
+          role = role.to_s
+          mapped[role] = id.to_i if PROFILE_ROLES.include?(role) && id.to_s.match?(/\A[1-9]\d{0,9}\z/)
+        end
+      end
+
+      # Stores the mapping. `existing` is the ids of core's user attributes: an id outside it is refused, so the
+      # mapping can only name what core has. Returns false and stores nothing when an id is refused.
+      def save_profile_attributes(mapping, existing)
+        allowed = Array(existing).map(&:to_i)
+        cleaned = {}
+        (mapping || {}).each do |role, id|
+          role = role.to_s
+          next unless PROFILE_ROLES.include?(role)
+          next if id.to_s.strip.empty?
+          return false unless id.to_s.strip.match?(/\A[1-9]\d{0,9}\z/) && allowed.include?(id.to_i)
+
+          cleaned[role] = id.to_i
+        end
+        write(PROFILE_ATTRIBUTES_KEY => cleaned.empty? ? nil : cleaned)
+        true
       end
 
       # --- the environment marker: a label on every page, so nobody works in the wrong OpenProject ---
