@@ -34,6 +34,15 @@ module OpenProject
         NextcloudApps.normalize(value)
       end
 
+      # The plugin setting for an OpenProject that people open from Launchpad, the start page in Nextcloud:
+      # true or absent. It only counts with a Nextcloud address, because without one there is no way to Launchpad.
+      LAUNCHPAD_START_SETTING = "launchpad_start"
+
+      def self.launchpad_start?
+        settings = Setting.plugin_openproject_thematiq
+        settings.respond_to?(:to_h) && settings.to_h.stringify_keys[LAUNCHPAD_START_SETTING] == true && !nextcloud_url.nil?
+      end
+
       # The plugin setting that says which apps and modules show as icons in the top bar, in order:
       # "files, mail, calendar, work_packages, boards, gantt, meetings". It is one optional key in
       # Setting.plugin_openproject_thematiq. Empty gives the row of the design, "none" gives no row.

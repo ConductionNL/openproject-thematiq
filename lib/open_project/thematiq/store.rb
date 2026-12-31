@@ -512,6 +512,23 @@ module OpenProject
         true
       end
 
+      # --- Launchpad as the start page ---
+      #
+      # Read by Shell.launchpad_start?, which also needs the Nextcloud address.
+
+      LAUNCHPAD_START_KEY = "launchpad_start"
+
+      def launchpad_start?
+        data[LAUNCHPAD_START_KEY] == true
+      end
+
+      # True when the choice changed, so the change log only records a real switch.
+      def save_launchpad_start(value)
+        changed = launchpad_start? != (value ? true : false)
+        write(LAUNCHPAD_START_KEY => value ? true : nil)
+        changed
+      end
+
       # --- the row of tiles in the top bar ---
       #
       # The key and the reading are the shell's: Shell::TOP_BAR_APPS_SETTING, read by Shell.top_bar_apps through

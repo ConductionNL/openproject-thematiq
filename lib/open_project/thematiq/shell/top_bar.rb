@@ -10,7 +10,7 @@ module OpenProject
       # what core returns.
       #
       # Written against OpenProject 17.9.1:
-      #   lib/redmine/menu_manager/top_menu_helper.rb     (top_menu_left_menu_items, render_logo)
+      #   lib/redmine/menu_manager/top_menu_helper.rb     (top_menu_left_menu_items, render_logo, render_logo_icon)
       #   lib/redmine/menu_manager/top_menu/module_menu.rb (more_top_menu_items, read only)
       #   lib/redmine/menu_manager/top_menu/user_menu.rb  (lateral_user_menu_button)
       # CoreGuard holds their checksums. Shell.install! skips this module when they differ.
@@ -29,6 +29,16 @@ module OpenProject
           rest + [thematiq_app_row, switcher].compact
         end
 
+        # The square mark of a narrow screen leads where the brand block leads.
+        def render_logo_icon
+          return super unless Shell.launchpad_start?
+
+          link_to(t("thematiq.shell.launchpad.go"), thematiq_start_url,
+                  data: { auto_theme_switcher_target: "mobileLogo", allow_external_link: true },
+                  class: ["op-logo", "op-logo--icon", "op-logo--link",
+                          ("op-logo--icon_white" unless User.current.pref.light_high_contrast_theme?)].compact)
+        end
+
         # The brand block of the dossiq bar: the design system's emblem, its name over the name of this
         # OpenProject, as one link home. A design system without an emblem shows its logo and the name of
         # OpenProject. Without a logo of its own the logo is OpenProject's, which already says the name, so the
@@ -40,12 +50,15 @@ module OpenProject
           named = emblem || Assets.bundled.logo_url(token_set).present?
           mode_class = "op-logo--link_high_contrast" if User.current.pref.light_high_contrast_theme?
           tag.div(class: ["op-logo", "thematiq-brand", ("thematiq-brand--has-emblem" if emblem)].compact) do
-            link_to(configurable_home_url, class: "thematiq-brand--link", data: { test_selector: "thematiq-brand" }) do
+            link_to(thematiq_start_url, class: "thematiq-brand--link",
+                                        data: { test_selector: "thematiq-brand",
+                                                allow_external_link: (true if Shell.launchpad_start?) }.compact) do
               concat tag.span(class: ["op-logo--link", mode_class].compact, "aria-hidden": "true",
                               data: { auto_theme_switcher_target: "desktopLogo" })
               concat(tag.span(class: "thematiq-brand--text") do
                 concat tag.span(token_set.name, class: "thematiq-brand--organisation") if emblem
                 concat tag.strong(Setting.app_title, class: ["thematiq-brand--app", ("sr-only" unless named)].compact)
+                concat tag.span(", #{t('thematiq.shell.launchpad.go')}", class: "sr-only") if Shell.launchpad_start?
               end)
             end
           end
@@ -55,6 +68,13 @@ module OpenProject
         end
 
         private
+
+        # Where the logo leads: Launchpad when that is the start page, core's home otherwise.
+        def thematiq_start_url
+          return configurable_home_url unless Shell.launchpad_start?
+
+          NextcloudApps.url_for(NextcloudApps::LAUNCHPAD, Shell.nextcloud_url)
+        end
 
         # Core puts whatever it gets as `avatar` inside the account button. Passing the avatar
         # plus the name and role adds them to the button without copying the core method.
@@ -91,7 +111,7 @@ module OpenProject
         def thematiq_app_row_candidates
           all = {}
           if (base = Shell.nextcloud_url)
-            NextcloudApps::APPS.each do |app|
+            NextcloudApps.list(launchpad: Shell.launchpad_start?).each do |app|
               all[app.key.to_s] = { label: t("thematiq.shell.app_switcher.apps.#{app.key}"),
                                     href: NextcloudApps.url_for(app, base), path: app.icon, external: true }
             end

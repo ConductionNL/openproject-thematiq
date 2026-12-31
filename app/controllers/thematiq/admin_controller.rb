@@ -164,9 +164,16 @@ module Thematiq
     end
 
     # The Nextcloud address for the app switcher links. Empty is fine: then the switcher shows OpenProject only.
+    # Launchpad as the start page is saved with it, and gets its own line in the change log when it is switched.
     def update_shell
+      address = @store.nextcloud_url
       if @store.save_nextcloud_url(params[:nextcloud_url])
-        record_change("shell")
+        switched = @store.save_launchpad_start(params[:launchpad_start] == "1")
+        record_change("shell") if @store.nextcloud_url != address || !switched
+        if switched
+          record_change("launchpad_start",
+                        t(@store.launchpad_start? ? "thematiq.bundle.changes.launchpad_start_on" : "thematiq.bundle.changes.launchpad_start_off"))
+        end
         flash[:notice] = t(@store.nextcloud_url ? "thematiq.shell.settings.notice_saved" : "thematiq.shell.settings.notice_cleared")
       else
         flash[:error] = t("thematiq.shell.settings.error_invalid")
@@ -767,7 +774,7 @@ module Thematiq
     end
 
     BUNDLE_ERRORS = %w[empty too_large invalid_json not_a_bundle version unknown_keys settings customs custom_invalid active projects
-                       nextcloud_url top_bar_apps scopes scope_design_system scope_project cleared environment_marker
+                       nextcloud_url launchpad_start top_bar_apps scopes scope_design_system scope_project cleared environment_marker
                        deprecations custom_css own_tokens locks planned_switches footer_links email gallery appearance groups icon_pack].freeze
 
     def bundle_error_key(code)

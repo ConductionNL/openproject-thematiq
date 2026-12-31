@@ -12,6 +12,8 @@
         <%= t(details[:to] ? "thematiq.bundle.changes.projects_may_choose_on" : "thematiq.bundle.changes.projects_may_choose_off") %>
       <% when "nextcloud_url" %>
         <%= details[:to] ? t("thematiq.bundle.changes.nextcloud_url", url: details[:to]) : t("thematiq.bundle.changes.nextcloud_url_cleared") %>
+      <% when "launchpad_start" %>
+        <%= t(details[:to] ? "thematiq.bundle.changes.launchpad_start_on" : "thematiq.bundle.changes.launchpad_start_off") %>
       <% when "scope" %>
         <% place = details[:project] || t("thematiq.editor.scope.instance") %>
         <% where = details[:module_name].to_s.empty? ? place : t("thematiq.editor.scope.used_module", place:, module: t("thematiq.scopes.modules.#{details[:module_name]}", default: details[:module_name])) %>
