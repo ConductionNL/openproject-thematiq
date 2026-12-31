@@ -10,7 +10,7 @@ module OpenProject
       # what core returns.
       #
       # Written against OpenProject 17.9.1:
-      #   lib/redmine/menu_manager/top_menu_helper.rb     (top_menu_left_menu_items, render_logo)
+      #   lib/redmine/menu_manager/top_menu_helper.rb     (top_menu_left_menu_items, render_logo, render_logo_icon)
       #   lib/redmine/menu_manager/top_menu/module_menu.rb (more_top_menu_items, read only)
       #   lib/redmine/menu_manager/top_menu/user_menu.rb  (lateral_user_menu_button)
       # CoreGuard holds their checksums. Shell.install! skips this module when they differ.

@@ -1,7 +1,7 @@
 ## 1. Start page
-- [ ] 1.1 `Store#launchpad_start?`/`save_launchpad_start`, `Shell.launchpad_start?` (needs the Nextcloud address); admin checkbox and hint; bundle key and error code; change log lines
-- [ ] 1.2 Logo, brand block link and narrow-screen mark to `<nextcloud>/apps/launchpad/`, same tab
-- [ ] 1.3 Unit tests (launchpad_start_test), admin page check
+- [x] 1.1 `Store#launchpad_start?`/`save_launchpad_start`, `Shell.launchpad_start?` (needs the Nextcloud address); admin checkbox and hint; bundle key and error code; change log lines
+- [x] 1.2 Logo, brand block link and narrow-screen mark to `<nextcloud>/apps/launchpad/`, same tab
+- [x] 1.3 Unit tests (launchpad_start_test), admin page check
 
 ## 2. Launchpad's bar and app menu
 - [ ] 2.1 `Shell::LaunchpadMenu` (base entries, keys, Nextcloud ids, FIRST_APPS 8, FIRST_ACTIONS 3, MAX_TABS 6, DEFAULT_TABS); no fixed fleet entry
