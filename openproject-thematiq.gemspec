@@ -21,4 +21,7 @@ Gem::Specification.new do |s|
   s.metadata["source_code_uri"] = s.homepage
   s.metadata["bug_tracker_uri"] = "#{s.homepage}/issues"
   s.metadata["rubygems_mfa_required"] = "true"
+  # The OpenProject releases the plugin supports; the checks run on the image in .github/openproject-image.
+  s.metadata["openproject_versions"] = "~> 17.9.0"
+  s.metadata["openproject_edition"] = "community"
 end

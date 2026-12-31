@@ -65,6 +65,7 @@ All notable changes to the plugin. The numbers follow [semantic versioning](http
 ### OpenProject 17.9.12
 
 - The image the plugin is built and tested on is now OpenProject 17.9.12 (it was 17.9.1). Checked against the sources of 17.9.8 and 17.9.12: the 45 core files `Shell::CoreGuard` checksums are unchanged, so no override switches itself off. The test workflows run against the new image (workspace-demo#398).
+- One file names that image: `.github/openproject-image`. `bin/test`, `bin/test-frontend` and `bin/check-syntax` ran 17.9.1 while CI started 17.9.12; now they, the Dockerfile (the build argument `OPENPROJECT_IMAGE`, required) and CI all read the file. The gemspec declares the supported range, `~> 17.9.0`, and the edition, `community` (#220).
 
 ### The frontend route
 

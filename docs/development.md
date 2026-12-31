@@ -12,10 +12,10 @@ This page shows how to build OpenProject with the plugin and run it on your mach
 Run this from the repository root. The build takes under a minute once the base image is on disk.
 
 ```bash
-docker build -f docker/Dockerfile -t openproject-thematiq:dev .
+docker build -f docker/Dockerfile --build-arg OPENPROJECT_IMAGE="$(cat .github/openproject-image)" -t openproject-thematiq:dev .
 ```
 
-The image starts from `openproject/openproject:17.9.12`, pinned by its digest: the `:17` tag moves with each 17.x release. `docker/Gemfile.plugins` adds the plugin to the `opf_plugins` group, which is how OpenProject finds it.
+The image starts from the OpenProject release named in `.github/openproject-image`, `openproject/openproject:17.9.12` pinned by its digest: the `:17` tag moves with each 17.x release. That file is the only place the release is named. `bin/test`, `bin/test-frontend`, `bin/check-syntax`, the Dockerfile (as the build argument `OPENPROJECT_IMAGE`) and CI all read it, so the unit tests and the end-to-end suite test the same OpenProject. To try another release, set `OPENPROJECT_IMAGE` for one run; to move to it, change the file. The gemspec declares the supported range in `metadata["openproject_versions"]` (`~> 17.9.0`) and the edition in `metadata["openproject_edition"]` (`community`). `docker/Gemfile.plugins` adds the plugin to the `opf_plugins` group, which is how OpenProject finds it.
 
 ## Run it
 
@@ -45,7 +45,7 @@ The plugin is copied into the image, so a change needs a rebuild and a new conta
 
 ```bash
 docker stop -t 90 openproject-thematiq && docker rm openproject-thematiq
-docker build -f docker/Dockerfile -t openproject-thematiq:dev .
+docker build -f docker/Dockerfile --build-arg OPENPROJECT_IMAGE="$(cat .github/openproject-image)" -t openproject-thematiq:dev .
 ```
 
 Then run the `docker run` command again.
