@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "erb"
+
 module OpenProject
   module Thematiq
     module Shell
@@ -109,8 +111,10 @@ module OpenProject
             tone, path = ICONS.fetch(key)
             classes = ["thematiq-kind", "thematiq-kind--#{tone}", ("thematiq-kind--#{size}" if size),
                        ("thematiq-project--kind" if scope)].compact.join(" ")
-            %(<span class="#{classes}" data-kind="#{key}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="#{path}"/></svg></span>)
-              .html_safe # rubocop:disable Rails/OutputSafety -- constants of this file only
+            # Every value is escaped, although key and path come from ICONS: size is the caller's.
+            html = %(<span class="#{ERB::Util.html_escape(classes)}" data-kind="#{ERB::Util.html_escape(key)}" aria-hidden="true">) +
+                   %(<svg viewBox="0 0 24 24"><path d="#{ERB::Util.html_escape(path)}"/></svg></span>)
+            html.html_safe # rubocop:disable Rails/OutputSafety -- every interpolated value is escaped above
           end
 
           private

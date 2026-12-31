@@ -38,7 +38,8 @@ test.describe("shell", () => {
     await expect(row).toHaveCount(1);
     await row.click();
     await page.waitForURL((url) => url.pathname === "/work_packages");
-    await expect(page.locator('#main-menu li[data-name="projects"]')).toBeVisible();
+    // Outside a project the switcher button shows no kind: the project is left.
+    await expect(page.locator("#projects-menu .thematiq-project--label")).toHaveCount(0);
   });
 
   test("a project shows the icon and the name of its kind", async ({ page }) => {
