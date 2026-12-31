@@ -51,6 +51,55 @@ module OpenProject
         end
       end
 
+      SETTING = "page_takeovers"
+
+      # The stored switch setting, read from the plugin's settings when OpenProject runs.
+      def self.setting
+        settings = ::Setting.plugin_openproject_thematiq
+        settings.respond_to?(:to_h) ? settings.to_h.transform_keys(&:to_s)[SETTING] : nil
+      end
+
+      # A module to prepend to the page's core controller. Its action draws the page with the controller's
+      # `thematiq_page_<key>` method and calls core's action (super) when core's page applies, or when drawing
+      # fails before anything was rendered. The controller must define that method; a page without one is not
+      # installed (see install!).
+      def self.takeover(page)
+        key = page.key
+        draw = :"thematiq_page_#{key}"
+        Module.new do
+          define_method(page.action) do |*args|
+            if Pages.core_page?(key:, setting: Pages.setting, classic: params[:classic], format: request.format.symbol)
+              return super(*args)
+            end
+
+            begin
+              send(draw)
+            rescue StandardError => e
+              raise if performed?
+
+              ::Rails.logger.error("[openproject-thematiq] The page #{key} fell back to core's: #{e.class}: #{e.message}") if defined?(::Rails)
+              super(*args)
+            end
+          end
+        end
+      end
+
+      # Prepends the takeover of every installable page whose controller can draw it. Called from Shell's
+      # install step; `controllers` maps a page to its controller class, for tests.
+      def self.install!(pages = installable, controllers: ->(page) { Object.const_get(page.controller) })
+        pages.each_with_object([]) do |page, installed|
+          controller = controllers.call(page)
+          next unless controller.method_defined?(:"thematiq_page_#{page.key}") ||
+                      controller.private_method_defined?(:"thematiq_page_#{page.key}")
+          next if controller.ancestors.any? { |mod| mod.instance_variable_get(:@thematiq_page) == page.key }
+
+          mod = takeover(page)
+          mod.instance_variable_set(:@thematiq_page, page.key)
+          controller.prepend(mod)
+          installed << page.key
+        end
+      end
+
       # Whether a request for an installed page renders core's own page instead of Thematiq's.
       def self.core_page?(key:, setting:, classic:, format:)
         return true unless on?(key, setting)

@@ -3,6 +3,7 @@
 require "test_helper"
 require "tmpdir"
 require "fileutils"
+require "minitest/mock"
 require "open_project/thematiq/pages"
 
 # Every page Thematiq draws again falls back to core's (#249, openspec/changes/page-takeovers).
@@ -67,6 +68,62 @@ class PagesTest < Minitest::Test
     assert Pages.core_page?(key: "account", setting: "", classic: "1", format: "html")
     assert Pages.core_page?(key: "account", setting: "", classic: nil, format: "json")
     assert Pages.core_page?(key: "account", setting: "", classic: nil, format: "turbo_stream")
+  end
+
+  Request = Struct.new(:format)
+  Format = Struct.new(:symbol)
+
+  # Stands in for a core controller: its action is core's page.
+  class FakeController
+    attr_accessor :params, :request, :drawn
+
+    def initialize(classic: nil, format: :html, fail: false)
+      @params = { classic: }
+      @request = Request.new(Format.new(format))
+      @fail = fail
+      @performed = false
+    end
+
+    def account = :core
+
+    def performed? = @performed
+
+    private
+
+    def thematiq_page_account
+      raise "no profile fields" if @fail
+
+      @performed = true
+      :thematiq
+    end
+  end
+
+  class PlainController
+    def index = :core
+  end
+
+  def installed_fake
+    klass = Class.new(FakeController)
+    assert_equal ["account"], Pages.install!([Pages.find("account")], controllers: ->(_page) { klass })
+    klass
+  end
+
+  def test_an_installed_page_draws_thematiq_and_yields_to_core_when_it_should
+    klass = installed_fake
+    Pages.stub(:setting, nil) do
+      assert_equal :thematiq, klass.new.account
+      assert_equal :core, klass.new(classic: "1").account
+      assert_equal :core, klass.new(format: :json).account
+      assert_equal :core, klass.new(fail: true).account, "a failure before rendering falls back to core's page"
+    end
+    Pages.stub(:setting, "account") { assert_equal :core, klass.new.account }
+  end
+
+  def test_install_is_idempotent_and_skips_a_controller_that_cannot_draw_the_page
+    klass = installed_fake
+    assert_empty Pages.install!([Pages.find("account")], controllers: ->(_page) { klass })
+    assert_empty Pages.install!([Pages.find("activity")], controllers: ->(_page) { PlainController })
+    refute(PlainController.ancestors.any? { |mod| mod.instance_variable_get(:@thematiq_page) })
   end
 
   def test_the_switch_setting_ignores_unknown_keys_and_case
