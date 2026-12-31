@@ -346,6 +346,24 @@ end %>
   <%= render(Primer::Beta::Button.new(type: :submit, mt: 2)) { t("thematiq.shell.top_bar.save") } %>
 <% end %>
 
+<% pages_on = @store.pages_on %>
+<%= render(Primer::Beta::Subhead.new(mt: 5)) do |component|
+  component.with_heading(tag: :h3, size: :medium, id: "thematiq-pages") { t("thematiq.pages.settings.title") }
+end %>
+<%= form_with(url: admin_thematiq_pages_path, method: :post, data: { turbo: false }, id: "thematiq-pages-form") do %>
+  <fieldset aria-describedby="thematiq-pages-rules">
+    <legend class="thematiq-editor__label"><%= t("thematiq.pages.settings.title") %></legend>
+    <p class="thematiq-editor__hint" id="thematiq-pages-rules"><%= t("thematiq.pages.settings.rules") %></p>
+    <% OpenProject::Thematiq::Pages::KEYS.each do |key| %>
+      <label class="thematiq-editor__toggle">
+        <input type="checkbox" name="pages[]" value="<%= key %>" <%= "checked" if pages_on.include?(key) %>>
+        <%= t("thematiq.pages.settings.names.#{key}") %>
+      </label>
+    <% end %>
+  </fieldset>
+  <%= render(Primer::Beta::Button.new(type: :submit, mt: 2)) { t("thematiq.pages.settings.save") } %>
+<% end %>
+
 <% module_rows = Thematiq::Scope.ready? ? Thematiq::Scope.rows.select { |r| r.project_id.nil? }.to_h { |r| [r.module_name, r.design_system_id] } : {} %>
 <% chosen_for_projects = @store.project_choices %>
 <%# Built once: every custom design system is checked again on the way out, and there are eleven lists. %>

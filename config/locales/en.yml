@@ -424,6 +424,7 @@ en:
         remove_upload: "Removed an uploaded file"
         shell: "Changed the Nextcloud address"
         top_bar: "Changed the tiles of the top bar"
+        pages: "Changed the pages drawn by Thematiq"
         scopes: "Changed the design systems per project and module"
         project_design: "Changed the design system of a project"
         trial_publish: "Published a design system after a trial"
@@ -1464,6 +1465,18 @@ en:
       website-step-marker-size: "Website step marker size"
       website-tab-current-color: "Website tab current"
       website-tab-line-color: "Website tab line"
+    pages:
+      settings:
+        title: "Pages drawn by Thematiq"
+        rules: "Thematiq draws these OpenProject pages again in the house style. A page you switch off is OpenProject's own page again. After an OpenProject update that changes a page's core files, that page is OpenProject's own until the plugin is updated, whatever is switched on here."
+        save: "Save pages"
+        notice_saved: "Saved. The pages follow the new choice on the next request."
+        names:
+          account: "Account settings"
+          activity: "A project's activity"
+          members: "A project's members"
+          notifications: "Notifications"
+          admin_overview: "Administration overview"
     shell:
       sign_in:
         lead: "For the staff of %{organisation}."

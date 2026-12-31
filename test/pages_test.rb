@@ -4,6 +4,7 @@ require "test_helper"
 require "tmpdir"
 require "fileutils"
 require "minitest/mock"
+require "yaml"
 require "open_project/thematiq/pages"
 
 # Every page Thematiq draws again falls back to core's (#249, openspec/changes/page-takeovers).
@@ -124,6 +125,17 @@ class PagesTest < Minitest::Test
     assert_empty Pages.install!([Pages.find("account")], controllers: ->(_page) { klass })
     assert_empty Pages.install!([Pages.find("activity")], controllers: ->(_page) { PlainController })
     refute(PlainController.ancestors.any? { |mod| mod.instance_variable_get(:@thematiq_page) })
+  end
+
+  ROOT = File.expand_path("..", __dir__)
+
+  def test_the_admin_page_offers_one_switch_per_page_with_a_name
+    names = YAML.load_file(File.join(ROOT, "config/locales/en.yml")).dig("en", "thematiq", "pages", "settings", "names")
+    assert_equal Pages::KEYS.sort, names.keys.sort
+    view = File.read(File.join(ROOT, "app/views/thematiq/admin/show.html.erb"))
+    assert_includes view, 'name="pages[]"'
+    assert_includes File.read(File.join(ROOT, "config/routes.rb")), "thematiq/admin#update_pages"
+    assert_includes File.read(File.join(ROOT, "app/controllers/thematiq/admin_controller.rb")), "@store.save_pages_on("
   end
 
   def test_the_switch_setting_ignores_unknown_keys_and_case

@@ -186,6 +186,14 @@ module Thematiq
       redirect_to action: :show, anchor: "thematiq-top-bar"
     end
 
+    # Pages drawn by Thematiq: one switch per page. A page switched off is core's own page again.
+    def update_pages
+      @store.save_pages_on(Array(params[:pages]).first(OpenProject::Thematiq::Pages::KEYS.size))
+      record_change("pages")
+      flash[:notice] = t("thematiq.pages.settings.notice_saved")
+      redirect_to action: :show, anchor: "thematiq-pages"
+    end
+
     # The icon pack: follow the design system, none, or one pack for every design system.
     def update_icon_pack
       if @store.save_icon_pack_choice(params[:icon_pack])
