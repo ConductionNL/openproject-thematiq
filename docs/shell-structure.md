@@ -459,6 +459,29 @@ The values go in `work_package[...]` like core's own fields: core's controller p
 
 Twelve guarded core files, the part `create_dialog` in `core_guard.rb`: the dialog controller, the dialog and form components, the form class, the custom field rendering it calls, the form inputs and autocompleter the fields use, the permitted parameters, core's `async-dialog` controller, the quick add menu, the Create button and its list of types. When one differs, the script is not rendered, the fields are not added, and every create action opens core's page again. The route `work_packages/dialog/new` itself is in `config/routes.rb`, which changes on every release and is not guarded: if it moves, the fetch fails and the script opens core's page.
 
+## Pages drawn by Thematiq
+
+Some OpenProject pages are drawn again in the house style (openspec/changes/page-takeovers). Each one prepends one action of one core controller and falls back to core's own page. Built so far: the switches, the profile attribute mapping and Account settings. Activity, Members, Notifications and the Administration overview follow.
+
+| Page | Core action | Guard part |
+|---|---|---|
+| Account settings | `MyController#account` | `page_account` |
+| A project's activity | `ActivitiesController#index` | `page_activity` |
+| A project's members | `MembersController#index` | `page_members` |
+| Notifications | `NotificationsController#index` | `page_notifications` |
+| Administration overview | `AdminController#index` | `page_admin_overview` |
+
+**When core's page renders.** Each part holds the SHA-256 of the controller and the view in OpenProject 17.9.12. When one differs, that page is not installed and the log names the changed files; the other pages stay. A page also yields to core's when an administrator switched it off, when the request carries `classic=1`, when it is not for HTML, and when drawing fails before anything was rendered.
+
+**How it is installed.** `OpenProject::Thematiq::Pages.install!` runs in Shell's install step. For each page whose part is clean, it prepends the page's drawer (`Pages::DRAWERS`, for example `Pages::Account::Drawing`, which defines `thematiq_page_account`) and then the takeover module, whose action calls `super` in every case above. A page without a drawer stays core's. Nothing is added with `include` or `before_action`.
+
+**The settings.** Administration, Thematiq design:
+
+- **Pages drawn by Thematiq.** One switch per page, stored as `page_takeovers`, the keys of the pages switched off, so a page added later starts on.
+- **Profile attributes.** One row per role (job title, organisation, location, working time, skills). Each row picks one of core's existing user attributes or none, stored as `profile_attributes`. Thematiq never creates a user attribute. An id core does not have is refused. A role left empty is not shown.
+
+**Account settings.** The profile (first name, last name, e-mail, the mapped attributes) saves through core's own `PATCH /my/account`, so core validates it. The e-mail address is read-only for a user who signs in through an identity provider. The Notifications card summarises core's global notification setting (mentions, assigned, date alerts, news, comments), and Change opens core's notification settings. Appearance, security and language lead to core's pages, which keep them.
+
 ## Open questions
 
 - **Quick add.** The dossiq bar has no add button. The plugin keeps core's as a round plus before the bell, because the create dialog opens from its types and removing it takes "new project" and "invite user" out of the bar.
