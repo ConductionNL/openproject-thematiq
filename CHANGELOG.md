@@ -58,6 +58,10 @@ All notable changes to the plugin. The numbers follow [semantic versioning](http
 - The files of PDF exports per custom design system: a logo, a cover picture, a footer picture and four TrueType font cuts, on the editor page; and the value "Cover text" for the text colour of the cover page.
 - PDF exports carry the design system of the exported project: prepended readers on OpenProject's four exporter files answer from the plugin and leave core's reader in charge of what the plugin does not have. A new part `pdf_export` of the core guard turns only this off when one of the four files changes; they are the same in 17.9.1 and 17.9.2.
 
+### Extension points
+
+- Another plugin can narrow the app menu per user: `Shell::AppSwitcher.register_filter` gets the user and the keys of the entries and returns the ones to keep, for the list under the nine-dot button and the row of tiles. Without a filter nothing changes (#218).
+
 ### OpenProject 17.9.2
 
 - A fresh install on OpenProject 17.9.2 starts: its image loads core's schema on an empty database and then refused to seed with the plugin's migrations pending; they now run right after the schema is loaded. The 37 core files the shell leans on are the same in 17.9.1 and 17.9.2.

@@ -114,6 +114,24 @@ Differences from the design: it is a dialog of links, not a `role="menu"`, becau
 
 **When an entry is not there for this user**, because no Nextcloud address is set or core hides the module, it is left out and the row is filled up to its length from core's own order: Home, My page, My time tracking, then Projects, Work packages, Gantt, Team planners, Boards, Meetings, News, Time and costs, Wiki. So without a Nextcloud address that OpHeader row becomes Work packages, Boards, Gantt, Meetings, Home, My page, My time tracking. A module the instance has no licence for is never in the row. It stays in the app switcher, where core marks it.
 
+### Other plugins can narrow the app menu
+
+Another plugin can take entries out of the app menu for a user, as openproject-portfoliq does for a person in Simplified mode. It registers a filter once, at start:
+
+```ruby
+OpenProject::Thematiq::Shell::AppSwitcher.register_filter do |user, keys|
+  simplified?(user) ? keys & %w[home projects my_time_tracking notifications] : keys
+end
+```
+
+The filter gets the user and the keys of the entries that user would see, the keys of `Shell::AppRow` (`files`, `home`, `work_packages`), and returns the keys to keep. It applies to the list under the nine-dot button and to the row of tiles in the top bar.
+
+- A filter can only take entries away. A key it adds is ignored, and the order stays the menu's.
+- Filters run in the order they were registered; each sees what the one before kept.
+- A filter that raises, or returns something other than a list, is skipped and the log says why. The menu then stays as it was.
+- A column left without entries is not shown.
+- Without a filter the menu is exactly as before. The plugin reads no data of the plugin that registers one: the decision is the filter's.
+
 ### What the account button shows
 
 - An administrator sees "Administrator". Core gives an administrator every role, so a list of roles would mean nothing.
