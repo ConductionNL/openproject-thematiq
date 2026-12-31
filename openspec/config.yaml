@@ -13,3 +13,5 @@ context: |
   Rules: generic code named by what it does; brand looks come from token sets; the boards on
     identity.conduction.nl/screens are the UI canon; copy in English and Dutch, no em-dashes, no Title Case;
     the plugin never touches the Enterprise token and ships only freely distributable logos.
+  Decisions: the architecture decisions behind the boards and plugins are the adr-op-* records in
+    https://github.com/ConductionNL/design-system/tree/main/openspec/architecture (ADR-OP-NNN, with the ledger adr-op-000-not-adopted.md for the rejected ones).
