@@ -42,6 +42,34 @@ test.describe("shell", () => {
     await expect(page.locator("#projects-menu .thematiq-project--label")).toHaveCount(0);
   });
 
+  // Scenario "A module without a global page" (#208): Project settings has no page for all projects, so Home.
+  test("All projects from a module without a global page leads Home", async ({ page }) => {
+    await page.goto(`/projects/${config.project}/settings/general`);
+    await page.locator("#projects-menu").click();
+    const row = page.locator("[data-test-selector=thematiq-all-projects]");
+    await expect(row).toHaveCount(1);
+    await row.click();
+    await page.waitForURL((url) => url.pathname === "/");
+    await expect(page.locator("#projects-menu .thematiq-project--label")).toHaveCount(0);
+  });
+
+  // Scenario "Hidden during search" (#208): a search is for a project by name, so the row steps aside.
+  test("All projects steps aside while the switcher searches", async ({ page }) => {
+    await openWorkPackages(page);
+    await page.locator("#projects-menu").click();
+    const row = page.locator("[data-test-selector=thematiq-all-projects]");
+    await expect(row).toHaveCount(1);
+    const search = page
+      .locator('input[data-test-selector="op-header-project-select--search"], [data-test-selector="op-header-project-select--search"] input')
+      .first();
+    await expect(row).toBeVisible();
+    // Absent when the server renders the list for the query, hidden when the tree filters it: neither shows.
+    await search.fill("Demo");
+    await expect(row).toBeHidden();
+    await search.fill("");
+    await expect(row).toBeVisible();
+  });
+
   test("a project shows the icon and the name of its kind", async ({ page }) => {
     await openWorkPackages(page);
     const button = page.locator("#projects-menu");

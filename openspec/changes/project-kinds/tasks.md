@@ -11,5 +11,5 @@
 
 ## 3. All projects
 - [x] 3.1 First row in `Header::Projects::NodeComponent#before_render`, target like core's leave-project link, hidden during search
-- [ ] 3.2 Guard node_component.rb and index.html.erb; e2e for the three scenarios
+- [x] 3.2 Guard node_component.rb and index.html.erb; e2e for the three scenarios
 - [ ] 3.3 en and nl texts; docs/shell-structure.md "The kind of a project"
