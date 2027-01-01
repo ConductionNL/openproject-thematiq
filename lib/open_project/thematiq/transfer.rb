@@ -24,6 +24,7 @@ module OpenProject
       # code: a short word the admin page translates.
       # @spec openspec/specs/transfer/spec.md#requirement-an-imported-design-system-is-hostile-input-and-one-bad-value-refuses-the-file
       class Refused < StandardError
+        # @spec openspec/specs/transfer/spec.md#requirement-an-imported-design-system-is-hostile-input-and-one-bad-value-refuses-the-file
         def code = message
       end
 

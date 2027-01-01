@@ -25,6 +25,7 @@ module OpenProject
       # packs: the ordered list of packs; source: :override, :design_system or :none;
       # design_system: the design system the packs come from; drawn_by: the pack OpenProject's icons are drawn with.
       Resolution = Struct.new(:packs, :source, :design_system, :drawn_by, keyword_init: true) do
+        # @spec openspec/specs/icon-packs/spec.md#requirement-the-pack-follows-the-design-system-of-the-active-token-set
         def active? = !drawn_by.nil?
       end
 

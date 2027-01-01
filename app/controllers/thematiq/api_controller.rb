@@ -57,6 +57,7 @@ module Thematiq
     end
 
     # Every deprecated token: what to use instead and by when. due: the date has passed. No user data.
+    # @spec openspec/specs/governance/spec.md#requirement-a-deprecation-announces-a-token-before-it-goes-and-changes-nothing
     def deprecations
       list = OpenProject::Thematiq::Store.new.deprecations.map do |entry|
         entry.merge("css_name" => css_name(entry["key"]), "replacement_css_name" => entry["replacement"] && css_name(entry["replacement"]))
@@ -80,14 +81,17 @@ module Thematiq
 
     private
 
+    # @spec openspec/specs/read-api/spec.md#requirement-one-design-system-its-style-sheet-and-its-manifest
     def css_name(key)
       OpenProject::Thematiq::Tokens::Vocabulary.key?(key) ? OpenProject::Thematiq::Tokens::Vocabulary.css_name(key) : "--thematiq-#{key == 'font-family' ? 'font' : key}"
     end
 
+    # @spec openspec/specs/read-api/spec.md#requirement-one-design-system-its-style-sheet-and-its-manifest
     def find_set
       OpenProject::Thematiq::Store.new.find_set(params[:id].to_s)
     end
 
+    # @spec openspec/specs/read-api/spec.md#requirement-one-design-system-its-style-sheet-and-its-manifest
     def relative_root
       OpenProject::Configuration["rails_relative_url_root"].to_s
     end

@@ -27,6 +27,7 @@ module Thematiq
 
     private
 
+    # @spec openspec/specs/monitoring/spec.md#requirement-the-metrics-endpoint-is-off-unless-the-operator-turns-it-on
     def answer(status, body, type = "text/plain; charset=utf-8")
       headers["Content-Type"] = type
       headers["Cache-Control"] = "no-store"

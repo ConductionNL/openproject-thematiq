@@ -76,6 +76,7 @@ module OpenProject
       nil
     end
 
+    # @spec openspec/specs/scopes/spec.md#requirement-the-most-specific-choice-wins-and-a-modules-choice-reaches-the-content-only
     def self.active_token_set
       current_page_scope&.page_set || Store.new.active_token_set
     rescue StandardError
@@ -83,11 +84,13 @@ module OpenProject
     end
 
     # The design systems of the page being drawn, when the head hooks worked them out. Outside Rails, nil.
+    # @spec openspec/specs/scopes/spec.md#requirement-the-most-specific-choice-wins-and-a-modules-choice-reaches-the-content-only
     def self.current_page_scope
       defined?(PageScope) && defined?(RequestStore) ? PageScope.current : nil
     end
 
     # Works out the design systems of the page being drawn, once per request. The head hooks call it first.
+    # @spec openspec/specs/scopes/spec.md#requirement-the-most-specific-choice-wins-and-a-modules-choice-reaches-the-content-only
     def self.scope_page(project:, controller:)
       PageScope.for(project:, controller:)
     rescue StandardError
@@ -95,6 +98,7 @@ module OpenProject
     end
 
     # The variable layer for the content area, when a module's design system differs from the page's. Else nil.
+    # @spec openspec/specs/style-layer/spec.md#requirement-the-static-layers-read-only-what-the-variable-layer-writes
     def self.content_stylesheet
       set = current_page_scope&.content_only_set
       set ? Stylesheet.content_css(set) : nil
@@ -103,11 +107,13 @@ module OpenProject
     end
 
     # The CSS the head hook inlines on every page that uses the base layout.
+    # @spec openspec/specs/style-layer/spec.md#requirement-the-static-layers-read-only-what-the-variable-layer-writes
     def self.stylesheet
       Stylesheet.css(active_token_set)
     end
 
     # The variable layer for the meta hook, which every layout with OpenProject's shared head calls.
+    # @spec openspec/specs/style-layer/spec.md#requirement-the-static-layers-read-only-what-the-variable-layer-writes
     def self.early_stylesheet
       Stylesheet.early_css(active_token_set)
     end
@@ -115,6 +121,7 @@ module OpenProject
     # The @font-face rules for the fonts of the active design system, which the plugin serves itself.
     # root is the path OpenProject is mounted under, empty when it runs at the top of its host.
     # The logo rule is the shell's: OpenProject::Thematiq::Shell::Logo.
+    # @spec openspec/specs/style-layer/spec.md#requirement-the-static-layers-read-only-what-the-variable-layer-writes
     def self.asset_stylesheet(root: "")
       css = Assets.bundled.font_face_css(active_token_set, root:)
       content = current_page_scope&.content_only_set
@@ -123,6 +130,7 @@ module OpenProject
 
     # The favicon and touch icon of the active design system, as attributes for link elements.
     # Empty unless an administrator uploaded them. It never raises, for the same reason as above.
+    # @spec openspec/specs/uploads/spec.md#requirement-an-uploaded-logo-icon-and-background-win-over-the-bundled-ones
     def self.icon_links(root: "")
       Assets.bundled.icon_links(active_token_set, root:)
     rescue StandardError
