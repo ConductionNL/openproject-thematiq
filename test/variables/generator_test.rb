@@ -23,6 +23,7 @@ class GeneratorTest < Minitest::Test
 
   # First full test, findings 16 and 17: white on the search field (white at 12% over Zuiddrecht's #3669a5,
   # #4e7bb0) was 4.38 to 1, and the name under the current tile (16%, #5681b3) 4.04 to 1.
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-variable-layer-maps-the-roles-onto-openprojects-and-primers-variables-light-only
   def test_the_bar_tints_keep_the_text_readable
     light = blocks(Generator.new(set(FULL)).css)['body[data-color-mode="light"][data-light-theme="light"]']
     field = light[/--thematiq-bar-field: (#\h{6});/, 1]
@@ -33,6 +34,7 @@ class GeneratorTest < Minitest::Test
     refute_equal "#3669a5", field, "still a layer, only a lighter one"
   end
 
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-variable-layer-maps-the-roles-onto-openprojects-and-primers-variables-light-only
   def test_other_modes_keep_the_canons_layer_on_the_bar
     css = Generator.new(set(FULL)).css
 
@@ -40,6 +42,7 @@ class GeneratorTest < Minitest::Test
     assert_includes blocks(css)["[data-color-mode]"], "--thematiq-bar-current: color-mix(in srgb, var(--thematiq-on-primary) 16%, transparent);"
   end
 
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-dark-theme-takes-the-dark-block-or-stays-openprojects
   def test_every_bundled_set_keeps_its_bar_text_readable_in_light_and_dark
     OpenProject::Thematiq::Catalogue.bundled.sets.each do |token_set|
       blocks(Generator.new(token_set).css).each do |selector, body|
@@ -61,6 +64,7 @@ class GeneratorTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-variable-layer-maps-the-roles-onto-openprojects-and-primers-variables-light-only
   def test_tint_takes_the_strongest_layer_that_reads
     assert_equal "#3669a5", OpenProject::Thematiq::Contrast.tint("#3669a5", "#ffffff", 0)
     # A dark bar can take the whole layer: 10% of white over #151515.
@@ -74,6 +78,7 @@ class GeneratorTest < Minitest::Test
 
   # The shell's top bar is the dossiq bar: thematiq's header colours where the set has them, so Zuiddrecht's bar is
   # white with ink, its fill the ground and its lines the line colour.
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-variable-layer-maps-the-roles-onto-openprojects-and-primers-variables-light-only
   def test_the_bar_takes_the_header_colours_of_the_vocabulary
     token_set = TokenSet.from_set({ "id" => "t", "name" => "T", "tokens" => FULL,
                                     "vocabulary" => { "color-header-background" => "#ffffff", "color-header-text" => "#1b1c1d" } })
@@ -88,6 +93,7 @@ class GeneratorTest < Minitest::Test
     assert_includes light, "  --header-bg-color: #3669a5;", "core's variable keeps the primary"
   end
 
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-variable-layer-maps-the-roles-onto-openprojects-and-primers-variables-light-only
   def test_without_header_colours_the_bar_is_the_primary_with_a_layer_of_its_text
     light = blocks(Generator.new(set(FULL)).css)[Generator::LIGHT_SCOPE]
 
@@ -99,6 +105,7 @@ class GeneratorTest < Minitest::Test
     assert_includes light, "  --thematiq-bar-muted: #ffffff;", "muted grey does not read on the blue bar"
   end
 
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-variable-layer-maps-the-roles-onto-openprojects-and-primers-variables-light-only
   def test_a_header_text_that_does_not_read_is_replaced
     token_set = TokenSet.from_set({ "id" => "t", "name" => "T", "tokens" => FULL,
                                     "vocabulary" => { "color-header-background" => "#ffffff", "color-header-text" => "#eeeeee" } })
@@ -107,16 +114,19 @@ class GeneratorTest < Minitest::Test
     assert_includes light, "  --thematiq-on-bar: #1b1c1d;"
   end
 
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-variable-layer-maps-the-roles-onto-openprojects-and-primers-variables-light-only
   def test_other_modes_take_the_bar_from_cores_header
     assert_includes blocks(Generator.new(set(FULL)).css)["[data-color-mode]"], "--thematiq-bar: var(--header-bg-color);"
   end
 
+  # @spec openspec/specs/style-layer/spec.md#scenario-the-colours-land-in-the-light-theme-only
   def test_writes_three_blocks
     css = Generator.new(set(FULL)).css
 
     assert_equal [":root", "[data-color-mode]", Generator::LIGHT_SCOPE], blocks(css).keys
   end
 
+  # @spec openspec/specs/style-layer/spec.md#scenario-the-colours-land-in-the-light-theme-only
   def test_maps_tokens_to_openproject_and_primer_variables_in_the_light_theme_only
     all = blocks(Generator.new(set(FULL)).css)
     light = all[Generator::LIGHT_SCOPE]
@@ -134,6 +144,7 @@ class GeneratorTest < Minitest::Test
     refute_match(/#3669a5|#1b1c1d/, all["[data-color-mode]"])
   end
 
+  # @spec openspec/specs/style-layer/spec.md#scenario-the-colours-land-in-the-light-theme-only
   def test_radius_and_font_apply_in_every_mode
     all = blocks(Generator.new(set(FULL)).css)
 
@@ -142,6 +153,7 @@ class GeneratorTest < Minitest::Test
     assert_includes all["[data-color-mode]"], "  --borderRadius-medium: 10px;"
   end
 
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-variable-layer-maps-the-roles-onto-openprojects-and-primers-variables-light-only
   def test_other_modes_get_the_aliases_from_primer
     other = blocks(Generator.new(set(FULL)).css)["[data-color-mode]"]
 
@@ -150,6 +162,7 @@ class GeneratorTest < Minitest::Test
     Generator::COLOR_ALIASES.each_key { |name| assert_includes other, "  #{name}: var(" }
   end
 
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-variable-layer-maps-the-roles-onto-openprojects-and-primers-variables-light-only
   def test_a_missing_token_leaves_its_variables_out
     partial = TokenSet.new(id: "t", name: "T", tokens: { "primary" => "#1a67a3" }, base: {})
     light = blocks(Generator.new(partial).css)[Generator::LIGHT_SCOPE]
@@ -160,6 +173,7 @@ class GeneratorTest < Minitest::Test
     assert_includes light, "  --header-bg-color: #1a67a3;"
   end
 
+  # @spec openspec/specs/style-layer/spec.md#scenario-hostile-values-never-reach-the-css
   def test_hostile_values_never_reach_the_css
     TokenSet::KINDS.each_key do |key|
       HOSTILE_VALUES.each do |value|
@@ -170,6 +184,7 @@ class GeneratorTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/style-layer/spec.md#scenario-hostile-values-never-reach-the-css
   def test_all_tokens_hostile_at_once
     hostile = TokenSet::KINDS.keys.to_h { |key| [key, "red; } body { display:none"] }
     css = Generator.new(set(hostile)).css
@@ -180,6 +195,7 @@ class GeneratorTest < Minitest::Test
 
   # --- the optional menu colour ---
 
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-variable-layer-maps-the-roles-onto-openprojects-and-primers-variables-light-only
   def test_a_set_without_a_menu_colour_generates_what_it_did_before_the_role_existed
     css = Generator.new(set(FULL)).css
 
@@ -190,6 +206,7 @@ class GeneratorTest < Minitest::Test
     assert_equal 3, css.count("{")
   end
 
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-dark-theme-takes-the-dark-block-or-stays-openprojects
   def test_a_dark_menu_gets_light_text_and_its_own_block
     css = Generator.new(set(FULL.merge("menu" => "#0e2045", "primary-light" => "#3270db", "primary-deep" => "#0e2045"))).css
     light = blocks(css)[Generator::LIGHT_SCOPE]
@@ -202,6 +219,7 @@ class GeneratorTest < Minitest::Test
     assert_includes menu, "  --thematiq-primary-deep: #ffffff;", "the selected item's text is white on the blue item"
   end
 
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-variable-layer-maps-the-roles-onto-openprojects-and-primers-variables-light-only
   def test_a_sets_own_selected_entry_is_drawn_on_its_menu_colour_when_it_reads
     nav = { "component-navigation-active-background-color" => "#cc0000", "component-navigation-active-color" => "#a30000" }
     on_white = Generator.new(TokenSet.from_set({ "id" => "t", "name" => "T", "tokens" => FULL.merge("menu" => "#ffffff"), "vocabulary" => nav })).css
@@ -212,6 +230,7 @@ class GeneratorTest < Minitest::Test
     refute_includes on_navy, "--thematiq-v-nav-active", "dark red does not read on navy, so the contrast rule decides"
   end
 
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-dark-theme-takes-the-dark-block-or-stays-openprojects
   def test_a_light_header_gets_dark_text
     light = blocks(Generator.new(set(FULL.merge("primary" => "#fafafa"))).css)[Generator::LIGHT_SCOPE]
 
@@ -219,6 +238,7 @@ class GeneratorTest < Minitest::Test
     assert_includes light, "  --thematiq-on-primary: #1b1c1d;"
   end
 
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-variable-layer-maps-the-roles-onto-openprojects-and-primers-variables-light-only
   def test_a_hostile_menu_colour_is_dropped
     HOSTILE_VALUES.each do |value|
       token_set = set(FULL.merge("menu" => value))
@@ -230,6 +250,7 @@ class GeneratorTest < Minitest::Test
 
   # --- the early variant, for the top of the head ---
 
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-variable-layer-maps-the-roles-onto-openprojects-and-primers-variables-light-only
   def test_the_early_variant_puts_everything_that_depends_on_order_on_the_body
     all = blocks(Generator.new(set(FULL), early: true).css)
 
@@ -240,6 +261,7 @@ class GeneratorTest < Minitest::Test
     assert_includes all["body[data-color-mode]"], "  --borderRadius-medium: 10px;"
   end
 
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-variable-layer-maps-the-roles-onto-openprojects-and-primers-variables-light-only
   def test_the_early_and_the_late_variant_declare_the_same_variables
     names = ->(css) { css.scan(/^  (--[\w-]+):/).flatten.sort }
 
@@ -253,6 +275,7 @@ class GeneratorTest < Minitest::Test
     TokenSet.from_set({ "id" => "t", "name" => "T", "tokens" => FULL, "dark" => dark })
   end
 
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-dark-theme-takes-the-dark-block-or-stays-openprojects
   def test_without_a_dark_block_the_dark_theme_gets_nothing
     css = Generator.new(set(FULL)).css
 
@@ -260,6 +283,7 @@ class GeneratorTest < Minitest::Test
     refute set(FULL).dark?
   end
 
+  # @spec openspec/specs/style-layer/spec.md#scenario-a-dark-block-writes-its-colours-to-the-dark-theme-only
   def test_a_dark_block_writes_its_colours_to_the_dark_theme_only
     css = Generator.new(dark_set("primary" => "#0b1f33", "ink" => "#f0f6fc", "action" => "#2ea043")).css
     dark = css[/#{Regexp.escape(Generator::DARK_SCOPE)} \{\n(.*?)\n\}/m, 1]
@@ -277,6 +301,7 @@ class GeneratorTest < Minitest::Test
   end
 
   # thematiq's dark blocks carry a menu colour (thematiq #1300). The dark theme draws it, with the text by the same rule.
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-dark-theme-takes-the-dark-block-or-stays-openprojects
   def test_a_dark_menu_colour_is_drawn_in_the_dark_theme_with_its_own_block
     css = Generator.new(dark_set("primary" => "#0b1f33", "ink" => "#f0f6fc", "ground" => "#0d1117", "menu" => "#141414",
                                  "primary-light" => "#13202e", "primary-deep" => "#84aad7")).css
@@ -291,6 +316,7 @@ class GeneratorTest < Minitest::Test
     refute_includes Generator.new(dark_set("primary" => "#0b1f33", "ink" => "#f0f6fc", "menu" => "#141414"), content: true).css, "#main-menu"
   end
 
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-dark-theme-takes-the-dark-block-or-stays-openprojects
   def test_hostile_dark_values_are_dropped_and_listed
     token_set = dark_set("primary" => "red; } body { display:none", "ink" => "#f0f6fc", "radius" => "9px", "junk" => "#fff")
     css = Generator.new(token_set).css
@@ -302,6 +328,7 @@ class GeneratorTest < Minitest::Test
     assert_equal 4, css.count("}")
   end
 
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-dark-theme-takes-the-dark-block-or-stays-openprojects
   def test_every_hostile_value_in_every_dark_role
     TokenSet::DARK_KEYS.each do |key|
       HOSTILE_VALUES.each do |value|
@@ -313,10 +340,12 @@ class GeneratorTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-dark-theme-takes-the-dark-block-or-stays-openprojects
   def test_a_dark_block_that_is_not_an_object_refuses_the_set
     ["x", [], 7].each { |dark| assert_raises(TokenSet::InvalidSet) { dark_set(dark) } }
   end
 
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-dark-theme-takes-the-dark-block-or-stays-openprojects
   def test_the_dark_block_survives_the_set_shape_and_strict_mode
     token_set = dark_set("primary" => "#0b1f33")
     copy = TokenSet.from_set(token_set.to_set, strict: true)
@@ -328,6 +357,7 @@ class GeneratorTest < Minitest::Test
     refute_includes set(FULL).to_set.keys, "dark"
   end
 
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-dark-theme-takes-the-dark-block-or-stays-openprojects
   def test_the_dark_block_reads_in_the_shape_the_catalogue_writes_and_ignores_radius_and_font
     token_set = dark_set("tokens" => { "primary" => "#0b1f33", "radius" => "9px", "font-family" => "Arial" })
 
@@ -339,6 +369,7 @@ class GeneratorTest < Minitest::Test
     }.message
   end
 
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-dark-theme-takes-the-dark-block-or-stays-openprojects
   def test_a_dark_block_whose_text_does_not_read_on_its_ground_is_not_used
     unreadable = dark_set("ink" => "#222222", "ground" => "#292b2f", "primary" => "#0b1f33")
 
@@ -347,6 +378,7 @@ class GeneratorTest < Minitest::Test
     refute_includes Generator.new(unreadable).css, Generator::DARK_SCOPE
   end
 
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-dark-theme-takes-the-dark-block-or-stays-openprojects
   def test_the_selected_item_in_the_dark_theme_gets_text_that_reads
     css = Generator.new(dark_set("primary-light" => "#0c1c32", "primary-deep" => "#203c63", "ink" => "#e2e3e4", "ground" => "#292b2f")).css
     dark = css[/#{Regexp.escape(Generator::DARK_SCOPE)} \{\n(.*?)\n\}/m, 1]
@@ -355,6 +387,7 @@ class GeneratorTest < Minitest::Test
     assert_includes dark, "  --main-menu-selected-font-color: #ffffff;"
   end
 
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-dark-theme-takes-the-dark-block-or-stays-openprojects
   def test_a_custom_set_keeps_the_dark_block_of_its_base
     draft = OpenProject::Thematiq::CustomDraft.new(base: dark_set("primary" => "#0b1f33"), name: "Mine", overrides: {})
 

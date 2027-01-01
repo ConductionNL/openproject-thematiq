@@ -17,6 +17,7 @@ module OpenProject
       #
       # A symbol in the maps below is a token key. A string is a literal CSS value.
       # An entry whose token is missing from the set is left out, so OpenProject's own value stays.
+      # @spec openspec/specs/style-layer/spec.md#requirement-the-variable-layer-maps-the-roles-onto-openprojects-and-primers-variables-light-only
       class Generator
         LIGHT_SCOPE = 'body[data-color-mode="light"][data-light-theme="light"]'
         # What a hover or a line looks like on a menu of any colour: a little of the opposite, see-through.
@@ -243,6 +244,7 @@ module OpenProject
 
         # The colour of the shell's top bar: thematiq's header background when it is a plain colour, the primary
         # otherwise. nil when neither can be measured. The logo follows the same rule (Shell::Logo).
+        # @spec openspec/specs/style-layer/spec.md#requirement-the-variable-layer-maps-the-roles-onto-openprojects-and-primers-variables-light-only
         def self.bar_colour(tokens, vocabulary)
           header = vocabulary && vocabulary["color-header-background"]
           bar = header if header && Contrast.rgba(header)&.last == 1.0
@@ -251,6 +253,7 @@ module OpenProject
         end
 
         # The text on the bar: thematiq's header text when it reads on the bar, else white or the darkest that reads.
+        # @spec openspec/specs/style-layer/spec.md#requirement-the-variable-layer-maps-the-roles-onto-openprojects-and-primers-variables-light-only
         def self.on_bar(tokens, vocabulary)
           bar = bar_colour(tokens, vocabulary)
           return nil unless bar
@@ -262,6 +265,7 @@ module OpenProject
         end
 
         # The vocabulary keys this layer draws. Tokens::Vocabulary::DRAWN must name the same, a test holds them together.
+        # @spec openspec/specs/style-layer/spec.md#requirement-the-variable-layer-maps-the-roles-onto-openprojects-and-primers-variables-light-only
         def self.drawn_keys
           (VOCABULARY_COLORS.merge(VOCABULARY_SHAPE).values.flatten + STRIPE_KEYS + BAR_KEYS).uniq.sort
         end
@@ -279,12 +283,14 @@ module OpenProject
         # It moves everything that would otherwise depend on source order onto the body element.
         # content: true gives the variant for the content area of a page: the same variables, written on the
         # content element, so they reach the content and nothing around it. It has no menu block.
+        # @spec openspec/specs/style-layer/spec.md#requirement-the-variable-layer-maps-the-roles-onto-openprojects-and-primers-variables-light-only
         def initialize(token_set, early: false, content: false)
           @token_set = token_set
           @early = early
           @content = content
         end
 
+        # @spec openspec/specs/style-layer/spec.md#requirement-the-variable-layer-maps-the-roles-onto-openprojects-and-primers-variables-light-only
         def css
           blocks = [
             "/* openproject-thematiq, variable layer. Generated from a validated token set. */",
@@ -311,6 +317,7 @@ module OpenProject
         STRIPE_KEYS = %w[brand-stripe-color-1 brand-stripe-color-2 brand-stripe-color-3 brand-stripe-height
                          brand-stripe-ratio-1 brand-stripe-ratio-2 brand-stripe-ratio-3].freeze
 
+        # @spec openspec/specs/style-layer/spec.md#requirement-the-variable-layer-maps-the-roles-onto-openprojects-and-primers-variables-light-only
         def brand_stripe_declarations
           vocabulary = @token_set.vocabulary
           colours = (1..3).map { |index| vocabulary["brand-stripe-color-#{index}"] }
@@ -327,6 +334,7 @@ module OpenProject
 
         private
 
+        # @spec openspec/specs/style-layer/spec.md#requirement-the-variable-layer-maps-the-roles-onto-openprojects-and-primers-variables-light-only
         def declarations(map)
           map.filter_map do |variable, source|
             value = resolve(source)
@@ -335,11 +343,13 @@ module OpenProject
         end
 
         # One line per variable of the map that the set fills a key for, from the first key it fills.
+        # @spec openspec/specs/style-layer/spec.md#requirement-the-vocabulary-reaches-the-components-it-names
         def vocabulary_declarations(map, source = @token_set.vocabulary)
           vocabulary_values(map, source).map { |variable, value| "  #{variable}: #{value};" }
         end
 
         # variable => value, for the variables of the map the set fills a usable key for.
+        # @spec openspec/specs/style-layer/spec.md#requirement-the-vocabulary-reaches-the-components-it-names
         def vocabulary_values(map, source = @token_set.vocabulary)
           map.each_with_object({}) do |(variable, keys), result|
             value = keys.lazy.filter_map { |key| vocabulary_value(key, source) }.first
@@ -349,6 +359,7 @@ module OpenProject
 
         # The value of one key as a variable takes it. Three channels become rgb(). A focus colour that is
         # see-through, or that the plugin cannot measure, does not count.
+        # @spec openspec/specs/style-layer/spec.md#requirement-the-vocabulary-reaches-the-components-it-names
         def vocabulary_value(key, source = @token_set.vocabulary)
           value = source[key]
           return nil unless value
@@ -366,16 +377,19 @@ module OpenProject
         end
 
         # The tokens a vocabulary is drawn with: the dark block for the dark vocabulary, else the set.
+        # @spec openspec/specs/style-layer/spec.md#requirement-the-variable-layer-maps-the-roles-onto-openprojects-and-primers-variables-light-only
         def nav_tokens(source)
           source.equal?(@token_set.dark_vocabulary) ? @token_set.dark_tokens : @token_set
         end
 
         # The role lines without the variables the vocabulary fills, so each variable is written once.
+        # @spec openspec/specs/style-layer/spec.md#requirement-the-variable-layer-maps-the-roles-onto-openprojects-and-primers-variables-light-only
         def without_drawn(lines, map, source = @token_set.vocabulary)
           drawn = vocabulary_values(map, source).keys
           lines.reject { |line| drawn.include?(line[/\A\s*(--[A-Za-z0-9-]+):/, 1]) }
         end
 
+        # @spec openspec/specs/style-layer/spec.md#requirement-the-variable-layer-maps-the-roles-onto-openprojects-and-primers-variables-light-only
         def fallback_aliases
           COLOR_ALIASES.merge(BAR_TINTS).map { |variable, (_token, fallback)| "  #{variable}: #{fallback};" } +
             BAR_ALIASES.map { |variable, fallback| "  #{variable}: #{fallback};" }
@@ -383,6 +397,7 @@ module OpenProject
 
         # The quiet text of the bar (the organisation's name, the role, the search placeholder): the set's muted
         # colour where it reads on the bar, the bar's own text otherwise.
+        # @spec openspec/specs/style-layer/spec.md#requirement-the-variable-layer-maps-the-roles-onto-openprojects-and-primers-variables-light-only
         def muted_on_bar(tokens, bar, text)
           muted = tokens["muted"]
           muted && (Contrast.ratio(muted, bar) || 0) >= Contrast::MINIMUM ? muted : text
@@ -390,6 +405,7 @@ module OpenProject
 
         # The colours of the shell's top bar for one set of tokens and its vocabulary. A header colour that is not a
         # plain colour the plugin can measure, or a header text that does not read on it, is not used.
+        # @spec openspec/specs/style-layer/spec.md#requirement-the-variable-layer-maps-the-roles-onto-openprojects-and-primers-variables-light-only
         def bar_declarations(tokens, vocabulary)
           bar = self.class.bar_colour(tokens, vocabulary)
           return [] unless bar
@@ -403,11 +419,13 @@ module OpenProject
             "--thematiq-bar-muted" => muted_on_bar(tokens, bar, text) }.map { |variable, value| "  #{variable}: #{value};" }
         end
 
+        # @spec openspec/specs/style-layer/spec.md#requirement-the-variable-layer-maps-the-roles-onto-openprojects-and-primers-variables-light-only
         def light_aliases
           declarations(COLOR_ALIASES.transform_values(&:first)) +
             bar_tint_declarations(@token_set["primary"] && [@token_set["primary"], Contrast.on(@token_set, "primary")])
         end
 
+        # @spec openspec/specs/style-layer/spec.md#requirement-the-variable-layer-maps-the-roles-onto-openprojects-and-primers-variables-light-only
         def bar_tint_declarations(bar)
           return [] unless bar
 
@@ -419,6 +437,7 @@ module OpenProject
 
         # :on_primary and :on_action are not tokens. They are the text colour for that background,
         # from the contrast rule: white wherever white reads, which is every set generated from thematiq.
+        # @spec openspec/specs/style-layer/spec.md#requirement-the-variable-layer-maps-the-roles-onto-openprojects-and-primers-variables-light-only
         def resolve(source)
           case source
           when :on_primary then @token_set["primary"] && Contrast.on(@token_set, "primary")
@@ -431,6 +450,7 @@ module OpenProject
         # A set with a menu colour gets the menu's variables from that colour, and the text on it from a
         # contrast rule: the set's ink when it reads on the menu, white or near black otherwise.
         # source: the token set, or the dark block of one.
+        # @spec openspec/specs/style-layer/spec.md#requirement-the-variable-layer-maps-the-roles-onto-openprojects-and-primers-variables-light-only
         def menu_color_declarations(source = @token_set)
           menu = source["menu"]
           return [] unless menu
@@ -442,6 +462,7 @@ module OpenProject
 
         # Inside the main menu the aliases get the menu's values, so every rule written for a white menu
         # keeps working on a coloured one without knowing about it.
+        # @spec openspec/specs/style-layer/spec.md#requirement-the-variable-layer-maps-the-roles-onto-openprojects-and-primers-variables-light-only
         def menu_declarations(source = @token_set, selected = Contrast.on_selected(@token_set))
           text = Contrast.on_menu(source)
           ["  --thematiq-surface: #{source['menu']};", "  --thematiq-ink: #{text};", "  --thematiq-text: #{text};",
@@ -455,6 +476,7 @@ module OpenProject
         # The dark theme only gets what the design system's dark block names. A literal such as white
         # has no dark counterpart in the token set, so those entries stay OpenProject's own.
         # The text on the top bar and on the main button follows the same contrast rule as in the light theme.
+        # @spec openspec/specs/style-layer/spec.md#requirement-the-dark-theme-takes-the-dark-block-or-stays-openprojects
         def dark_declarations
           dark = @token_set.dark_tokens
           colours = OPENPROJECT_COLORS.merge(PRIMER_COLORS).merge(COLOR_ALIASES.transform_values(&:first)).filter_map do |variable, source|
@@ -474,6 +496,7 @@ module OpenProject
         end
 
         # The selected menu item in the dark theme: its text from the contrast rule, written last so it decides.
+        # @spec openspec/specs/style-layer/spec.md#requirement-the-dark-theme-takes-the-dark-block-or-stays-openprojects
         def dark_selected_declarations(dark)
           return [] unless dark["primary-light"]
 
@@ -481,10 +504,12 @@ module OpenProject
           ["  --main-menu-selected-font-color: #{text};", "  --thematiq-primary-deep: #{text};"]
         end
 
+        # @spec openspec/specs/style-layer/spec.md#requirement-the-variable-layer-maps-the-roles-onto-openprojects-and-primers-variables-light-only
         def block(selector, lines)
           "#{scoped(selector)} {\n#{lines.join("\n")}\n}"
         end
 
+        # @spec openspec/specs/style-layer/spec.md#requirement-the-variable-layer-maps-the-roles-onto-openprojects-and-primers-variables-light-only
         def scoped(selector)
           return selector unless @content
 

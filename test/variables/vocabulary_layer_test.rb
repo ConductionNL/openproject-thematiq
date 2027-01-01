@@ -22,10 +22,12 @@ class VocabularyLayerTest < Minitest::Test
     blocks(Generator.new(set(vocabulary, tokens)).css).fetch(LIGHT)
   end
 
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-vocabulary-reaches-the-components-it-names
   def test_the_drawn_list_is_what_the_layer_draws
     assert_equal Vocabulary::DRAWN.sort, Generator.drawn_keys
   end
 
+  # @spec openspec/specs/style-layer/spec.md#scenario-a-set-without-vocabulary-writes-no-vocabulary-variable
   def test_a_set_without_vocabulary_writes_no_variable_of_the_vocabulary
     css = Generator.new(set({})).css
 
@@ -36,6 +38,7 @@ class VocabularyLayerTest < Minitest::Test
 
   # The bundled catalogue carries thematiq's vocabulary. What it changes on the page is the vocabulary layer's
   # variables and nothing else: every line it adds or changes is one of the mapped variables.
+  # @spec openspec/specs/style-layer/spec.md#scenario-a-set-without-vocabulary-writes-no-vocabulary-variable
   def test_the_bundled_catalogue_only_changes_the_vocabulary_variables
     mapped = Generator::VOCABULARY_COLORS.keys + Generator::VOCABULARY_SHAPE.keys + Generator::STRIPE_VARIABLES +
              Generator::BAR_ALIASES.keys
@@ -50,6 +53,7 @@ class VocabularyLayerTest < Minitest::Test
     assert_operator changed_sets, :>, 50, "the catalogue carries vocabulary for most sets"
   end
 
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-vocabulary-reaches-the-components-it-names
   def test_status_colours_reach_primers_scales
     body = light({ "color-error" => "#cc0000", "color-warning" => "#7a4f00", "color-success" => "#1e6b2a",
                    "component-status-badge-error-background-color" => "#fcedec", "component-status-badge-info-background-color" => "#eaf0f7" })
@@ -64,6 +68,7 @@ class VocabularyLayerTest < Minitest::Test
     refute_includes body, "--bgColor-attention-muted:", "a key the set leaves out writes nothing"
   end
 
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-vocabulary-reaches-the-components-it-names
   def test_the_badge_text_colour_wins_for_the_text_variable
     body = light({ "color-error" => "#cc0000", "component-status-badge-error-color" => "#a30000" })
 
@@ -72,11 +77,13 @@ class VocabularyLayerTest < Minitest::Test
     assert_equal 1, body.scan("--fgColor-danger:").size
   end
 
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-vocabulary-reaches-the-components-it-names
   def test_the_info_colour_is_carried_not_drawn
     refute Vocabulary.drawn?("color-info")
     refute_includes Generator.new(set({ "color-info" => "#123456" })).css, "#123456"
   end
 
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-vocabulary-reaches-the-components-it-names
   def test_the_dark_theme_keeps_openprojects_own_status_colours
     css = Generator.new(set({ "color-error" => "#cc0000" })).css
     dark = blocks(css).fetch(Generator::DARK_SCOPE)
@@ -84,6 +91,7 @@ class VocabularyLayerTest < Minitest::Test
     refute_includes dark, "#cc0000"
   end
 
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-vocabulary-reaches-the-components-it-names
   def test_text_lines_and_corners
     css = Generator.new(set({ "color-text-light" => "#ffffff", "component-separator-border-color" => "#e4e6ea",
                               "border-radius-small" => "4px", "border-radius-pill" => "100px" }, { "radius-lg" => "12px" })).css
@@ -96,6 +104,7 @@ class VocabularyLayerTest < Minitest::Test
     assert_includes mode, "--borderRadius-medium: 12px;", "the role still writes its own corner"
   end
 
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-vocabulary-reaches-the-components-it-names
   def test_the_focus_ring_is_opaque
     assert_includes light({ "color-focus-rgb" => "54, 105, 165", "color-focus" => "rgba(54, 105, 165, 0.5)" }),
                     "--focus-outlineColor: rgb(54, 105, 165);"
@@ -106,6 +115,7 @@ class VocabularyLayerTest < Minitest::Test
     assert_equal 1, see_through.scan("--focus-outlineColor:").size
   end
 
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-vocabulary-reaches-the-components-it-names
   def test_buttons
     body = light({ "component-button-color" => "#1b1c1d", "component-button-border-color" => "#8a929e",
                    "component-button-hover-background-color" => "#f0f1f3", "color-error" => "#cc0000", "color-error-hover" => "#a30000",
@@ -121,6 +131,7 @@ class VocabularyLayerTest < Minitest::Test
     assert_includes body, "--button-danger-fgColor-hover: #ffffff;"
   end
 
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-vocabulary-reaches-the-components-it-names
   def test_the_main_button_stays_the_action_colour
     body = light({ "color-button-primary-background" => "#154273", "color-button-primary-hover" => "#162f50" }, { "action" => "#1f883d" })
 
@@ -129,6 +140,7 @@ class VocabularyLayerTest < Minitest::Test
     refute OpenProject::Thematiq::Tokens::Vocabulary.drawn?("color-button-primary-background")
   end
 
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-vocabulary-reaches-the-components-it-names
   def test_the_table_and_the_workspace
     css = Generator.new(set({ "component-table-header-background-color" => "#f5f6f8", "component-table-header-color" => "#5e6168",
                               "component-table-header-font-weight" => "400", "component-table-border-color" => "#e4e6ea",
@@ -144,6 +156,7 @@ class VocabularyLayerTest < Minitest::Test
     assert_includes blocks(css).fetch("[data-color-mode]"), "--thematiq-v-table-head-weight: 400;"
   end
 
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-vocabulary-reaches-the-components-it-names
   def test_the_navigation_draws_a_wash_with_its_label_and_stays_off_a_coloured_menu
     nav = { "component-navigation-active-background-color" => "#cc0000", "component-navigation-active-color" => "#a30000",
             "component-navigation-badge-background-color" => "#cc0000", "component-navigation-badge-color" => "#ffffff" }
@@ -156,6 +169,7 @@ class VocabularyLayerTest < Minitest::Test
     refute_includes light(nav, { "menu" => "#102030" }), "--thematiq-v-nav-"
   end
 
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-vocabulary-reaches-the-components-it-names
   def test_heading_sizes_and_the_body_font
     mode = blocks(Generator.new(set({ "component-heading-1-font-size" => "1.75rem", "component-heading-6-font-size" => "0.875rem",
                                       "body-font-family" => "Inter, sans-serif" }, { "font-family" => "'Fira Sans', sans-serif" })).css)
@@ -169,6 +183,7 @@ class VocabularyLayerTest < Minitest::Test
 
   # The geometry layer reads every vocabulary variable with the canon's value as fallback, so a set without
   # vocabulary looks exactly as before.
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-vocabulary-reaches-the-components-it-names
   def test_the_geometry_layer_falls_back_to_the_canon
     css = Dir[File.expand_path("../../stylesheets/**/*.css", __dir__)].map { |file| File.read(file) }.join
     uses = css.scan(/var\((--thematiq-v-[a-z-]+)(,?)/)
@@ -177,6 +192,7 @@ class VocabularyLayerTest < Minitest::Test
     uses.each { |name, comma| assert_equal ",", comma, "#{name} without a fallback" }
   end
 
+  # @spec openspec/specs/style-layer/spec.md#requirement-the-vocabulary-reaches-the-components-it-names
   def test_a_hostile_value_never_reaches_the_layer
     HOSTILE_VALUES.each do |value|
       css = Generator.new(set({ "color-error" => value })).css

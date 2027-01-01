@@ -6,14 +6,17 @@ require "test_helper"
 class StylesheetsTest < Minitest::Test
   FILES = Dir[File.expand_path("../stylesheets/**/*.css", __dir__)].sort
 
+  # @spec openspec/specs/style-layer/spec.md#scenario-no-file-can-close-the-style-tag-and-every-colour-comes-from-a-variable
   def test_there_are_static_layers
     refute_empty FILES
   end
 
+  # @spec openspec/specs/style-layer/spec.md#scenario-no-file-can-close-the-style-tag-and-every-colour-comes-from-a-variable
   def test_no_file_can_close_the_style_tag
     FILES.each { |file| refute_includes File.read(file), "<", file }
   end
 
+  # @spec openspec/specs/style-layer/spec.md#scenario-no-file-can-close-the-style-tag-and-every-colour-comes-from-a-variable
   def test_braces_are_balanced
     FILES.each do |file|
       css = File.read(file).gsub(%r{/\*.*?\*/}m, "")
@@ -22,6 +25,7 @@ class StylesheetsTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/style-layer/spec.md#scenario-no-file-can-close-the-style-tag-and-every-colour-comes-from-a-variable
   def test_no_text_is_written_with_generated_content
     FILES.each do |file|
       css = File.read(file).gsub(%r{/\*.*?\*/}m, "")
@@ -30,6 +34,7 @@ class StylesheetsTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/style-layer/spec.md#scenario-no-file-can-close-the-style-tag-and-every-colour-comes-from-a-variable
   def test_colours_come_from_variables
     FILES.each do |file|
       next if File.basename(file) == "10-variables.css"
@@ -40,6 +45,7 @@ class StylesheetsTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/style-layer/spec.md#scenario-no-file-can-close-the-style-tag-and-every-colour-comes-from-a-variable
   def test_only_aliases_the_variable_layer_defines_are_used
     defined = OpenProject::Thematiq::Variables::Generator::COLOR_ALIASES.keys +
               OpenProject::Thematiq::Variables::Generator::ROOT_SHAPE.keys +
