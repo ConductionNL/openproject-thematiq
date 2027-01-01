@@ -6,7 +6,7 @@ All notable changes to the plugin. The numbers follow [semantic versioning](http
 
 ### Specs and traceability
 
-- Living specs under `openspec/specs/`, reverse-specced from the shipped code, and `# @spec` tags on the classes and public methods that implement them; a unit test fails on a tag that names no spec file or heading (#228). Capabilities so far: monitoring, the read API, the icon library, e-mail, icon packs, uploads (checks, the public endpoint, fonts, and how uploads reach the page), transfer (one design system, the configuration file, applying it at start-up and sharing it between instances), own CSS with own tokens, and importing a house style from a CSS file, an NL Design System theme or a Figma token set (and downloading one), design systems per project, module and group, and switching (the apply dialog, a trial and planned switches).
+- Living specs under `openspec/specs/`, reverse-specced from the shipped code, and `# @spec` tags on the classes and public methods that implement them; a unit test fails on a tag that names no spec file or heading (#228). Capabilities so far: monitoring, the read API, the icon library, e-mail, icon packs, uploads (checks, the public endpoint, fonts, and how uploads reach the page), transfer (one design system, the configuration file, applying it at start-up and sharing it between instances), own CSS with own tokens, and importing a house style from a CSS file, an NL Design System theme or a Figma token set (and downloading one), design systems per project, module and group, switching (the apply dialog, a trial and planned switches) and the history.
 
 ### Editor and switching
 

@@ -7,6 +7,7 @@ test.describe("configuration file", () => {
   test.beforeEach(async ({ page }) => { saved = await snapshot(page); });
   test.afterEach(async ({ page }) => { await restore(page, saved); });
 
+  // @spec openspec/specs/transfer/spec.md#scenario-a-configuration-file-reads-back-as-it-was-written
   test("the setup goes out as a file and comes back after a dry run", async ({ page }) => {
     await applySet(page, "zuiddrecht");
     const response = await page.request.get("/admin/thematiq/bundle");
@@ -32,6 +33,7 @@ test.describe("configuration file", () => {
     expect(await activeSetId(page)).toBe("zuiddrecht");
   });
 
+  // @spec openspec/specs/transfer/spec.md#scenario-broken-and-hostile-configuration-files-are-refused-whole
   test("a hostile file is refused and changes nothing", async ({ page }) => {
     const before = await activeSetId(page);
     const bundle = await (await page.request.get("/admin/thematiq/bundle")).json();
@@ -44,6 +46,7 @@ test.describe("configuration file", () => {
     expect(await activeSetId(page)).toBe(before);
   });
 
+  // @spec openspec/specs/history/spec.md#scenario-a-change-is-listed-with-who-made-it
   test("the history downloads as CSV", async ({ page }) => {
     await applySet(page, "zuiddrecht");
     const response = await page.request.get("/admin/thematiq/history.csv");

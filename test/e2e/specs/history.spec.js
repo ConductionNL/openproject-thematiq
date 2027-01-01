@@ -7,6 +7,8 @@ test.describe("history", () => {
   test.beforeEach(async ({ page }) => { saved = await snapshot(page); });
   test.afterEach(async ({ page }) => { await restore(page, saved); });
 
+  // @spec openspec/specs/history/spec.md#scenario-a-change-is-listed-with-who-made-it
+  // @spec openspec/specs/history/spec.md#scenario-restoring-a-version-shows-what-it-changes-first
   test("a change is listed with who made it, and restoring a version shows what it changes first", async ({ page }) => {
     await applySet(page, "zuiddrecht");
     await applySet(page, "amsterdam");
@@ -35,6 +37,7 @@ test.describe("history", () => {
     expect(await activeSetId(page)).toBe("zuiddrecht");
   });
 
+  // @spec openspec/specs/history/spec.md#scenario-restoring-a-version-shows-what-it-changes-first
   test("an unknown version answers 404", async ({ page }) => {
     const response = await page.request.get("/admin/thematiq/history/999999999");
     expect(response.status()).toBe(404);

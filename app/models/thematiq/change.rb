@@ -3,6 +3,7 @@
 module Thematiq
   # One change to the plugin's setup: the audit entry and the version in one row. See the migration.
   # Append only: a row is never changed or deleted through the model. Change.record is the one way in.
+  # @spec openspec/specs/history/spec.md#requirement-every-change-leaves-one-append-only-row-with-who-what-and-when
   class Change < ApplicationRecord
     self.table_name = "thematiq_changes"
 
@@ -18,6 +19,7 @@ module Thematiq
     before_update { throw :abort }
     before_destroy { throw :abort }
 
+    # @spec openspec/specs/history/spec.md#requirement-every-change-leaves-one-append-only-row-with-who-what-and-when
     def self.ready?
       connection.data_source_exists?(table_name)
     rescue StandardError
@@ -26,6 +28,7 @@ module Thematiq
 
     # Writes one row with the setup as it is now. Never raises: a design change must not fail because its history
     # could not be written. Then the log says so.
+    # @spec openspec/specs/history/spec.md#requirement-every-change-leaves-one-append-only-row-with-who-what-and-when
     def self.record(action, user: User.current, detail: nil, store: OpenProject::Thematiq::Store.new)
       return nil unless ready?
 
@@ -41,11 +44,13 @@ module Thematiq
     end
 
     # The setup as it is now, as a bundle.
+    # @spec openspec/specs/history/spec.md#requirement-every-change-leaves-one-append-only-row-with-who-what-and-when
     def self.current_bundle(store = OpenProject::Thematiq::Store.new)
       OpenProject::Thematiq::Bundle.build(settings: store.settings_snapshot, scopes: scope_rows,
                                           plugin_version: OpenProject::Thematiq::VERSION)
     end
 
+    # @spec openspec/specs/history/spec.md#requirement-every-change-leaves-one-append-only-row-with-who-what-and-when
     def self.scope_rows
       return [] unless Scope.ready?
 
@@ -56,12 +61,14 @@ module Thematiq
     end
 
     # Clears the bundles beyond the newest KEEP_VERSIONS. update_all writes past the append only guard on purpose.
+    # @spec openspec/specs/history/spec.md#requirement-every-change-leaves-one-append-only-row-with-who-what-and-when
     def self.prune
       keep = order(id: :desc).limit(KEEP_VERSIONS).pluck(:id)
       where.not(id: keep).where.not(bundle: nil).update_all(bundle: nil)
     end
 
     # Makes a checked bundle the setup: the settings, then every choice per project and module. One transaction.
+    # @spec openspec/specs/history/spec.md#requirement-an-earlier-version-is-restored-only-after-a-dry-run
     def self.apply!(checked, store: OpenProject::Thematiq::Store.new)
       transaction do
         store.replace_setup(checked.settings)
@@ -78,12 +85,14 @@ module Thematiq
     end
 
     # The bundle of this version, parsed, or nil when it was cleared.
+    # @spec openspec/specs/history/spec.md#requirement-an-earlier-version-is-restored-only-after-a-dry-run
     def bundle_document
       bundle.present? ? JSON.parse(bundle) : nil
     rescue JSON::ParserError
       nil
     end
 
+    # @spec openspec/specs/history/spec.md#requirement-an-earlier-version-is-restored-only-after-a-dry-run
     def restorable?
       bundle.present?
     end

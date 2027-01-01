@@ -499,12 +499,14 @@ module Thematiq
 
     # --- the history: every change with who made it, and the setup after it, to restore ---
 
+    # @spec openspec/specs/history/spec.md#requirement-every-change-leaves-one-append-only-row-with-who-what-and-when
     def history
       @changes = Thematiq::Change.ready? ? Thematiq::Change.order(id: :desc).limit(200).to_a : []
       @ready = Thematiq::Change.ready?
     end
 
     # What restoring one version changes, before anything is written. A version that no longer reads is refused whole.
+    # @spec openspec/specs/history/spec.md#requirement-an-earlier-version-is-restored-only-after-a-dry-run
     def history_version
       @change = find_change
       return render_404 unless @change
@@ -514,6 +516,7 @@ module Thematiq
       @names = design_system_names(@checked)
     end
 
+    # @spec openspec/specs/history/spec.md#requirement-an-earlier-version-is-restored-only-after-a-dry-run
     def restore
       change = find_change
       return render_404 unless change
@@ -630,6 +633,7 @@ module Thematiq
     end
 
     # The history as a CSV file, for an auditor. Every row, newest first; the setup itself stays in OpenProject.
+    # @spec openspec/specs/history/spec.md#requirement-every-change-leaves-one-append-only-row-with-who-what-and-when
     def history_export
       rows = Thematiq::Change.ready? ? Thematiq::Change.order(id: :desc).to_a : []
       send_data history_csv(rows), filename: "openproject-thematiq-history-#{Time.current.strftime('%Y-%m-%d')}.csv",
@@ -706,6 +710,7 @@ module Thematiq
                                                                                     project_exists: ->(identifier) { Project.exists?(identifier:) })
     end
 
+    # @spec openspec/specs/history/spec.md#requirement-every-change-leaves-one-append-only-row-with-who-what-and-when
     def history_csv(rows)
       require "csv"
       CSV.generate do |csv|
@@ -799,11 +804,13 @@ module Thematiq
       BUNDLE_ERRORS.include?(code) ? code : "invalid_json"
     end
 
+    # @spec openspec/specs/history/spec.md#requirement-an-earlier-version-is-restored-only-after-a-dry-run
     def find_change
       Thematiq::Change.ready? ? Thematiq::Change.find_by(id: params[:id].to_i) : nil
     end
 
     # [checked bundle, nil] or [nil, refusal code].
+    # @spec openspec/specs/history/spec.md#requirement-an-earlier-version-is-restored-only-after-a-dry-run
     def checked_version(change)
       document = change.bundle_document
       return [nil, "cleared"] unless document
@@ -822,6 +829,7 @@ module Thematiq
     end
 
     # One row of the history. Never fails the action that called it.
+    # @spec openspec/specs/history/spec.md#requirement-every-change-leaves-one-append-only-row-with-who-what-and-when
     def record_change(action, detail = nil)
       Thematiq::Change.record(action, detail:, store: @store)
     end
