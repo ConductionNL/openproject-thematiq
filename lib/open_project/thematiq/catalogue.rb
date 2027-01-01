@@ -11,6 +11,7 @@ module OpenProject
     # The file is not trusted more than any other input. Every set goes through TokenSet,
     # and so through the Validator. A set that does not have the set shape is skipped.
     # Loading never raises: when the file cannot be used the catalogue holds the last resort set.
+    # @spec openspec/specs/catalogue/spec.md#requirement-a-catalogue-file-is-read-as-hostile-input-and-loading-never-fails
     class Catalogue
       DIRECTORY = File.expand_path("../../../data/catalogue", __dir__)
       FILE = File.join(DIRECTORY, "shell-catalogue.json")
@@ -31,10 +32,12 @@ module OpenProject
 
       # The catalogue generated from thematiq, plus the sets of the plugin's own making.
       # The second file can only add sets. An id the first file has already is skipped.
+      # @spec openspec/specs/catalogue/spec.md#requirement-the-bundled-catalogue-is-thematiqs-complete-with-openprojects-own-themes
       def self.bundled
         @bundled ||= load(FILE).with(load(OWN_FILE))
       end
 
+      # @spec openspec/specs/catalogue/spec.md#requirement-a-catalogue-file-is-read-as-hostile-input-and-loading-never-fails
       def self.load(path, logo_directory: LOGO_DIRECTORY)
         return failed("missing") unless File.file?(path)
         return failed("too_large") if File.size(path) > MAX_BYTES
@@ -46,6 +49,7 @@ module OpenProject
         failed("unreadable")
       end
 
+      # @spec openspec/specs/catalogue/spec.md#requirement-a-catalogue-file-is-read-as-hostile-input-and-loading-never-fails
       def self.from_document(document, logo_directory: LOGO_DIRECTORY)
         return failed("not_an_object") unless document.is_a?(Hash)
         return failed("unsupported_version") unless document["version"] == SUPPORTED_VERSION
@@ -67,10 +71,12 @@ module OpenProject
             generated_from: Tokens::Validator.label(document["generated_from"], max: 300))
       end
 
+      # @spec openspec/specs/catalogue/spec.md#requirement-a-catalogue-file-is-read-as-hostile-input-and-loading-never-fails
       def self.failed(error)
         new(sets: [Tokens::TokenSet.fallback], error:)
       end
 
+      # @spec openspec/specs/catalogue/spec.md#requirement-a-catalogue-file-is-read-as-hostile-input-and-loading-never-fails
       def initialize(sets:, skipped: 0, generated_from: nil, error: nil, logo_directory: LOGO_DIRECTORY)
         @sets = order(sets).freeze
         @by_id = @sets.to_h { |token_set| [token_set.id, token_set] }.freeze
@@ -81,6 +87,7 @@ module OpenProject
       end
 
       # This catalogue with the usable sets of another one added. A failed other catalogue adds nothing.
+      # @spec openspec/specs/catalogue/spec.md#requirement-a-catalogue-file-is-read-as-hostile-input-and-loading-never-fails
       def with(other)
         return self if other.error
 
@@ -90,26 +97,31 @@ module OpenProject
       end
 
       # True for a set of the plugin's own making, as opposed to one generated from thematiq.
+      # @spec openspec/specs/catalogue/spec.md#requirement-a-catalogue-file-is-read-as-hostile-input-and-loading-never-fails
       def self.own_ids
         @own_ids ||= load(OWN_FILE).then { |own| own.error ? [] : own.sets.map(&:id) }.freeze
       end
 
+      # @spec openspec/specs/catalogue/spec.md#requirement-a-catalogue-file-is-read-as-hostile-input-and-loading-never-fails
       def find(id)
         id.is_a?(String) ? @by_id[id] : nil
       end
 
       # The set a fresh install uses: Cunningham, or the first set when the catalogue has no Cunningham.
+      # @spec openspec/specs/catalogue/spec.md#requirement-a-catalogue-file-is-read-as-hostile-input-and-loading-never-fails
       def default
         find(DEFAULT_ID) || sets.first
       end
 
       # The sets whose name or id holds every word of the query. An empty query gives every set.
+      # @spec openspec/specs/catalogue/spec.md#requirement-the-catalogue-can-be-searched-by-name-and-id
       def search(query)
         sets.select { |token_set| self.class.match?(query, token_set.name, token_set.id) }
       end
 
       # Whether a name and id match a search: every word, at most eight, is part of one of them.
       # An empty query matches everything. The picker searches custom design systems the same way.
+      # @spec openspec/specs/catalogue/spec.md#requirement-a-catalogue-file-is-read-as-hostile-input-and-loading-never-fails
       def self.match?(query, name, id)
         words = query.to_s.downcase.split.first(8)
         haystack = "#{name} #{id}".downcase
@@ -117,6 +129,7 @@ module OpenProject
       end
 
       # The path of a set's bundled logo, or nil when the set has none. Then OpenProject's own logo stays.
+      # @spec openspec/specs/catalogue/spec.md#requirement-only-redistributable-logos-are-used-and-every-one-is-clean
       def logo_path(token_set, inverse: false)
         name = inverse ? token_set.logo_inverse_file : token_set.logo_file
         return nil unless name
@@ -128,6 +141,7 @@ module OpenProject
       private
 
       # The default first, then by name.
+      # @spec openspec/specs/catalogue/spec.md#requirement-a-catalogue-file-is-read-as-hostile-input-and-loading-never-fails
       def order(sets)
         sets.sort_by { |token_set| [token_set.id == DEFAULT_ID ? 0 : 1, token_set.name.downcase, token_set.id] }
       end

@@ -17,6 +17,7 @@ class CatalogueTest < Minitest::Test
 
   # --- the file that ships with the plugin ---
 
+  # @spec openspec/specs/catalogue/spec.md#scenario-the-bundled-catalogue-loads-whole
   def test_the_bundled_catalogue_loads_without_an_error
     catalogue = Catalogue.bundled
 
@@ -25,11 +26,13 @@ class CatalogueTest < Minitest::Test
     refute_empty catalogue.sets
   end
 
+  # @spec openspec/specs/catalogue/spec.md#scenario-the-bundled-catalogue-loads-whole
   def test_the_bundled_catalogue_has_cunningham_as_the_default
     assert_equal "cunningham", Catalogue.bundled.default.id
     assert_equal "cunningham", Catalogue.bundled.sets.first.id
   end
 
+  # @spec openspec/specs/catalogue/spec.md#requirement-the-bundled-catalogue-is-thematiqs-complete-with-openprojects-own-themes
   def test_no_value_in_the_bundled_catalogue_is_refused
     raw = JSON.parse(File.read(Catalogue::FILE))
 
@@ -38,6 +41,7 @@ class CatalogueTest < Minitest::Test
     Catalogue.bundled.sets.each { |token_set| assert_empty token_set.rejected, token_set.id }
   end
 
+  # @spec openspec/specs/catalogue/spec.md#requirement-the-bundled-catalogue-is-thematiqs-complete-with-openprojects-own-themes
   def test_every_bundled_set_generates_safe_css
     Catalogue.bundled.sets.each do |token_set|
       css = OpenProject::Thematiq::Variables::Generator.new(token_set).css
@@ -49,6 +53,7 @@ class CatalogueTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/catalogue/spec.md#scenario-only-logos-marked-redistributable-are-used
   def test_every_logo_the_bundled_catalogue_names_is_in_the_gem_and_nothing_else_is
     named = Catalogue.bundled.sets.flat_map { |s| [s.logo_file, s.logo_inverse_file] }.compact.uniq
     # The emblem of the dossiq brand block sits beside the logo it belongs to (Shell::Logo.emblem_url).
@@ -58,17 +63,20 @@ class CatalogueTest < Minitest::Test
     assert_equal named, present
   end
 
+  # @spec openspec/specs/catalogue/spec.md#requirement-the-bundled-catalogue-is-thematiqs-complete-with-openprojects-own-themes
   def test_the_bundled_catalogue_is_the_one_generated_from_thematiq
     assert_match(/\Athematiq /, Catalogue.bundled.generated_from)
     assert_equal 75 + 3, Catalogue.bundled.sets.size
   end
 
+  # @spec openspec/specs/catalogue/spec.md#requirement-the-bundled-catalogue-is-thematiqs-complete-with-openprojects-own-themes
   def test_the_last_resort_values_are_cunningham_from_the_catalogue
     # The last resort holds the eighteen roles; an optional role such as menu has none.
     assert_equal Catalogue.bundled.find("cunningham").tokens.slice(*OpenProject::Thematiq::Tokens::TokenSet::KINDS.keys), Defaults::TOKENS
     assert_equal Catalogue.bundled.find("cunningham").name, Defaults::NAME
   end
 
+  # @spec openspec/specs/catalogue/spec.md#requirement-the-bundled-catalogue-is-thematiqs-complete-with-openprojects-own-themes
   def test_all_but_the_stock_nextcloud_set_bring_a_dark_block
     without = Catalogue.bundled.sets.reject(&:dark?).map(&:id) - Catalogue.own_ids
 
@@ -78,12 +86,14 @@ class CatalogueTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/catalogue/spec.md#scenario-the-bundled-catalogue-loads-whole
   def test_every_bundled_set_has_all_eighteen_tokens
     Catalogue.bundled.sets.each do |token_set|
       assert_equal OpenProject::Thematiq::Tokens::TokenSet::KINDS.keys, token_set.tokens.keys - ["menu"], token_set.id
     end
   end
 
+  # @spec openspec/specs/catalogue/spec.md#scenario-the-bundled-catalogue-loads-whole
   def test_openprojects_own_themes_are_in_and_named_as_openprojects
     themes = Catalogue.own_ids.map { |id| Catalogue.bundled.find(id) }
 
@@ -94,6 +104,7 @@ class CatalogueTest < Minitest::Test
   end
 
   # thematiq made the menu colour a shell role (thematiq #1300), so every set carries one. Most are white.
+  # @spec openspec/specs/catalogue/spec.md#requirement-the-bundled-catalogue-is-thematiqs-complete-with-openprojects-own-themes
   def test_every_set_has_a_menu_colour
     assert(Catalogue.bundled.sets.all? { |token_set| token_set["menu"] })
     coloured = Catalogue.bundled.sets.reject { |token_set| token_set["menu"].casecmp?("#ffffff") }.map(&:id)
@@ -101,6 +112,7 @@ class CatalogueTest < Minitest::Test
     assert_equal %w[noordwijk openproject-gray openproject-navy-blue utrecht], coloured.sort
   end
 
+  # @spec openspec/specs/catalogue/spec.md#requirement-the-bundled-catalogue-is-thematiqs-complete-with-openprojects-own-themes
   def test_the_own_file_cannot_replace_a_generated_set
     generated = Catalogue.from_document(document(set("a", "Generated")))
     own = Catalogue.from_document(document(set("a", "Impostor"), set("b", "Own")))
@@ -112,6 +124,7 @@ class CatalogueTest < Minitest::Test
     assert_equal %w[a], generated.with(Catalogue.failed("missing")).sets.map(&:id)
   end
 
+  # @spec openspec/specs/catalogue/spec.md#scenario-only-logos-marked-redistributable-are-used
   def test_only_logos_marked_redistributable_are_used
     raw = [Catalogue::FILE, Catalogue::OWN_FILE].flat_map { |file| JSON.parse(File.read(file))["sets"] }
                                                 .to_h { |set| [set["id"], set["logo"]] }
@@ -127,6 +140,7 @@ class CatalogueTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/catalogue/spec.md#scenario-only-logos-marked-redistributable-are-used
   def test_no_bundled_logo_can_run_or_load_anything
     Dir[File.join(Catalogue::LOGO_DIRECTORY, "*")].each do |file|
       svg = File.read(file)
@@ -137,16 +151,19 @@ class CatalogueTest < Minitest::Test
 
   # --- loading ---
 
+  # @spec openspec/specs/catalogue/spec.md#requirement-a-catalogue-file-is-read-as-hostile-input-and-loading-never-fails
   def test_orders_the_default_first_and_then_by_name
     catalogue = Catalogue.from_document(document(set("zuiddrecht"), set("amsterdam"), set("cunningham"), set("Breda", "breda")))
 
     assert_equal %w[cunningham amsterdam Breda zuiddrecht], catalogue.sets.map(&:id)
   end
 
+  # @spec openspec/specs/catalogue/spec.md#requirement-a-catalogue-file-is-read-as-hostile-input-and-loading-never-fails
   def test_without_cunningham_the_first_set_is_the_default
     assert_equal "amsterdam", Catalogue.from_document(document(set("zuiddrecht"), set("amsterdam"))).default.id
   end
 
+  # @spec openspec/specs/catalogue/spec.md#scenario-hostile-entries-values-and-names
   def test_skips_entries_that_are_not_sets_and_duplicate_ids
     catalogue = Catalogue.from_document(document(set("a"), "x", nil, { "id" => "../etc" }, { "id" => "b" }, set("a", "Second a"), set("c")))
 
@@ -156,6 +173,7 @@ class CatalogueTest < Minitest::Test
     assert_nil catalogue.error
   end
 
+  # @spec openspec/specs/catalogue/spec.md#scenario-hostile-entries-values-and-names
   def test_a_hostile_value_in_the_file_falls_back_and_is_listed
     catalogue = Catalogue.from_document(document(set("a", "A", "primary" => "red; } body { display:none", "radius" => "1px} *{")))
     token_set = catalogue.find("a")
@@ -165,6 +183,7 @@ class CatalogueTest < Minitest::Test
     assert_equal %w[primary radius], token_set.rejected
   end
 
+  # @spec openspec/specs/catalogue/spec.md#scenario-hostile-entries-values-and-names
   def test_every_hostile_value_in_every_token_of_a_catalogue_set
     OpenProject::Thematiq::Tokens::TokenSet::KINDS.each_key do |key|
       HOSTILE_VALUES.each do |value|
@@ -176,6 +195,7 @@ class CatalogueTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/catalogue/spec.md#scenario-hostile-entries-values-and-names
   def test_a_hostile_name_is_cleaned_or_replaced_by_the_id
     catalogue = Catalogue.from_document(document(set("a", "x" * 500), set("b", "line\nbreak"), set("c", 7)))
 
@@ -184,6 +204,7 @@ class CatalogueTest < Minitest::Test
     assert_equal "c", catalogue.find("c").name
   end
 
+  # @spec openspec/specs/catalogue/spec.md#scenario-files-that-cannot-be-used
   def test_documents_that_cannot_be_used_give_the_last_resort_set_and_an_error
     { nil => "not_an_object", [] => "not_an_object", document(version: 2) => "unsupported_version",
       { "version" => 1 } => "sets_missing", document(sets: "x") => "sets_missing", document => "no_usable_sets",
@@ -197,6 +218,7 @@ class CatalogueTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/catalogue/spec.md#scenario-files-that-cannot-be-used
   def test_files_that_cannot_be_used
     Dir.mktmpdir do |dir|
       assert_equal "missing", Catalogue.load(File.join(dir, "nope.json")).error
@@ -214,6 +236,7 @@ class CatalogueTest < Minitest::Test
 
   # --- search ---
 
+  # @spec openspec/specs/catalogue/spec.md#scenario-search
   def test_search
     catalogue = Catalogue.from_document(document(set("cunningham"), set("gemeente-zuiddrecht", "Gemeente Zuiddrecht"),
                                                  set("gemeente-breda", "Gemeente Breda"), set("rijkshuisstijl", "Rijkshuisstijl")))
@@ -230,6 +253,7 @@ class CatalogueTest < Minitest::Test
 
   # --- logos ---
 
+  # @spec openspec/specs/catalogue/spec.md#requirement-only-redistributable-logos-are-used-and-every-one-is-clean
   def test_logo_path_needs_a_named_file_that_exists_in_the_logo_directory
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, "a.svg"), "<svg/>")
