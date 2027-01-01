@@ -301,6 +301,16 @@ Nothing a user or an administrator had is gone: every Home block is on the page,
 - **Which widgets a new user starts with** is core's default: assigned to me, created by me. "Due this week", "my projects" and "my time this week" exist as widget types and a user can add them. Changing the default set is a small change in a later round.
 - **The two Nextcloud widgets are not built.** Each would need a widget type, so a frontend build, and a server side that calls Nextcloud for the signed in user: recent files through WebDAV or the files API, unread mail through the Mail app's API, with a token per user. OpenProject's own Nextcloud integration holds such tokens for file storages and could be the base.
 
+### Blocks from other plugins
+
+Another plugin adds a block to the merged Home with `OpenProject::Thematiq::Shell::Home.register_block(key, component_class, title: nil, position: :after_grid)`, for example from its engine's `config.to_prepare`. The view renders `component_class.new` in a section after the person's own grid and before "More on this instance", in the order of registration. The plugin reads no data of the block: the component fetches its own.
+
+- Registering a key again replaces its block in place, so a reload of the code does not show it twice.
+- A block that raises while rendering is left out and logged in one line (`home block <key> failed`); Home renders without it.
+- An anonymous visitor gets OpenProject's own Home, and so no block.
+- Without a registered block Home is exactly as described above.
+- `position` accepts `:after_grid` only. A key, a class that answers `new` and a known position are required, or `register_block` raises `ArgumentError`.
+
 ## The Gantt page
 
 The board `OpGantt` draws the Gantt page of a project: the table left and the timeline right, a header with the first day of each week over one letter per day, weekends shaded, a dashed today line with a label, bars of 20 px in the action colour, a parent as an outlined summary bar, milestone diamonds, dependency lines, a row of chips with Today, a zoom list and a view switch, Export PDF and Create, and a legend under the chart.

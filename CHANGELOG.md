@@ -4,6 +4,10 @@ All notable changes to the plugin. The numbers follow [semantic versioning](http
 
 ## 0.3.0, not yet released
 
+### Extension points
+
+- `Shell::Home.register_block` lets another plugin add a block to the merged Home, after the person's grid, in registration order; a block that fails is left out with one log line, and an anonymous visitor sees none (#217).
+
 ### Editor and switching
 
 - A picture of the sign-in page in the editor and in the apply dialog, and "The main button follows the primary colour" per custom design system (#76).

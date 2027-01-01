@@ -27,6 +27,15 @@
     <%= angular_component_tag "opce-my-page" %>
   </section>
 
+  <% OpenProject::Thematiq::Shell::Home.blocks_for(User.current).each do |block| %>
+    <% html = OpenProject::Thematiq::Shell::Home.render_block(block, self, logger: Rails.logger) %>
+    <% if html %>
+      <section class="thematiq-home--block thematiq-home--block-<%= block.key.parameterize %>" aria-label="<%= block.title %>">
+        <%= html %>
+      </section>
+    <% end %>
+  <% end %>
+
   <section class="thematiq-home--more" aria-labelledby="thematiq-home-more-title">
     <h2 class="thematiq-home--more-title" id="thematiq-home-more-title"><%= t("thematiq.shell.home.more") %></h2>
     <%= render Homescreen::BlocksGridComponent.new(homescreen: OpenProject::Thematiq::Shell::Home.other_blocks(@homescreen)) %>
