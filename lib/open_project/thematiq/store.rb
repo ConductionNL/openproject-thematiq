@@ -62,6 +62,7 @@ module OpenProject
       end
 
       # The id of the chosen set. nil on a fresh install.
+      # @spec openspec/specs/switching/spec.md#requirement-the-apply-dialog-shows-what-changes-and-lets-the-administrator-keep-values
       def active_id
         id = data["active_id"]
         id.is_a?(String) ? id : nil
@@ -69,6 +70,7 @@ module OpenProject
 
       # What the pages are styled with: the active custom design system, else the chosen set of the
       # catalogue, else the default. A planned switch whose time has come is made first (see #due_switch).
+      # @spec openspec/specs/switching/spec.md#requirement-the-apply-dialog-shows-what-changes-and-lets-the-administrator-keep-values
       def active_token_set
         apply_due_switch
         (environment_id && find_set(environment_id)) || custom_set(active_custom_id) || catalogue.find(active_id) || catalogue.default
@@ -82,6 +84,7 @@ module OpenProject
       MAX_SWITCHES = 20
 
       # Every planned switch, oldest first: { "set_id", "at" (Time, UTC), "name" }. One whose design system is gone is left out.
+      # @spec openspec/specs/switching/spec.md#requirement-a-planned-switch-is-made-by-the-first-page-after-its-time
       def planned_switches
         stored = data["planned_switches"]
         return [] unless stored.is_a?(Array)
@@ -96,6 +99,7 @@ module OpenProject
       end
 
       # Plans a switch. nil, or a short code why nothing was stored.
+      # @spec openspec/specs/switching/spec.md#requirement-a-planned-switch-is-made-by-the-first-page-after-its-time
       def plan_switch(set_id:, at:, now: Time.now)
         return "unknown_set" unless find_set(set_id.to_s)
 
@@ -109,6 +113,7 @@ module OpenProject
         nil
       end
 
+      # @spec openspec/specs/switching/spec.md#requirement-a-planned-switch-is-made-by-the-first-page-after-its-time
       def cancel_switch(index)
         current = raw_switches
         write("planned_switches" => current.reject.with_index { |_entry, position| position == index.to_i })
@@ -116,6 +121,7 @@ module OpenProject
 
       # The switch whose time has come, if any: made now, and taken off the list. Returns its design system or nil.
       # on_switch: called with the design system, for the history.
+      # @spec openspec/specs/switching/spec.md#requirement-a-planned-switch-is-made-by-the-first-page-after-its-time
       def apply_due_switch(now: Time.now)
         due = planned_switches.select { |entry| entry["at"] <= now }
         return nil if due.empty?
@@ -361,6 +367,7 @@ module OpenProject
 
       # Makes a design system the active one: a set of the catalogue or a custom design system.
       # Returns the set, or nil when the id is unknown.
+      # @spec openspec/specs/switching/spec.md#requirement-the-apply-dialog-shows-what-changes-and-lets-the-administrator-keep-values
       def activate(id)
         if (token_set = custom_set(id))
           write("active_custom" => id, "use_custom" => false)

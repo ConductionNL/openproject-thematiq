@@ -16,6 +16,7 @@ class ScheduleLockTest < Minitest::Test
     Store.on_switch = nil
   end
 
+  # @spec openspec/specs/switching/spec.md#scenario-a-planned-switch-is-made-by-the-first-read-after-its-time
   def test_a_planned_switch_is_made_by_the_first_read_after_its_time
     made = []
     Store.on_switch = ->(token_set, _store) { made << token_set.id }
@@ -30,12 +31,14 @@ class ScheduleLockTest < Minitest::Test
     assert_equal ["zuiddrecht"], made
   end
 
+  # @spec openspec/specs/switching/spec.md#scenario-the-rules-of-a-switch
   def test_two_due_switches_make_the_later_one
     store.plan_switch(set_id: "zuiddrecht", at: NOW + 60, now: NOW)
     store.plan_switch(set_id: "amsterdam", at: NOW + 120, now: NOW)
     assert_equal "amsterdam", store.apply_due_switch(now: NOW + 300).id
   end
 
+  # @spec openspec/specs/switching/spec.md#scenario-the-rules-of-a-switch
   def test_the_rules_of_a_switch
     assert_equal "unknown_set", store.plan_switch(set_id: "nope", at: NOW + 60, now: NOW)
     assert_equal "time", store.plan_switch(set_id: "zuiddrecht", at: NOW - 60, now: NOW)
@@ -54,6 +57,7 @@ class ScheduleLockTest < Minitest::Test
     refute store.locked?("demo-project")
   end
 
+  # @spec openspec/specs/switching/spec.md#requirement-a-planned-switch-is-made-by-the-first-page-after-its-time
   def test_the_bundle_carries_and_checks_both
     store.lock_project("demo-project", true)
     store.plan_switch(set_id: "zuiddrecht", at: Time.now + 3600)

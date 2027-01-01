@@ -12,6 +12,7 @@ class DiffTest < Minitest::Test
     TokenSet.from_set({ "id" => "t", "name" => "T", "tokens" => tokens, "dark" => dark, "vocabulary" => vocabulary }.compact)
   end
 
+  # @spec openspec/specs/switching/spec.md#scenario-only-the-values-that-differ-light-and-dark
   def test_only_the_values_that_differ_light_and_dark
     now = set({ "primary" => "#111111" }, dark: { "tokens" => { "primary" => "#222222" } }, vocabulary: { "color-error" => "#cc0000" })
     chosen = set({ "primary" => "#333333" }, vocabulary: { "color-error" => "#cc0000", "color-success" => "#008800" })
@@ -24,6 +25,7 @@ class DiffTest < Minitest::Test
     assert_empty Diff.between(now, now)
   end
 
+  # @spec openspec/specs/switching/spec.md#scenario-kept-values-are-the-unticked-rows-that-can-be-kept
   def test_kept_values_are_the_unticked_rows_that_can_be_kept
     now = set({ "primary" => "#111111", "link" => "#121212" }, dark: { "tokens" => { "primary" => "#222222" } })
     chosen = set({ "primary" => "#333333", "link" => "#343434" }, vocabulary: { "color-success" => "#008800" })
@@ -36,6 +38,7 @@ class DiffTest < Minitest::Test
     assert_equal [{}, {}], Diff.kept(rows, rows.map(&:id) - ["color-success"]), "OpenProject's own cannot be kept"
   end
 
+  # @spec openspec/specs/switching/spec.md#scenario-kept-values-are-the-unticked-rows-that-can-be-kept
   def test_ids_from_outside_only_ever_untick
     rows = Diff.between(set({ "primary" => "#111111" }), set({ "primary" => "#333333" }))
 
@@ -51,6 +54,7 @@ class TrialTest < Minitest::Test
     OpenProject::Thematiq::Store.new(backend: MemoryBackend.new)
   end
 
+  # @spec openspec/specs/switching/spec.md#scenario-a-trial-is-for-an-administrator-in-their-own-session
   def test_a_trial_is_for_an_admin_in_their_own_session_and_ends_after_a_day
     session = {}
     Trial.start(session, "zuiddrecht", now: Time.at(1000))
@@ -62,6 +66,7 @@ class TrialTest < Minitest::Test
     assert_nil Trial.id(session)
   end
 
+  # @spec openspec/specs/switching/spec.md#scenario-a-trial-is-for-an-administrator-in-their-own-session
   def test_only_an_administrator_sees_it_and_only_a_design_system_that_exists
     session = {}
     Trial.start(session, "zuiddrecht")
@@ -73,6 +78,7 @@ class TrialTest < Minitest::Test
     assert_nil Trial.token_set(session:, user: Admin.new(true), store:)
   end
 
+  # @spec openspec/specs/switching/spec.md#scenario-a-trial-is-for-an-administrator-in-their-own-session
   def test_a_broken_session_value_is_no_trial
     [nil, "zuiddrecht", { "id" => 1, "until" => 9_999_999_999 }, { "id" => "x", "until" => "later" }, []].each do |value|
       assert_nil Trial.id({ Trial::KEY => value }), value.inspect

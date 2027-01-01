@@ -29,6 +29,7 @@ module Thematiq
 
     # What changes when the chosen design system replaces the one in use, before anything is applied.
     # Every value that differs, light and dark, each with a box to keep the value of now. Also the way to a trial.
+    # @spec openspec/specs/switching/spec.md#requirement-the-apply-dialog-shows-what-changes-and-lets-the-administrator-keep-values
     def compare
       @chosen = @store.find_set(params[:set_id].to_s)
       return refuse_unknown_set unless @chosen
@@ -45,6 +46,7 @@ module Thematiq
     # Makes the chosen design system the active one. After the comparison, the values left unticked are kept: the
     # result is a new custom design system, the chosen one with those values of the one in use now.
     # A request that asks for JSON gets the new style sheets, so the page repaints without a reload.
+    # @spec openspec/specs/switching/spec.md#requirement-the-apply-dialog-shows-what-changes-and-lets-the-administrator-keep-values
     def update
       return refuse_environment if @store.environment_id
 
@@ -69,6 +71,7 @@ module Thematiq
 
     # --- a trial in your own session ---
 
+    # @spec openspec/specs/switching/spec.md#requirement-a-trial-is-for-one-administrator-in-their-own-session-for-a-day
     def trial
       token_set = @store.find_set(params[:set_id].to_s)
       return refuse_unknown_set unless token_set
@@ -78,6 +81,7 @@ module Thematiq
       redirect_to home_path
     end
 
+    # @spec openspec/specs/switching/spec.md#requirement-a-trial-is-for-one-administrator-in-their-own-session-for-a-day
     def trial_publish
       return refuse_environment if @store.environment_id
 
@@ -90,6 +94,7 @@ module Thematiq
       redirect_back_or_to admin_thematiq_path
     end
 
+    # @spec openspec/specs/switching/spec.md#requirement-a-trial-is-for-one-administrator-in-their-own-session-for-a-day
     def trial_discard
       OpenProject::Thematiq::Trial.stop(session)
       flash[:notice] = t("thematiq.trial.notice_discarded")
@@ -228,6 +233,7 @@ module Thematiq
 
     # A planned switch: a design system that becomes the one in use at a date and time, or the cancelling of one.
     # The time is read in the administrator's own time zone.
+    # @spec openspec/specs/switching/spec.md#requirement-a-planned-switch-is-made-by-the-first-page-after-its-time
     def update_schedule
       if params[:cancel].present?
         @store.cancel_switch(params[:cancel].to_i)
@@ -759,12 +765,14 @@ module Thematiq
       redirect_to action: :show
     end
 
+    # @spec openspec/specs/switching/spec.md#requirement-the-apply-dialog-shows-what-changes-and-lets-the-administrator-keep-values
     def kept_values(token_set)
       rows = OpenProject::Thematiq::Diff.between(@store.active_token_set, token_set)
       OpenProject::Thematiq::Diff.kept(rows, params[:take])
     end
 
     # The chosen design system with some values of the one in use: stored as a new custom design system and applied.
+    # @spec openspec/specs/switching/spec.md#requirement-the-apply-dialog-shows-what-changes-and-lets-the-administrator-keep-values
     def keep_values(token_set, light, dark)
       chosen = @store.custom_draft(token_set.id)
       base = chosen ? chosen.base : token_set
