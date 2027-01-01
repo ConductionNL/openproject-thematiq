@@ -10,6 +10,7 @@ module OpenProject
       # This file has no dependency on Rails, so script/check-core.rb can load it on its own.
       # When OpenProject changes one of these files, the check fails and the helper overrides
       # switch themselves off. Read the new core file, adjust the shell, then update the checksum.
+      # @spec openspec/specs/shell/spec.md#requirement-an-override-runs-only-on-the-core-files-it-was-written-against
       module CoreGuard
         # The checksums are those of 17.9.1; 17.9.2, 17.9.8 and 17.9.12 have the same 45 files, byte for byte.
         CORE_VERSION = "17.9.1 to 17.9.12"
@@ -216,6 +217,7 @@ module OpenProject
         }.freeze
 
         # Relative paths of the files that are missing or differ from the recorded checksum.
+        # @spec openspec/specs/shell/spec.md#requirement-an-override-runs-only-on-the-core-files-it-was-written-against
         def self.changed_files(core_root = default_core_root, part: nil)
           files = part ? FILES.slice(*PARTS.fetch(part)) : FILES
           files.reject do |path, checksum|
@@ -224,6 +226,7 @@ module OpenProject
           end.keys
         end
 
+        # @spec openspec/specs/shell/spec.md#requirement-an-override-runs-only-on-the-core-files-it-was-written-against
         def self.default_core_root
           defined?(Rails) && Rails.respond_to?(:root) && Rails.root ? Rails.root : "/app"
         end

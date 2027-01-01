@@ -1,0 +1,30 @@
+# The shell
+
+## Purpose
+
+The plugin draws OpenProject's top bar, project menu, app switcher, account menu, Gantt page and sign-in page the way the Nextcloud apps draw theirs, so the suite reads as one product. Where it has to override core, it does so only on the core files it was written against. This spec covers the core guard and the logo so far; the other parts of the shell follow in later slices of story #228. Reverse-specced from the shipped code (`OpenProject::Thematiq::Shell::CoreGuard`, `Shell::Logo`, docs/shell-structure.md).
+
+## Requirements
+
+### Requirement: An override runs only on the core files it was written against
+
+Every part of the shell that overrides core MUST name the core files it depends on, each with a checksum. When a file is missing or differs, that part MUST be switched off and the file named, and only that part: the other parts MUST see only their own files. Without a core at all, every file MUST be named.
+
+#### Scenario: The guard names only the file that changed
+- GIVEN a core with every guarded file as the plugin knows it, then one file changed, then no core at all
+- WHEN the changed files are asked
+- THEN none MUST be named AND then only that file AND then every guarded file
+
+### Requirement: The top bar shows the logo that reads on it
+
+The top bar MUST show the logo of the active design system as one plain CSS rule on OpenProject's logo element: on a coloured bar the variant for dark backgrounds first, on a light bar the plain logo, the pale high-contrast bar always the plain logo, and in OpenProject's dark theme a dark bar MUST keep the variant for dark backgrounds. Without another, the normal logo MUST be used, after the relative root. A design system without a bundled logo MUST write no rule, so OpenProject's own stays. Only a bundled logo with an emblem file MUST give the emblem for narrow screens. The address MUST never be able to leave its CSS string.
+
+#### Scenario: The logo on a coloured and on a light bar
+- GIVEN `zuiddrecht` on a blue bar, a set with a light bar, `dinkelland` mounted under `/op`, and `amsterdam` and `cunningham`
+- WHEN the logo rule is written
+- THEN the blue bar MUST show the logo for dark backgrounds AND the light bar the plain logo AND `dinkelland` MUST use `/op/thematiq/logos/dinkelland.svg` AND `amsterdam` and `cunningham` MUST write no rule
+
+#### Scenario: The address cannot leave the CSS string
+- GIVEN every bundled set and a logo address with quotes and braces
+- WHEN the rule is written
+- THEN every rule MUST be a plain logo rule or none AND the hostile address MUST give one rule with two quotes and one closing brace and no `<` or `>`

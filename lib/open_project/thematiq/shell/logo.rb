@@ -9,6 +9,7 @@ module OpenProject
     module Shell
       # The logo of the active design system, as one CSS rule for OpenProject's own logo link.
       # Without a logo in the token set there is no rule, and OpenProject's logo stays.
+      # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-the-logo-that-reads-on-it
       module Logo
         SELECTOR = ".op-app-header .op-logo .op-logo--link"
         # Below 850 px OpenProject hides the wide logo and shows this element, its square mark.
@@ -25,6 +26,7 @@ module OpenProject
         # The address of the logo file, or nil. Assets picks it: a file the plugin serves itself under
         # /thematiq/logos/, the variant for dark backgrounds first because the bar is the primary colour,
         # and only for a design system whose logo the catalogue marks redistributable.
+        # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-the-logo-that-reads-on-it
         def self.url(token_set, root: "")
           Assets.bundled.logo_url(token_set, root:)
         end
@@ -32,6 +34,7 @@ module OpenProject
         # The variant follows the bar: the logo for dark backgrounds where white reads on the bar, the plain logo
         # where the bar is light (first full test, findings 5 and 12). Three bars: the primary colour, the dark
         # block's primary in the dark theme, and OpenProject's own pale grey in the light high contrast theme.
+        # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-the-logo-that-reads-on-it
         def self.css(token_set, root: "")
           bar = pick(token_set, light: light?(token_set, token_set.vocabulary), root:)
           rules = [rule(bar, selector: BAR_SELECTOR)]
@@ -51,6 +54,7 @@ module OpenProject
 
         # White does not read on the bar's colour: the text there goes dark, and so must the logo. The bar is
         # thematiq's header colour where the set gives one (Zuiddrecht's is white), the primary otherwise.
+        # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-the-logo-that-reads-on-it
         def self.light?(tokens, vocabulary = {})
           text = Variables::Generator.on_bar(tokens, vocabulary || {})
           !text.nil? && text.downcase != "#ffffff"
@@ -62,6 +66,7 @@ module OpenProject
         # One class more than the bar's rule, so the emblem wins over the logo in every theme.
         EMBLEM_SELECTOR = ".op-app-header .op-app-menu .op-logo.thematiq-brand--has-emblem .op-logo--link"
 
+        # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-the-logo-that-reads-on-it
         def self.emblem_url(token_set, root: "")
           return nil if Assets.uploads_for(token_set).any? { |record| %w[logo logo_inverse].include?(record.kind) }
 
@@ -72,11 +77,13 @@ module OpenProject
           "#{root}#{Assets::URL_PREFIX}/logos/#{emblem}"
         end
 
+        # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-the-logo-that-reads-on-it
         def self.pick(token_set, light:, root:)
           Assets.bundled.logo_url(token_set, root:, on_light: light)
         end
 
         # The rule for one address. No address, no rule: OpenProject's logo stays.
+        # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-the-logo-that-reads-on-it
         def self.rule(url, selector: SELECTOR)
           return "" if url.nil?
 
@@ -85,6 +92,7 @@ module OpenProject
 
         # Assets only gives a plain path of the plugin's own. This is a second lock: whatever the address is,
         # it cannot end the string, the rule or the style tag it is written into.
+        # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-the-logo-that-reads-on-it
         def self.escape(url)
           url.to_s.gsub(/[^A-Za-z0-9\-._~:\/?#\[\]@!$&*+,;=%]/) { |char| char.bytes.map { |byte| format("%%%02X", byte) }.join }
         end

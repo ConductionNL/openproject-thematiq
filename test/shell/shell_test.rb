@@ -13,12 +13,14 @@ require "open_project/thematiq/shell/home"
 class ShellTest < Minitest::Test
   Shell = OpenProject::Thematiq::Shell
 
+  # @spec openspec/specs/shell/spec.md#scenario-the-guard-names-only-the-file-that-changed
   def test_guard_names_every_file_when_the_core_is_not_there
     Dir.mktmpdir do |root|
       assert_equal Shell::CoreGuard::FILES.keys, Shell::CoreGuard.changed_files(root)
     end
   end
 
+  # @spec openspec/specs/shell/spec.md#scenario-the-guard-names-only-the-file-that-changed
   def test_guard_names_only_the_file_that_changed
     Dir.mktmpdir do |root|
       path = "lib/example.rb"
@@ -32,6 +34,7 @@ class ShellTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/shell/spec.md#scenario-the-logo-on-a-coloured-and-on-a-light-bar
   def test_logo_prefers_the_logo_for_dark_backgrounds_on_a_coloured_bar
     css = Shell::Logo.css(OpenProject::Thematiq::Catalogue.bundled.find("dinkelland"))
     token_set = OpenProject::Thematiq::Catalogue.bundled.find("zuiddrecht")
@@ -43,6 +46,7 @@ class ShellTest < Minitest::Test
 
   # The dossiq bar: Zuiddrecht's header colour is white, so the bar gets the plain logo, and the brand block and the
   # narrow screen get the emblem. The dark theme's bar is light blue (first full test, finding 12), also the plain logo.
+  # @spec openspec/specs/shell/spec.md#scenario-the-logo-on-a-coloured-and-on-a-light-bar
   def test_logo_on_a_light_bar_is_the_plain_logo
     css = Shell::Logo.css(OpenProject::Thematiq::Catalogue.bundled.find("zuiddrecht")).lines.map(&:strip)
 
@@ -54,12 +58,14 @@ class ShellTest < Minitest::Test
     ], css
   end
 
+  # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-the-logo-that-reads-on-it
   def test_only_a_bundled_logo_with_an_emblem_file_has_an_emblem
     assert_equal "/thematiq/logos/zuiddrecht-emblem.svg", Shell::Logo.emblem_url(OpenProject::Thematiq::Catalogue.bundled.find("zuiddrecht"))
     assert_nil Shell::Logo.emblem_url(OpenProject::Thematiq::Catalogue.bundled.find("dinkelland"))
     assert_nil Shell::Logo.emblem_url(OpenProject::Thematiq::Catalogue.bundled.find("amsterdam"))
   end
 
+  # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-the-logo-that-reads-on-it
   def test_a_dark_bar_in_the_dark_theme_keeps_the_logo_for_dark_backgrounds
     token_set = OpenProject::Thematiq::Catalogue.bundled.find("zuiddrecht")
     dark = token_set.to_set.merge("dark" => { "tokens" => token_set.dark_tokens.merge("primary" => "#1b2a3d") })
@@ -69,6 +75,7 @@ class ShellTest < Minitest::Test
                     "the white bar has the plain logo, the dark bar its own rule"
   end
 
+  # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-the-logo-that-reads-on-it
   def test_every_bundled_logo_on_a_light_bar_reads_on_it
     OpenProject::Thematiq::Catalogue.bundled.sets.each do |token_set|
       css = Shell::Logo.css(token_set)
@@ -79,18 +86,21 @@ class ShellTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/shell/spec.md#scenario-the-logo-on-a-coloured-and-on-a-light-bar
   def test_logo_takes_the_normal_logo_when_there_is_no_other_and_respects_the_mount_path
     css = Shell::Logo.css(OpenProject::Thematiq::Catalogue.bundled.find("dinkelland"), root: "/op")
 
     assert_includes css, 'url("/op/thematiq/logos/dinkelland.svg")'
   end
 
+  # @spec openspec/specs/shell/spec.md#scenario-the-logo-on-a-coloured-and-on-a-light-bar
   def test_logo_writes_no_rule_without_a_bundled_logo
     assert_equal "", Shell::Logo.css(OpenProject::Thematiq::Catalogue.bundled.find("amsterdam"))
     assert_equal "", Shell::Logo.css(OpenProject::Thematiq::Catalogue.bundled.find("cunningham"))
     assert_equal "", Shell::Logo.rule(nil)
   end
 
+  # @spec openspec/specs/shell/spec.md#scenario-the-address-cannot-leave-the-css-string
   def test_logo_address_cannot_leave_the_css_string
     css = Shell::Logo.rule('https://cloud.example.org/a"); } body { display: none } </style><script>')
 
@@ -99,6 +109,7 @@ class ShellTest < Minitest::Test
     assert_equal 1, css.count("}")
   end
 
+  # @spec openspec/specs/shell/spec.md#scenario-the-address-cannot-leave-the-css-string
   def test_every_bundled_set_gives_a_plain_logo_rule_or_none
     OpenProject::Thematiq::Catalogue.bundled.sets.each do |token_set|
       css = Shell::Logo.css(token_set)
@@ -137,6 +148,7 @@ class ShellTest < Minitest::Test
     assert_equal "", Shell::ProjectMenu.initials(nil)
   end
 
+  # @spec openspec/specs/shell/spec.md#requirement-an-override-runs-only-on-the-core-files-it-was-written-against
   def test_every_guarded_part_names_files_with_a_checksum
     Shell::CoreGuard::PARTS.each_value do |paths|
       assert_empty paths - Shell::CoreGuard::FILES.keys
