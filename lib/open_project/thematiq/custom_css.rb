@@ -9,6 +9,7 @@ module OpenProject
     #
     # What it takes: style rules, and @media blocks around them. Not @import, @font-face, @charset or any other at-rule,
     # no url(), no escapes, no expression(), no markup. Fonts and images come through the uploads, which check content.
+    # @spec openspec/specs/own-css/spec.md#requirement-own-css-is-written-anew-from-checked-parts-and-refused-whole-when-one-part-fails
     module CustomCss
       MAX_BYTES = 64 * 1024
       MAX_RULES = 1000
@@ -20,6 +21,7 @@ module OpenProject
       FORBIDDEN_PROPERTY = /\A(?:behaviou?r|-moz-binding|-ms-behavior)\z/i
 
       Result = Struct.new(:css, :errors, keyword_init: true) do
+        # @spec openspec/specs/own-css/spec.md#requirement-own-css-is-written-anew-from-checked-parts-and-refused-whole-when-one-part-fails
         def ok?
           errors.empty?
         end
@@ -28,6 +30,7 @@ module OpenProject
       module_function
 
       # Returns a Result: the CSS written anew from its checked parts, or the errors (code and the part, cut short).
+      # @spec openspec/specs/own-css/spec.md#requirement-own-css-is-written-anew-from-checked-parts-and-refused-whole-when-one-part-fails
       def check(text)
         text = text.to_s.dup.force_encoding(Encoding::UTF_8)
         return Result.new(css: "", errors: []) if text.strip.empty?
@@ -64,6 +67,7 @@ module OpenProject
       end
 
       # Yields prelude and body of each top-level block. Text outside blocks that is not empty is an error.
+      # @spec openspec/specs/own-css/spec.md#requirement-own-css-is-written-anew-from-checked-parts-and-refused-whole-when-one-part-fails
       def blocks(css, errors)
         position = 0
         while position < css.length
@@ -87,6 +91,7 @@ module OpenProject
         end
       end
 
+      # @spec openspec/specs/own-css/spec.md#requirement-own-css-is-written-anew-from-checked-parts-and-refused-whole-when-one-part-fails
       def closing(css, open)
         depth = 0
         (open...css.length).each do |index|
@@ -100,6 +105,7 @@ module OpenProject
         nil
       end
 
+      # @spec openspec/specs/own-css/spec.md#requirement-own-css-is-written-anew-from-checked-parts-and-refused-whole-when-one-part-fails
       def rule(selector, body, errors)
         selector = selector.gsub(/\s+/, " ")
         unless SELECTOR.match?(selector)
@@ -126,6 +132,7 @@ module OpenProject
         "#{selector} { #{declarations.join(' ')} }"
       end
 
+      # @spec openspec/specs/own-css/spec.md#requirement-own-css-is-written-anew-from-checked-parts-and-refused-whole-when-one-part-fails
       def quotes_open?(value)
         value.count('"').odd? || value.count("'").odd?
       end

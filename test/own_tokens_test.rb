@@ -10,6 +10,7 @@ class OwnTokensTest < Minitest::Test
     @store ||= Store.new(backend: MemoryBackend.new, env: {})
   end
 
+  # @spec openspec/specs/own-css/spec.md#scenario-an-own-token-is-written-light-and-dark
   def test_an_own_token_is_written_light_and_dark
     assert_nil store.save_own_token(name: "brand-ribbon", label: "Ribbon", kind: "color", value: "#C8102E", dark: "#ff8099")
     assert_nil store.save_own_token(name: "card-gap", label: "", kind: "length", value: "12px")
@@ -20,6 +21,7 @@ class OwnTokensTest < Minitest::Test
     assert_includes css, %(#{OpenProject::Thematiq::Variables::Generator::DARK_SCOPE} {\n  --thematiq-org-brand-ribbon: #ff8099;\n})
   end
 
+  # @spec openspec/specs/own-css/spec.md#scenario-a-token-that-breaks-a-rule-is-refused
   def test_the_rules
     assert_equal "name", store.save_own_token(name: "Bad Name", label: "", kind: "color", value: "red")
     assert_equal "name", store.save_own_token(name: "x" * 42, label: "", kind: "color", value: "red")
@@ -33,6 +35,7 @@ class OwnTokensTest < Minitest::Test
     assert_nil store.own_tokens_css
   end
 
+  # @spec openspec/specs/own-css/spec.md#scenario-a-token-that-breaks-a-rule-is-refused
   def test_the_bundle_checks_them
     store.save_own_token(name: "brand-ribbon", label: "Ribbon", kind: "color", value: "#c8102e")
     bundle = OpenProject::Thematiq::Bundle.build(settings: store.settings_snapshot, scopes: [])

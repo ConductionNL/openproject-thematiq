@@ -73,6 +73,7 @@ module Thematiq
     end
 
     # The organisation's own tokens: name, CSS name, kind, value and dark value.
+    # @spec openspec/specs/own-css/spec.md#requirement-own-tokens-are-checked-values-served-as---thematiq-org-name
     def own_tokens
       render json: { "version" => OpenProject::Thematiq::ReadAPI::VERSION, "own_tokens" => OpenProject::Thematiq::Store.new.own_tokens }
     end

@@ -32,6 +32,7 @@
 <style id="openproject-thematiq-login-background" data-turbo-track="reload"><%= raw login_background %></style>
 <% end %>
 <%# The organisation's own tokens, --thematiq-org-*, from checked values. %>
+<%# @spec openspec/specs/own-css/spec.md#requirement-own-tokens-are-checked-values-served-as---thematiq-org-name %>
 <% own_tokens_css = (OpenProject::Thematiq::Store.new.own_tokens_css rescue nil) %>
 <% if own_tokens_css %>
 <style id="openproject-thematiq-own-tokens" data-turbo-track="reload">
@@ -39,6 +40,7 @@
 </style>
 <% end %>
 <%# The administrator's own CSS, last, so it wins. Off by default; written anew from checked parts (CustomCss). %>
+<%# @spec openspec/specs/own-css/spec.md#requirement-own-css-is-off-by-default-and-served-last %>
 <% own_css = (OpenProject::Thematiq::Store.new.served_custom_css rescue nil) %>
 <% if own_css %>
 <style id="openproject-thematiq-custom" data-turbo-track="reload">

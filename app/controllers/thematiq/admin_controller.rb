@@ -210,6 +210,7 @@ module Thematiq
     end
 
     # The administrator's own CSS. Checked part by part; one part that does not fit refuses all of it, with reasons.
+    # @spec openspec/specs/own-css/spec.md#requirement-own-css-is-written-anew-from-checked-parts-and-refused-whole-when-one-part-fails
     def update_custom_css
       result = @store.save_custom_css(enabled: params[:custom_css_enabled] == "1", text: params[:custom_css].to_s)
       if result.ok?
@@ -273,6 +274,7 @@ module Thematiq
     end
 
     # An own token, --thematiq-org-<name>, or its removal.
+    # @spec openspec/specs/own-css/spec.md#requirement-own-tokens-are-checked-values-served-as---thematiq-org-name
     def update_own_token
       if params[:remove].present?
         @store.delete_own_token(params[:remove].to_s)

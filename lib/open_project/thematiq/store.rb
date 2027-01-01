@@ -661,6 +661,7 @@ module OpenProject
       MAX_OWN_TOKENS = 100
 
       # Every own token, checked again: name, label, kind, value and an optional dark value.
+      # @spec openspec/specs/own-css/spec.md#requirement-own-tokens-are-checked-values-served-as---thematiq-org-name
       def own_tokens
         stored = data["own_tokens"]
         return [] unless stored.is_a?(Hash)
@@ -678,6 +679,7 @@ module OpenProject
       end
 
       # Stores one own token. nil, or a short code that says why nothing was stored.
+      # @spec openspec/specs/own-css/spec.md#requirement-own-tokens-are-checked-values-served-as---thematiq-org-name
       def save_own_token(name:, label:, kind:, value:, dark: nil)
         name = name.to_s.strip
         return "name" unless OWN_TOKEN_NAME.match?(name)
@@ -701,12 +703,14 @@ module OpenProject
         nil
       end
 
+      # @spec openspec/specs/own-css/spec.md#requirement-own-tokens-are-checked-values-served-as---thematiq-org-name
       def delete_own_token(name)
         current = data["own_tokens"].is_a?(Hash) ? data["own_tokens"] : {}
         write("own_tokens" => current.except(name.to_s))
       end
 
       # The CSS of the own tokens: :root, and the dark values in OpenProject's dark theme. nil when there are none.
+      # @spec openspec/specs/own-css/spec.md#requirement-own-tokens-are-checked-values-served-as---thematiq-org-name
       def own_tokens_css
         tokens = own_tokens
         return nil if tokens.empty?
@@ -720,23 +724,27 @@ module OpenProject
 
       # --- the administrator's own CSS: off by default, checked by CustomCss, served last ---
 
+      # @spec openspec/specs/own-css/spec.md#requirement-own-css-is-off-by-default-and-served-last
       def custom_css_enabled?
         data["custom_css_enabled"] == true
       end
 
       # The stored CSS, checked again on the way out. Empty when it no longer passes.
+      # @spec openspec/specs/own-css/spec.md#requirement-own-css-is-off-by-default-and-served-last
       def custom_css
         result = CustomCss.check(data["custom_css"].to_s)
         result.ok? ? result.css : ""
       end
 
       # What the page gets: the CSS when it is on and not empty, else nil.
+      # @spec openspec/specs/own-css/spec.md#requirement-own-css-is-off-by-default-and-served-last
       def served_custom_css
         css = custom_css_enabled? ? custom_css : ""
         css.empty? ? nil : css
       end
 
       # Checks and stores. Returns the CustomCss::Result; nothing is stored when it has errors.
+      # @spec openspec/specs/own-css/spec.md#requirement-own-css-is-written-anew-from-checked-parts-and-refused-whole-when-one-part-fails
       def save_custom_css(enabled:, text:)
         result = CustomCss.check(text)
         write("custom_css_enabled" => enabled == true, "custom_css" => result.css) if result.ok?
