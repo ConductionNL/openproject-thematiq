@@ -21,6 +21,47 @@ test.describe("account settings", () => {
     await expect(card.getByRole("link", { name: "Change" })).toHaveAttribute("href", /\/my\/notifications$/);
   });
 
+  // Scenario "Saving the job title": a user attribute mapped as Job title saves through core's form and shows again.
+  // The test makes its own user attribute and removes it, with the mapping, afterwards.
+  test("the job title saves through core's form into the mapped user attribute", async ({ page }) => {
+    const name = `E2E job title ${Date.now()}`;
+    const value = "Release train engineer";
+    await page.goto("/my/account");
+    const token = await page.locator('meta[name="csrf-token"]').getAttribute("content");
+    const created = await page.request.post("/custom_fields", {
+      form: { type: "UserCustomField", "custom_field[name]": name, "custom_field[field_format]": "string", authenticity_token: token }
+    });
+    expect(created.status(), "core creates the user attribute").toBeLessThan(400);
+
+    await page.goto("/admin/thematiq#thematiq-profile-attributes");
+    const select = page.locator("#thematiq-profile-job_title");
+    const id = await select.locator("option", { hasText: name }).getAttribute("value");
+    expect(id, "the new user attribute is offered").toMatch(/^\d+$/);
+    try {
+      await select.selectOption(id);
+      await page.locator("#thematiq-profile-form").getByRole("button", { name: "Save profile attributes" }).click();
+      await expect(page.locator("#thematiq-profile-job_title")).toHaveValue(id);
+
+      await page.goto("/my/account");
+      const field = page.locator('[data-thematiq-profile="job_title"]');
+      await expect(field).toHaveAttribute("name", `user[custom_field_values][${id}]`);
+      await field.fill(value);
+      await Promise.all([page.waitForLoadState("load"), page.locator(".thematiq-account__head").getByRole("button", { name: "Save" }).click()]);
+
+      await page.goto("/my/account");
+      await expect(page.locator('[data-thematiq-profile="job_title"]')).toHaveValue(value);
+      // Stored by core, in the user attribute itself.
+      const me = await (await page.request.get("/api/v3/users/me")).json();
+      expect(me[`customField${id}`]).toBe(value);
+    } finally {
+      await page.goto("/admin/thematiq#thematiq-profile-attributes");
+      await page.locator("#thematiq-profile-job_title").selectOption("");
+      await page.locator("#thematiq-profile-form").getByRole("button", { name: "Save profile attributes" }).click();
+      const again = await page.locator('meta[name="csrf-token"]').getAttribute("content");
+      await page.request.post(`/custom_fields/${id}`, { form: { _method: "delete", authenticity_token: again } });
+    }
+  });
+
   test("?classic=1 shows core's own page", async ({ page }) => {
     await page.goto("/my/account?classic=1");
     await expect(page.locator("[data-test-selector=thematiq-account]")).toHaveCount(0);
