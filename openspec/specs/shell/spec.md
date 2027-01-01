@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The plugin draws OpenProject's top bar, project menu, app switcher, account menu, Gantt page and sign-in page the way the Nextcloud apps draw theirs, so the suite reads as one product. Where it has to override core, it does so only on the core files it was written against. This spec covers the core guard, the logo, the sign-in page, the Gantt page, the account menu and the app switcher so far; the other parts of the shell follow in later slices of story #228. Reverse-specced from the shipped code (`OpenProject::Thematiq::Shell::CoreGuard`, `Shell::Logo`, `Shell::SignIn`, `Shell::Gantt`, `Shell::AccountMenu`, `Shell::AppSwitcher`, stylesheets/shell/60-gantt.css and 70-sign-in.css, assets/gantt.js, docs/shell-structure.md).
+The plugin draws OpenProject's top bar, project menu, app switcher, account menu, Gantt page and sign-in page the way the Nextcloud apps draw theirs, so the suite reads as one product. Where it has to override core, it does so only on the core files it was written against. This spec covers the core guard, the logo, the sign-in page, the Gantt page, the account menu, the app switcher and the create dialog so far; the other parts of the shell follow in later slices of story #228. Reverse-specced from the shipped code (`OpenProject::Thematiq::Shell::CoreGuard`, `Shell::Logo`, `Shell::SignIn`, `Shell::Gantt`, `Shell::AccountMenu`, `Shell::AppSwitcher`, `Shell::CreateDialog`, `Shell::CreateDialogFields`, stylesheets/shell/60-gantt.css and 70-sign-in.css, assets/gantt.js, docs/shell-structure.md).
 
 ## Requirements
 
@@ -69,3 +69,12 @@ The list under the nine-dot button MUST have a heading, a column for Nextcloud a
 - GIVEN the app switcher's source, translations and script
 - WHEN they are read
 - THEN every entry the setting offers MUST have a second line AND the button MUST be named "All apps and modules" with `aria-expanded` AND "Manage apps" MUST be for an administrator only AND the script MUST hold no `</script` and no request, `eval` or `innerHTML`
+
+### Requirement: Every create action of a project opens core's create dialog, with the board's fields
+
+For a signed-in person, every create action of a project ("Create work package" in the project menu, the page's Create button, the types in the quick add menu) MUST open OpenProject's own create dialog instead of the create page, through core's dialog route and Turbo stream, with the board's texts and the relative root without a trailing slash. The dialog MUST add the board's fields in its order (parent, assignee, priority, start date, due date), only those the contract lets the person write, leaving both names of a rendered attribute out of core's hidden fields, and, when a Nextcloud address is set, a translated line to link the project folder in Nextcloud. Signed out, or when a guarded core file differs, no script MUST be rendered, and the stylesheet MUST apply only with the class the script sets.
+
+#### Scenario: Only a signed-in person gets the dialog, with the board's fields
+- GIVEN a signed-in person, a signed-out visitor, a core whose dialog file differs, and a contract that lets the person write the parent and the priority
+- WHEN the create dialog is asked
+- THEN only the signed-in person on the known core MUST get the script AND the fields MUST be the parent and the priority AND every selector MUST start with `body.thematiq-create-dialog`

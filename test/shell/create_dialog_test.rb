@@ -18,6 +18,7 @@ class CreateDialogTest < Minitest::Test
     ->(key) { key.split(".").reduce(EN) { |node, part| node.is_a?(Hash) ? node[part] : nil } }
   end
 
+  # @spec openspec/specs/shell/spec.md#requirement-every-create-action-of-a-project-opens-cores-create-dialog-with-the-boards-fields
   def test_the_guard_has_a_create_dialog_part_with_checksums
     part = Shell::CoreGuard::PARTS.fetch(:create_dialog)
 
@@ -29,6 +30,7 @@ class CreateDialogTest < Minitest::Test
     Shell::CreateDialog.reset!
   end
 
+  # @spec openspec/specs/shell/spec.md#scenario-only-a-signed-in-person-gets-the-dialog-with-the-boards-fields
   def test_only_a_signed_in_user_gets_the_script
     Shell::CreateDialog.instance_variable_set(:@installed, true)
 
@@ -36,12 +38,14 @@ class CreateDialogTest < Minitest::Test
     refute Shell::CreateDialog.render?(User.new(false))
   end
 
+  # @spec openspec/specs/shell/spec.md#scenario-only-a-signed-in-person-gets-the-dialog-with-the-boards-fields
   def test_no_script_when_a_guarded_file_differs
     Shell::CreateDialog.instance_variable_set(:@installed, false)
 
     refute Shell::CreateDialog.render?(User.new(true))
   end
 
+  # @spec openspec/specs/shell/spec.md#requirement-every-create-action-of-a-project-opens-cores-create-dialog-with-the-boards-fields
   def test_the_kit_has_the_board_texts_and_the_root_without_a_trailing_slash
     kit = Shell::CreateDialog.kit(root: "/openproject/", translate:)
 
@@ -50,6 +54,7 @@ class CreateDialogTest < Minitest::Test
     assert_equal "", Shell::CreateDialog.kit(root: nil, translate:)[:root]
   end
 
+  # @spec openspec/specs/shell/spec.md#requirement-every-create-action-of-a-project-opens-cores-create-dialog-with-the-boards-fields
   def test_the_script_sends_core_create_pages_to_core_dialog
     script = Shell::CreateDialog.script
 
@@ -60,6 +65,7 @@ class CreateDialogTest < Minitest::Test
     refute_includes script, "—"
   end
 
+  # @spec openspec/specs/shell/spec.md#scenario-only-a-signed-in-person-gets-the-dialog-with-the-boards-fields
   def test_the_stylesheet_only_applies_with_the_class_the_script_sets
     css = File.read(File.join(ROOT, "stylesheets/shell/70-create-modal.css")).gsub(%r{/\*.*?\*/}m, "")
     selectors = css.scan(/(?:^|\})\s*([^{}@]+)\{/).flatten.flat_map { |group| group.split(",") }.map(&:strip).reject(&:empty?)

@@ -22,6 +22,7 @@ module OpenProject
       #
       # Written against app/forms/work_packages/dialogs/create_form.rb of OpenProject 17.9.1, which CoreGuard checks
       # in the part create_dialog. When it differs, this is not installed and core's form renders as it is.
+      # @spec openspec/specs/shell/spec.md#requirement-every-create-action-of-a-project-opens-cores-create-dialog-with-the-boards-fields
       module CreateDialogFields
         # Board field => the work package attribute it writes.
         ATTRIBUTES = {
@@ -32,27 +33,32 @@ module OpenProject
           due_date: "due_date"
         }.freeze
 
+        # @spec openspec/specs/shell/spec.md#requirement-every-create-action-of-a-project-opens-cores-create-dialog-with-the-boards-fields
         def self.install!
           form = ::WorkPackages::Dialogs::CreateForm
           form.prepend(FormFields) unless form.ancestors.include?(FormFields)
           @installed = true
         end
 
+        # @spec openspec/specs/shell/spec.md#requirement-every-create-action-of-a-project-opens-cores-create-dialog-with-the-boards-fields
         def self.installed?
           @installed == true
         end
 
         # The attributes the dialog renders for a contract that lets the user write `writable`.
+        # @spec openspec/specs/shell/spec.md#requirement-every-create-action-of-a-project-opens-cores-create-dialog-with-the-boards-fields
         def self.rendered(writable)
           ATTRIBUTES.values.select { |attribute| writable.include?(attribute) }
         end
 
         # Both names an attribute goes by in core's lists: with and without "_id".
+        # @spec openspec/specs/shell/spec.md#requirement-every-create-action-of-a-project-opens-cores-create-dialog-with-the-boards-fields
         def self.names(attributes)
           attributes.flat_map { |attribute| [attribute, attribute.delete_suffix("_id")] }.uniq
         end
 
         module FormFields
+          # @spec openspec/specs/shell/spec.md#requirement-every-create-action-of-a-project-opens-cores-create-dialog-with-the-boards-fields
           def render_custom_fields(form:)
             begin
               thematiq_board_fields(form)
@@ -65,6 +71,7 @@ module OpenProject
 
           private
 
+          # @spec openspec/specs/shell/spec.md#requirement-every-create-action-of-a-project-opens-cores-create-dialog-with-the-boards-fields
           def writable_attributes
             rendered = Array(@thematiq_rendered)
             return super if rendered.empty?
@@ -72,6 +79,7 @@ module OpenProject
             super - CreateDialogFields.names(rendered)
           end
 
+          # @spec openspec/specs/shell/spec.md#requirement-every-create-action-of-a-project-opens-cores-create-dialog-with-the-boards-fields
           def thematiq_board_fields(form)
             rendered = CreateDialogFields.rendered(contract.writable_attributes)
             @thematiq_rendered = []
@@ -82,6 +90,7 @@ module OpenProject
             thematiq_nextcloud_note(form)
           end
 
+          # @spec openspec/specs/shell/spec.md#requirement-every-create-action-of-a-project-opens-cores-create-dialog-with-the-boards-fields
           def thematiq_parent_id_field(form)
             form.work_package_autocompleter(
               name: :parent_id,
@@ -97,6 +106,7 @@ module OpenProject
             )
           end
 
+          # @spec openspec/specs/shell/spec.md#requirement-every-create-action-of-a-project-opens-cores-create-dialog-with-the-boards-fields
           def thematiq_assigned_to_id_field(form)
             form.autocompleter(
               name: :assigned_to_id,
@@ -122,6 +132,7 @@ module OpenProject
             )
           end
 
+          # @spec openspec/specs/shell/spec.md#requirement-every-create-action-of-a-project-opens-cores-create-dialog-with-the-boards-fields
           def thematiq_priority_id_field(form)
             form.select_list(
               name: :priority_id,
@@ -134,11 +145,13 @@ module OpenProject
             end
           end
 
+          # @spec openspec/specs/shell/spec.md#requirement-every-create-action-of-a-project-opens-cores-create-dialog-with-the-boards-fields
           def thematiq_start_date_field(form)
             form.text_field(name: :start_date, type: "date", label: ::WorkPackage.human_attribute_name(:start_date),
                             data: { "thematiq-field": "start-date" })
           end
 
+          # @spec openspec/specs/shell/spec.md#requirement-every-create-action-of-a-project-opens-cores-create-dialog-with-the-boards-fields
           def thematiq_due_date_field(form)
             form.text_field(name: :due_date, type: "date", label: ::WorkPackage.human_attribute_name(:due_date),
                             data: { "thematiq-field": "due-date" })
@@ -147,6 +160,7 @@ module OpenProject
           # Nothing in the plugin can link a folder: OpenProject's Nextcloud integration links project folders
           # through a file storage, set up per project by an administrator. So the board's checkbox shows, when a
           # Nextcloud address is set, as a disabled box with a note that says so. It has no name: nothing is sent.
+          # @spec openspec/specs/shell/spec.md#requirement-every-create-action-of-a-project-opens-cores-create-dialog-with-the-boards-fields
           def thematiq_nextcloud_note(form)
             return if Shell.nextcloud_url.nil?
 

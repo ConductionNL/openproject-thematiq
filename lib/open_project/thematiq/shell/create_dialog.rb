@@ -17,9 +17,11 @@ module OpenProject
       # The script is rendered at the end of every page while the guarded core files are those of OpenProject
       # 17.9.1. When one differs, it is not rendered and every create action opens core's page as before.
       # See docs/shell-structure.md, "Create work package as a dialog".
+      # @spec openspec/specs/shell/spec.md#requirement-every-create-action-of-a-project-opens-cores-create-dialog-with-the-boards-fields
       module CreateDialog
         SCRIPT_PATH = File.expand_path("assets/create_dialog.js", __dir__)
 
+        # @spec openspec/specs/shell/spec.md#requirement-every-create-action-of-a-project-opens-cores-create-dialog-with-the-boards-fields
         def self.installed?
           return @installed unless @installed.nil?
 
@@ -27,15 +29,18 @@ module OpenProject
         end
 
         # Tests set this back.
+        # @spec openspec/specs/shell/spec.md#requirement-every-create-action-of-a-project-opens-cores-create-dialog-with-the-boards-fields
         def self.reset!
           @installed = nil
         end
 
+        # @spec openspec/specs/shell/spec.md#requirement-every-create-action-of-a-project-opens-cores-create-dialog-with-the-boards-fields
         def self.script
           @script ||= File.read(SCRIPT_PATH)
         end
 
         # Only a signed-in user has create actions.
+        # @spec openspec/specs/shell/spec.md#requirement-every-create-action-of-a-project-opens-cores-create-dialog-with-the-boards-fields
         def self.render?(user)
           installed? && user.respond_to?(:logged?) && user.logged?
         end
@@ -43,6 +48,7 @@ module OpenProject
         TEXT_KEYS = %w[title submit].freeze
 
         # What the script needs. The address of the dialog is core's route, with the root of a sub-directory install.
+        # @spec openspec/specs/shell/spec.md#requirement-every-create-action-of-a-project-opens-cores-create-dialog-with-the-boards-fields
         def self.kit(root:, translate:)
           {
             root: root.to_s.chomp("/"),
