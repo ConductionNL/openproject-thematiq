@@ -130,3 +130,55 @@ class UploadsLocaleTest < Minitest::Test
     end
   end
 end
+
+# Dutch is a required language: nl.yml holds exactly the keys of en.yml, each with a value,
+# and each value names the same %{placeholders} as the English one.
+class DutchLocaleTest < Minitest::Test
+  ROOT = LocaleTest::ROOT
+  EN = LocaleTest::EN
+  NL = YAML.load_file(File.join(ROOT, "config/locales/nl.yml")).fetch("nl")
+
+  def leaves(node, path = [])
+    return { path.join(".") => node } unless node.is_a?(Hash)
+
+    node.flat_map { |key, value| leaves(value, path + [key]).to_a }.to_h
+  end
+
+  def test_every_english_key_has_a_dutch_value
+    missing = leaves(EN).keys - leaves(NL).keys
+
+    assert_empty missing, "missing in nl.yml: #{missing.first(10).join(', ')}"
+  end
+
+  def test_dutch_holds_no_key_english_lacks
+    extra = leaves(NL).keys - leaves(EN).keys
+
+    assert_empty extra, "only in nl.yml: #{extra.first(10).join(', ')}"
+  end
+
+  def test_no_dutch_value_is_empty
+    empty = leaves(NL).select { |_key, value| value.to_s.strip.empty? }.keys
+
+    assert_empty empty, "empty in nl.yml: #{empty.first(10).join(', ')}"
+  end
+
+  def test_a_dutch_value_names_the_same_placeholders_as_the_english_one
+    english = leaves(EN)
+    differing = leaves(NL).select do |key, value|
+      english.key?(key) && english[key].to_s.scan(/%\{[a-z_]+\}/).sort != value.to_s.scan(/%\{[a-z_]+\}/).sort
+    end.keys
+
+    assert_empty differing, "placeholders differ in nl.yml: #{differing.first(10).join(', ')}"
+  end
+
+  def test_the_dutch_text_follows_the_house_style
+    leaves(NL).each_value do |text|
+      refute_match(/—|–| -- /, text.to_s, "dash in #{text.inspect}")
+      refute_match(/%\{(?:format|scope|default|locale|raise|throw|fallback|separator|exception_handler|rescue_format)\}/, text.to_s, "reserved name in #{text.inspect}")
+    end
+  end
+
+  def test_the_dutch_text_speaks_to_the_reader_as_je
+    assert_empty leaves(NL).select { |_key, value| value.to_s.match?(/\b(?:u|uw)\b/i) }.keys
+  end
+end
