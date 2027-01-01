@@ -4,6 +4,8 @@ const { test, expect } = require("@playwright/test");
 const { config } = require("../support/env");
 
 test.describe("metrics", () => {
+  // @spec openspec/specs/monitoring/spec.md#scenario-no-token-means-no-endpoint
+  // @spec openspec/specs/monitoring/spec.md#scenario-a-request-without-the-token-is-refused
   test("answer only a scraper with the token, and nothing without one", async ({ browser }) => {
     const scraper = await browser.newContext({ baseURL: config.baseURL, storageState: { cookies: [], origins: [] } });
     const token = process.env.THEMATIQ_E2E_METRICS_TOKEN;

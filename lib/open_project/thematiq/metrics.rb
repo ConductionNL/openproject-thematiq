@@ -5,6 +5,7 @@ module OpenProject
     # The plugin's numbers in Prometheus' text format, for a monitoring system. Off unless the operator sets
     # THEMATIQ_METRICS_TOKEN; then a scraper sends it as a bearer token. No user data, no value an administrator typed
     # apart from the id of the design system in use.
+    # @spec openspec/specs/monitoring/spec.md#requirement-the-metrics-are-gauges-in-prometheus-text-format
     module Metrics
       TOKEN_KEY = "THEMATIQ_METRICS_TOKEN"
       MIN_TOKEN = 24
@@ -12,12 +13,14 @@ module OpenProject
       module_function
 
       # The token, or nil when metrics are off. A short token counts as off: it would be guessed.
+      # @spec openspec/specs/monitoring/spec.md#requirement-the-metrics-endpoint-is-off-unless-the-operator-turns-it-on
       def token(env = ENV)
         value = env[TOKEN_KEY].to_s
         value.length >= MIN_TOKEN ? value : nil
       end
 
       # health: a Health.report. counts: { "changes" => n, "scopes" => n }.
+      # @spec openspec/specs/monitoring/spec.md#requirement-the-metrics-are-gauges-in-prometheus-text-format
       def text(health:, counts:)
         lines = []
         metric = lambda do |name, help, value, labels = {}|
@@ -39,6 +42,7 @@ module OpenProject
         "#{lines.join("\n")}\n"
       end
 
+      # @spec openspec/specs/monitoring/spec.md#requirement-the-metrics-are-gauges-in-prometheus-text-format
       def escape(value)
         value.to_s.gsub("\\", "\\\\\\\\").gsub("\n", "\\n").gsub('"', '\\"')
       end

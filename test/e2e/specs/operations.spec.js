@@ -2,6 +2,7 @@
 const { test, expect } = require("@playwright/test");
 
 test.describe("operations", () => {
+  // @spec openspec/specs/monitoring/spec.md#scenario-an-administrator-asks-for-the-health-report
   test("the health report answers JSON for an administrator", async ({ page }) => {
     const response = await page.request.get("/admin/thematiq/health");
     expect(response.status()).toBe(200);

@@ -6,10 +6,12 @@ module OpenProject
   module Thematiq
     # What a monitoring system or an administrator asks: does the plugin work, and if not, what is wrong.
     # The parts that need Rails are handed in, so this runs in a unit test too.
+    # @spec openspec/specs/monitoring/spec.md#requirement-the-health-report-names-every-problem
     module Health
       module_function
 
       # tables: name to true or false (the migration ran). core_changed: core files the shell leans on that changed.
+      # @spec openspec/specs/monitoring/spec.md#requirement-the-health-report-names-every-problem
       def report(store:, tables:, core_changed:)
         catalogue = store.catalogue
         active = store.active_token_set

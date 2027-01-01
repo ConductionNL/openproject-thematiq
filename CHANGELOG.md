@@ -4,6 +4,10 @@ All notable changes to the plugin. The numbers follow [semantic versioning](http
 
 ## 0.3.0, not yet released
 
+### Specs and traceability
+
+- Living specs under `openspec/specs/`, reverse-specced from the shipped code, and `# @spec` tags on the classes and public methods that implement them; a unit test fails on a tag that names no spec file or heading (#228). First capability: monitoring.
+
 ### Editor and switching
 
 - A picture of the sign-in page in the editor and in the apply dialog, and "The main button follows the primary colour" per custom design system (#76).

@@ -41,6 +41,7 @@ class OperationsTest < Minitest::Test
     { "uploads" => ready, "scopes" => true, "changes" => true }
   end
 
+  # @spec openspec/specs/monitoring/spec.md#scenario-a-healthy-report
   def test_a_healthy_report
     report = Health.report(store: store, tables: tables, core_changed: [])
 
@@ -51,6 +52,7 @@ class OperationsTest < Minitest::Test
     assert_equal false, report["active"]["from_environment"]
   end
 
+  # @spec openspec/specs/monitoring/spec.md#scenario-a-degraded-report-names-each-problem
   def test_a_degraded_report_names_each_problem
     report = Health.report(store: store({ "THEMATIQ_DESIGN_SYSTEM" => "nope" }), tables: tables(false),
                            core_changed: ["app/views/layouts/base.html.erb"])

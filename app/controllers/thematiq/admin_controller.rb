@@ -514,6 +514,7 @@ module Thematiq
 
     # For a monitoring system or an administrator: does the plugin work, and what is wrong if not. Admins only.
     # 200 when all is well, 503 when something is degraded, so a probe needs nothing but the status.
+    # @spec openspec/specs/monitoring/spec.md#requirement-administrators-read-the-health-report-as-json
     def health
       report = OpenProject::Thematiq::Health.report(store: @store, tables: table_states, core_changed: core_changes)
       render json: report, status: report["status"] == "ok" ? :ok : :service_unavailable
