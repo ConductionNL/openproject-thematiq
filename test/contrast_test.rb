@@ -17,6 +17,7 @@ class ContrastTest < Minitest::Test
   # The sets whose own primary-deep does not read on their primary-light, so the selected item takes another text.
   SELECTED_TEXT_REPLACED = %w[haarlemmermeer noordoostpolder vught].freeze
 
+  # @spec openspec/specs/contrast/spec.md#scenario-known-ratios-and-nothing-for-what-cannot-be-computed
   def test_known_ratios
     assert_equal 21.0, Contrast.ratio("#000000", "#ffffff")
     assert_equal 21.0, Contrast.ratio("#fff", "#000")
@@ -25,11 +26,13 @@ class ContrastTest < Minitest::Test
     assert_equal 4.54, Contrast.ratio("rgb(118, 118, 118)", "#ffffff")
   end
 
+  # @spec openspec/specs/contrast/spec.md#scenario-known-ratios-and-nothing-for-what-cannot-be-computed
   def test_a_see_through_text_colour_is_mixed_with_its_background
     assert_in_delta Contrast.ratio("#525252", "#ffffff"), Contrast.ratio("rgba(0, 0, 0, 0.68)", "#ffffff"), 0.1
     assert_equal 1.0, Contrast.ratio("rgba(0, 0, 0, 0)", "#ffffff")
   end
 
+  # @spec openspec/specs/contrast/spec.md#scenario-known-ratios-and-nothing-for-what-cannot-be-computed
   def test_what_cannot_be_computed_is_nil_not_fine
     assert_nil Contrast.ratio("red", "#ffffff")
     assert_nil Contrast.ratio("#000000", "rgba(0, 0, 0, 0.5)"), "a see-through background has no contrast of its own"
@@ -42,6 +45,7 @@ class ContrastTest < Minitest::Test
     assert_nil Contrast.ratio("rgb(#{" " * 50_000}1)", "#ffffff"), "a long run of spaces is read in linear time"
   end
 
+  # @spec openspec/specs/contrast/spec.md#scenario-the-first-candidate-that-reads-is-kept
   def test_white_on_primary_and_on_action_passes_for_every_bundled_set
     Catalogue.bundled.sets.each do |token_set|
       report = Contrast.report(token_set)
@@ -51,10 +55,12 @@ class ContrastTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/contrast/spec.md#scenario-every-pair-of-every-bundled-set-is-computed-and-the-known-failures-are-exactly-these
   def test_every_pair_of_every_bundled_set_can_be_computed
     Catalogue.bundled.sets.each { |token_set| assert_empty Contrast.unknown(token_set), token_set.id }
   end
 
+  # @spec openspec/specs/contrast/spec.md#scenario-every-pair-of-every-bundled-set-is-computed-and-the-known-failures-are-exactly-these
   def test_the_bundled_sets_under_the_minimum_are_exactly_the_known_ones
     measured = Catalogue.bundled.sets.to_h { |token_set| [token_set.id, Contrast.report(token_set).slice(*Contrast.failures(token_set))] }
                         .reject { |_id, pairs| pairs.empty? }
@@ -62,6 +68,7 @@ class ContrastTest < Minitest::Test
     assert_equal KNOWN_FAILURES, measured
   end
 
+  # @spec openspec/specs/contrast/spec.md#requirement-text-goes-where-it-reads
   def test_failures_lists_the_pairs_under_the_minimum
     token_set = OpenProject::Thematiq::Tokens::TokenSet.from_set(
       { "id" => "pale", "name" => "Pale", "tokens" => { "primary" => "#ffee00", "action" => "#1f883d", "muted" => "#bbbbbb", "ground" => "#ffffff" } }
@@ -75,6 +82,7 @@ class ContrastTest < Minitest::Test
 
   # --- the rule for text on a background ---
 
+  # @spec openspec/specs/contrast/spec.md#scenario-the-first-candidate-that-reads-is-kept
   def test_best_on_keeps_the_first_candidate_when_it_reads
     assert_equal "#ffffff", Contrast.best_on("#1a67a3", ["#ffffff", "#000000"])
     assert_equal "#000000", Contrast.best_on("#fafafa", ["#ffffff", "#000000"])
@@ -82,6 +90,7 @@ class ContrastTest < Minitest::Test
     assert_equal "#ffffff", Contrast.best_on("not a colour", ["#ffffff", "#000000"]), "unknown background: the first candidate"
   end
 
+  # @spec openspec/specs/contrast/spec.md#requirement-text-goes-where-it-reads
   def test_every_set_generated_from_thematiq_keeps_white_text_on_primary_and_action
     (Catalogue.bundled.sets.map(&:id) - Catalogue.own_ids).each do |id|
       token_set = Catalogue.bundled.find(id)
@@ -101,6 +110,7 @@ class ContrastTest < Minitest::Test
   end
 
   # The sets that bring thematiq's own selected entry keep it on their menu colour, in both themes: each reads there.
+  # @spec openspec/specs/contrast/spec.md#requirement-text-goes-where-it-reads
   def test_the_sets_with_their_own_selected_entry_keep_it_on_their_menu
     own = Catalogue.bundled.sets.select { |token_set| Contrast.nav_selected(token_set.vocabulary, token_set) }
 
@@ -115,6 +125,7 @@ class ContrastTest < Minitest::Test
     assert_equal 6.08, Contrast.report(zuiddrecht)["primary-deep-on-primary-light"]
   end
 
+  # @spec openspec/specs/contrast/spec.md#requirement-text-goes-where-it-reads
   def test_an_own_selected_entry_that_does_not_read_on_the_menu_gives_way_to_the_rule
     vocabulary = { "component-navigation-active-background-color" => "#cc0000", "component-navigation-active-color" => "#a30000" }
 
@@ -124,6 +135,7 @@ class ContrastTest < Minitest::Test
     refute Contrast.nav_drawn?({}, { "menu" => "#ffffff" })
   end
 
+  # @spec openspec/specs/contrast/spec.md#requirement-text-goes-where-it-reads
   def test_the_text_on_every_menu_reads_in_both_themes
     Catalogue.bundled.sets.each do |token_set|
       assert_operator Contrast.report(token_set)["text-on-menu"], :>=, Contrast::MINIMUM, token_set.id
@@ -132,6 +144,7 @@ class ContrastTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/contrast/spec.md#requirement-text-goes-where-it-reads
   def test_the_text_on_a_menu_colour_reads_for_every_set_that_has_one
     Catalogue.own_ids.each do |id|
       report = Contrast.report(Catalogue.bundled.find(id))
@@ -149,12 +162,14 @@ class ContrastTest < Minitest::Test
   # Seven until the catalogue of 13 October 2026, which corrected the dark blocks. Now none.
   DARK_NOT_USED = %w[].freeze
 
+  # @spec openspec/specs/contrast/spec.md#scenario-every-pair-of-every-bundled-set-is-computed-and-the-known-failures-are-exactly-these
   def test_the_dark_blocks_that_are_not_used_are_exactly_the_known_ones
     not_used = Catalogue.bundled.sets.select(&:dark?).reject { |token_set| Contrast.dark_usable?(token_set) }.map(&:id)
 
     assert_equal DARK_NOT_USED, not_used.sort
   end
 
+  # @spec openspec/specs/contrast/spec.md#scenario-every-pair-of-every-bundled-set-is-computed-and-the-known-failures-are-exactly-these
   def test_every_dark_block_that_is_used_reaches_the_minimum_on_every_pair
     Catalogue.bundled.sets.select { |token_set| Contrast.dark_usable?(token_set) }.each do |token_set|
       assert_empty Contrast.dark_failures(token_set), "#{token_set.id}: #{Contrast.dark_report(token_set)}"
@@ -162,6 +177,7 @@ class ContrastTest < Minitest::Test
   end
 
   # 59 sets failed here until the catalogue corrected its dark blocks. The rule stays for an imported file.
+  # @spec openspec/specs/contrast/spec.md#requirement-text-goes-where-it-reads
   def test_the_catalogues_own_selected_item_colours_read_in_the_dark_theme_since_the_corrected_blocks
     raw_failures = Catalogue.bundled.sets.select(&:dark?).count do |token_set|
       dark = token_set.dark_tokens
@@ -171,6 +187,7 @@ class ContrastTest < Minitest::Test
     assert_equal 0, raw_failures
   end
 
+  # @spec openspec/specs/contrast/spec.md#requirement-text-goes-where-it-reads
   def test_a_set_without_a_dark_block_has_no_dark_report
     assert_nil Contrast.dark_report(Catalogue.bundled.find("nextcloud"))
     refute Contrast.dark_usable?(Catalogue.bundled.find("nextcloud"))

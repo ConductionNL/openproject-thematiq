@@ -4,6 +4,7 @@ module OpenProject
   module Thematiq
     # WCAG 2 contrast between two colours, for the text the plugin puts on a design system's colours.
     # It reads hex colours and rgb(). For any other syntax it answers nil: unknown, not "fine".
+    # @spec openspec/specs/contrast/spec.md#requirement-text-goes-where-it-reads
     module Contrast
       MINIMUM = 4.5
 
@@ -20,6 +21,7 @@ module OpenProject
 
       module_function
 
+      # @spec openspec/specs/contrast/spec.md#requirement-the-contrast-ratio-is-measured-as-wcag-defines-it-or-not-at-all
       def ratio(foreground, background)
         back = rgba(background)
         fore = rgba(foreground)
@@ -35,6 +37,7 @@ module OpenProject
 
       # The candidate that reads best on a background. The first one wins when it reaches 4.5 to 1,
       # so a design system's own choice is kept whenever it is good enough.
+      # @spec openspec/specs/contrast/spec.md#requirement-text-goes-where-it-reads
       def best_on(background, candidates)
         usable = candidates.compact
         first = usable.first
@@ -45,12 +48,14 @@ module OpenProject
 
       # The text colour the plugin puts on one of a set's colours: white when white reads on it,
       # which is so for every set generated from thematiq, and otherwise the better of white and the set's ink.
+      # @spec openspec/specs/contrast/spec.md#requirement-text-goes-where-it-reads
       def on(token_set, role)
         best_on(token_set[role], ["#ffffff", token_set["ink"], "#1b1c1d"])
       end
 
       # The text on the selected menu item: the set's own primary-deep when it reads, else white or near black.
       # Only a set with a menu colour gets this rule; every set of the catalogue has one since thematiq #1300.
+      # @spec openspec/specs/contrast/spec.md#requirement-text-goes-where-it-reads
       def on_selected(token_set)
         return token_set["primary-deep"] unless token_set["menu"]
 
@@ -63,6 +68,7 @@ module OpenProject
 
       # thematiq's own selected entry, from a vocabulary on the menu of tokens (a token set or a dark block):
       # [text, background], or nil when the vocabulary names neither colour.
+      # @spec openspec/specs/contrast/spec.md#requirement-text-goes-where-it-reads
       def nav_selected(vocabulary, tokens)
         background, text = NAV_KEYS.map { |key| vocabulary[key] }
         return nil unless background || text
@@ -73,6 +79,7 @@ module OpenProject
 
       # Whether the set's own selected entry is drawn: always without a menu colour, as before the role existed;
       # with one only when it reads on that menu. Otherwise the contrast rule of #on_selected decides.
+      # @spec openspec/specs/contrast/spec.md#requirement-text-goes-where-it-reads
       def nav_drawn?(vocabulary, tokens)
         pair = nav_selected(vocabulary, tokens)
         return false unless pair
@@ -83,11 +90,13 @@ module OpenProject
       end
 
       # The selected entry as the plugin draws it: [text, background].
+      # @spec openspec/specs/contrast/spec.md#requirement-text-goes-where-it-reads
       def selected_pair(vocabulary, tokens, rule)
         nav_drawn?(vocabulary, tokens) ? nav_selected(vocabulary, tokens) : [rule, tokens["primary-light"]]
       end
 
       # A share of one opaque colour over another, as a hex colour. nil when either cannot be read.
+      # @spec openspec/specs/contrast/spec.md#requirement-the-contrast-ratio-is-measured-as-wcag-defines-it-or-not-at-all
       def mix(color, over, share)
         top = rgba(color)
         bottom = rgba(over)
@@ -97,11 +106,13 @@ module OpenProject
       end
 
       # The text colour the plugin puts on a set's main menu: its ink, or white when ink does not read on it.
+      # @spec openspec/specs/contrast/spec.md#requirement-text-goes-where-it-reads
       def on_menu(token_set)
         best_on(token_set["menu"], [token_set["ink"], "#ffffff", "#1b1c1d"])
       end
 
       # { pair name => ratio or nil } for one token set. A set with a menu colour gets one more pair.
+      # @spec openspec/specs/contrast/spec.md#requirement-text-goes-where-it-reads
       def report(token_set)
         result = PAIRS.transform_values do |foreground, background|
           ratio(resolve(token_set, foreground), resolve(token_set, background))
@@ -115,6 +126,7 @@ module OpenProject
 
       # A dark block is only used when its main text reads on its page background. One that fails that
       # would make every page unreadable, so for such a set the dark theme keeps OpenProject's own colours.
+      # @spec openspec/specs/contrast/spec.md#requirement-text-goes-where-it-reads
       def dark_usable?(token_set)
         return false unless token_set.dark?
 
@@ -125,12 +137,14 @@ module OpenProject
       # The text on the selected menu item in the dark theme. The dark blocks keep the light theme's
       # primary-deep, a dark colour, on a dark primary-light. So the rule decides: the block's own
       # primary-deep when it reads, else whichever of its ink and white reads best.
+      # @spec openspec/specs/contrast/spec.md#requirement-text-goes-where-it-reads
       def dark_on_selected(dark)
         best_on(dark["primary-light"], [dark["primary-deep"], dark["ink"], "#ffffff"])
       end
 
       # The contrast in the dark theme as the plugin draws it, or nil when the set has no dark block.
       # In the dark theme links sit on the ground colour, not on white.
+      # @spec openspec/specs/contrast/spec.md#requirement-text-goes-where-it-reads
       def dark_report(token_set)
         return nil unless token_set.dark?
 
@@ -146,15 +160,18 @@ module OpenProject
         report
       end
 
+      # @spec openspec/specs/contrast/spec.md#requirement-text-goes-where-it-reads
       def dark_failures(token_set)
         (dark_report(token_set) || {}).select { |_pair, value| value && value < MINIMUM }.keys
       end
 
       # The names of the pairs under 4.5:1. A pair that cannot be computed is not listed here, see #unknown.
+      # @spec openspec/specs/contrast/spec.md#requirement-text-goes-where-it-reads
       def failures(token_set)
         report(token_set).select { |_pair, value| value && value < MINIMUM }.keys
       end
 
+      # @spec openspec/specs/contrast/spec.md#requirement-text-goes-where-it-reads
       def unknown(token_set)
         report(token_set).select { |_pair, value| value.nil? }.keys
       end
@@ -163,6 +180,7 @@ module OpenProject
       # the strongest one up to max (a share, 0.12 is 12%) that keeps the text above the minimum on it, as a hex
       # colour. Every set generated from thematiq reads on its primary; a light layer can still take it under.
       # nil when either colour cannot be read.
+      # @spec openspec/specs/contrast/spec.md#requirement-text-goes-where-it-reads
       def tint(background, text, max)
         back = rgba(background)
         fore = rgba(text)
@@ -176,10 +194,12 @@ module OpenProject
         end
       end
 
+      # @spec openspec/specs/contrast/spec.md#requirement-the-contrast-ratio-is-measured-as-wcag-defines-it-or-not-at-all
       def resolve(token_set, reference)
         reference.start_with?("#") ? reference : token_set[reference]
       end
 
+      # @spec openspec/specs/contrast/spec.md#requirement-the-contrast-ratio-is-measured-as-wcag-defines-it-or-not-at-all
       def luminance(channels)
         r, g, b = channels.map do |channel|
           value = channel / 255.0
@@ -189,6 +209,7 @@ module OpenProject
       end
 
       # [red, green, blue, alpha] for a hex colour, rgb() or rgba(). nil for any other syntax.
+      # @spec openspec/specs/contrast/spec.md#requirement-the-contrast-ratio-is-measured-as-wcag-defines-it-or-not-at-all
       def rgba(color)
         return nil unless color.is_a?(String)
 
@@ -199,6 +220,7 @@ module OpenProject
         end
       end
 
+      # @spec openspec/specs/contrast/spec.md#requirement-the-contrast-ratio-is-measured-as-wcag-defines-it-or-not-at-all
       def rgb_arguments(arguments)
         parts = arguments.split(%r{[\s,/]+}).reject(&:empty?)
         return nil unless parts.size.between?(3, 4) && parts.first(3).all? { |part| part.match?(/\A\d{1,3}\z/) }

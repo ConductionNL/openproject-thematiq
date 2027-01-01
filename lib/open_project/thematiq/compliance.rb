@@ -11,12 +11,14 @@ module OpenProject
     # shell draws, light and dark, with its ratio and verdict against WCAG 2.1 success criterion 1.4.3 (4.5 to 1).
     # And the two documents generated from the code, so they cannot drift: the contrast of every shipped set, and
     # the reference of every token. No Rails here.
+    # @spec openspec/specs/contrast/spec.md#requirement-an-audit-report-names-every-design-system-in-use-and-its-verdicts
     module Compliance
       CRITERION = "WCAG 2.1 SC 1.4.3 Contrast (Minimum), AA, 4.5 to 1"
 
       module_function
 
       # in_use: [[token set, where]] - where says what uses it: "instance", "project demo-project", "module meetings".
+      # @spec openspec/specs/contrast/spec.md#requirement-an-audit-report-names-every-design-system-in-use-and-its-verdicts
       def report(in_use, generated_at:)
         systems = in_use.group_by { |token_set, _where| token_set.id }.map do |_id, uses|
           token_set = uses.first.first
@@ -34,6 +36,7 @@ module OpenProject
       STATUS_KEYS = %w[color-error color-warning color-success].freeze
 
       # The status colours the set gives, as text on its page background and on white (sur-error-contrast).
+      # @spec openspec/specs/contrast/spec.md#requirement-an-audit-report-names-every-design-system-in-use-and-its-verdicts
       def status_report(token_set)
         STATUS_KEYS.each_with_object({}) do |key, result|
           colour = token_set.vocabulary[key]
@@ -45,6 +48,7 @@ module OpenProject
         end
       end
 
+      # @spec openspec/specs/contrast/spec.md#requirement-an-audit-report-names-every-design-system-in-use-and-its-verdicts
       def pairs(report)
         report.map do |pair, ratio|
           { "pair" => pair, "ratio" => ratio,
@@ -57,6 +61,7 @@ module OpenProject
       PAIR_ORDER = %w[on-primary on-action ink-on-ground muted-on-ground link-on-white primary-deep-on-primary-light text-on-menu].freeze
 
       # docs/contrast-report.md: the contrast of every design system that ships with the plugin.
+      # @spec openspec/specs/contrast/spec.md#requirement-an-audit-report-names-every-design-system-in-use-and-its-verdicts
       def contrast_document(catalogue)
         rows = catalogue.sets.map do |token_set|
           report = Contrast.report(token_set)
@@ -78,6 +83,7 @@ module OpenProject
         MARKDOWN
       end
 
+      # @spec openspec/specs/contrast/spec.md#requirement-an-audit-report-names-every-design-system-in-use-and-its-verdicts
       def format_ratio(ratio)
         return "unknown" if ratio.nil?
 
@@ -86,6 +92,7 @@ module OpenProject
       end
 
       # docs/token-reference.md: every value a design system can hold, its CSS name, its kind and where it shows.
+      # @spec openspec/specs/contrast/spec.md#requirement-an-audit-report-names-every-design-system-in-use-and-its-verdicts
       def token_document(labels)
         roles = Tokens::TokenSet::ALL_KINDS.map do |key, kind|
           css = Tokens::TokenSet::PRINT_KEYS.include?(key) ? "none, PDF export only" : "`--thematiq-#{key == 'font-family' ? 'font' : key}`"

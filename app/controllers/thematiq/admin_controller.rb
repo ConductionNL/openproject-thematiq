@@ -625,6 +625,7 @@ module Thematiq
     end
 
     # Evidence of contrast for an audit: every design system in use, light and dark. HTML to read or print, JSON to keep.
+    # @spec openspec/specs/contrast/spec.md#requirement-an-audit-report-names-every-design-system-in-use-and-its-verdicts
     def compliance
       @report = OpenProject::Thematiq::Compliance.report(design_systems_in_use, generated_at: Time.current.utc.iso8601)
       respond_to do |format|
@@ -677,6 +678,7 @@ module Thematiq
     private
 
     # [[token set, where]] for the instance, every project and every module with a design system of its own.
+    # @spec openspec/specs/contrast/spec.md#requirement-an-audit-report-names-every-design-system-in-use-and-its-verdicts
     def design_systems_in_use
       list = [[@store.active_token_set, "instance"]]
       return list unless Thematiq::Scope.ready?
