@@ -204,6 +204,7 @@ module Thematiq
     end
 
     # The environment marker: a label on every page, such as "Test", in a colour. Empty clears it.
+    # @spec openspec/specs/governance/spec.md#requirement-a-marker-says-which-environment-a-page-is-on
     def update_environment_marker
       if @store.save_environment_marker(params[:environment_label], params[:environment_colour])
         record_change("environment_marker", params[:environment_label].to_s.strip.first(30).presence)
@@ -268,6 +269,7 @@ module Thematiq
     end
 
     # The footer's legal links.
+    # @spec openspec/specs/governance/spec.md#requirement-the-legal-links-take-only-web-addresses
     def update_footer_links
       given = OpenProject::Thematiq::Store::FOOTER_LINKS.to_h { |kind| [kind, params.dig(:footer_links, kind).to_s] }
       if @store.save_footer_links(given)
@@ -296,6 +298,7 @@ module Thematiq
     end
 
     # A deprecation of one token, or its removal. It changes no value: it is a notice for the people who use the tokens.
+    # @spec openspec/specs/governance/spec.md#requirement-a-deprecation-announces-a-token-before-it-goes-and-changes-nothing
     def update_deprecation
       if params[:remove].present?
         @store.delete_deprecation(params[:remove].to_s)
@@ -700,6 +703,7 @@ module Thematiq
     end
 
     # The environment names the design system: the page cannot change it.
+    # @spec openspec/specs/governance/spec.md#requirement-the-environment-can-name-the-design-system-and-it-wins
     def refuse_environment
       flash[:error] = t("thematiq.environment.error_apply", variable: OpenProject::Thematiq::Store::ENVIRONMENT_KEY)
       redirect_to action: :show

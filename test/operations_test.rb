@@ -11,6 +11,7 @@ class OperationsTest < Minitest::Test
     Store.new(backend: MemoryBackend.new(data), env:)
   end
 
+  # @spec openspec/specs/governance/spec.md#scenario-the-environment-names-the-design-system-and-wins
   def test_the_environment_names_the_design_system_and_wins
     s = store({ "THEMATIQ_DESIGN_SYSTEM" => "zuiddrecht" }, { "active_id" => "amsterdam" })
 
@@ -19,6 +20,7 @@ class OperationsTest < Minitest::Test
     assert_equal "amsterdam", store({}, { "active_id" => "amsterdam" }).active_token_set.id
   end
 
+  # @spec openspec/specs/governance/spec.md#scenario-an-unknown-or-hostile-value-is-ignored
   def test_an_unknown_or_hostile_value_in_the_environment_is_ignored
     ["nothing-like-this", "red; } body {", "../../etc/passwd", "custom-7"].each do |value|
       s = store({ "THEMATIQ_DESIGN_SYSTEM" => value }, { "active_id" => "amsterdam" })
@@ -30,6 +32,7 @@ class OperationsTest < Minitest::Test
     assert_nil store({ "THEMATIQ_DESIGN_SYSTEM" => "  " }).environment_value
   end
 
+  # @spec openspec/specs/governance/spec.md#scenario-the-environment-names-the-design-system-and-wins
   def test_the_environment_may_name_a_custom_design_system
     s = store({ "THEMATIQ_DESIGN_SYSTEM" => "custom-2" },
               { "customs" => { "custom-2" => { "name" => "Town hall", "based_on" => "cunningham", "overrides" => { "primary" => "#aa0055" } } } })

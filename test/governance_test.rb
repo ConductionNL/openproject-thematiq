@@ -12,6 +12,7 @@ class GovernanceTest < Minitest::Test
     Store.new(backend: MemoryBackend.new(data), env:)
   end
 
+  # @spec openspec/specs/governance/spec.md#scenario-the-marker-is-saved-cleared-and-checked
   def test_the_marker_is_saved_cleared_and_checked
     s = store
     assert_nil s.environment_marker
@@ -23,12 +24,14 @@ class GovernanceTest < Minitest::Test
     refute s.save_environment_marker("Test", "red; } body {")
   end
 
+  # @spec openspec/specs/governance/spec.md#scenario-the-marker-is-saved-cleared-and-checked
   def test_the_environment_wins_and_a_bad_value_is_ignored
     assert_equal "Acceptance", store({ "THEMATIQ_ENVIRONMENT_LABEL" => "Acceptance" }, { "environment_label" => "Test" }).environment_marker["label"]
     assert_equal "Test", store({ "THEMATIQ_ENVIRONMENT_LABEL" => "<b>" }, { "environment_label" => "Test" }).environment_marker["label"]
     assert store({ "THEMATIQ_ENVIRONMENT_LABEL" => "Prod" }).environment_marker["from_environment"]
   end
 
+  # @spec openspec/specs/governance/spec.md#scenario-a-deprecation-is-saved-with-its-rules-and-changes-no-value
   def test_a_deprecation_is_saved_with_its_rules
     s = store
     assert_nil s.save_deprecation(key: "accent", severity: "warning", replacement: "color-error", removal: "2027-01-01", message: "Use the error colour", today: TODAY)
@@ -47,6 +50,7 @@ class GovernanceTest < Minitest::Test
     assert_empty s.deprecations
   end
 
+  # @spec openspec/specs/governance/spec.md#scenario-a-deprecation-is-saved-with-its-rules-and-changes-no-value
   def test_a_deprecation_changes_no_value
     s = store
     before = s.active_token_set.tokens
@@ -54,6 +58,7 @@ class GovernanceTest < Minitest::Test
     assert_equal before, s.active_token_set.tokens
   end
 
+  # @spec openspec/specs/governance/spec.md#requirement-a-marker-says-which-environment-a-page-is-on
   def test_the_bundle_carries_and_checks_both
     catalogue = OpenProject::Thematiq::Catalogue.bundled
     s = store

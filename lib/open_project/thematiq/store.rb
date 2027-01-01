@@ -49,6 +49,7 @@ module OpenProject
       end
 
       # What the environment says, as it says it. nil when the variable is not set or empty.
+      # @spec openspec/specs/governance/spec.md#requirement-the-environment-can-name-the-design-system-and-it-wins
       def environment_value
         value = @env[ENVIRONMENT_KEY].to_s.strip
         value.empty? ? nil : value[0, 64]
@@ -56,6 +57,7 @@ module OpenProject
 
       # The id of the environment's design system, when it names one there is. An unknown id is ignored, and the
       # health report says so.
+      # @spec openspec/specs/governance/spec.md#requirement-the-environment-can-name-the-design-system-and-it-wins
       def environment_id
         value = environment_value
         value && find_set(value) ? value : nil
@@ -147,6 +149,7 @@ module OpenProject
       FOOTER_LINKS = %w[privacy imprint accessibility].freeze
 
       # kind => address, for the links that are set. Only http and https addresses, checked again on the way out.
+      # @spec openspec/specs/governance/spec.md#requirement-the-legal-links-take-only-web-addresses
       def footer_links
         stored = data["footer_links"]
         return {} unless stored.is_a?(Hash)
@@ -158,6 +161,7 @@ module OpenProject
       end
 
       # Stores the three addresses; an empty one is removed. false: one is not an http or https address.
+      # @spec openspec/specs/governance/spec.md#requirement-the-legal-links-take-only-web-addresses
       def save_footer_links(given)
         given = given.respond_to?(:to_h) ? given.to_h : {}
         cleaned = {}
@@ -602,6 +606,7 @@ module OpenProject
 
       # { "label" => ..., "colour" => ..., "text" => ..., "from_environment" => bool } or nil when there is none.
       # The environment variable wins over the admin page, like THEMATIQ_DESIGN_SYSTEM.
+      # @spec openspec/specs/governance/spec.md#requirement-a-marker-says-which-environment-a-page-is-on
       def environment_marker
         from_env = @env[ENVIRONMENT_LABEL_KEY].to_s.strip
         label = MARKER_LABEL.match?(from_env) ? from_env : data["environment_label"]
@@ -613,6 +618,7 @@ module OpenProject
       end
 
       # Stores the label and its colour, or clears both when the label is empty. false: nothing stored.
+      # @spec openspec/specs/governance/spec.md#requirement-a-marker-says-which-environment-a-page-is-on
       def save_environment_marker(label, colour)
         label = label.to_s.strip
         return write("environment_label" => nil, "environment_colour" => nil) || true if label.empty?
@@ -631,6 +637,7 @@ module OpenProject
 
       # Every stored deprecation, checked again on the way out. due: the removal date has passed. Nothing is
       # ever removed or changed because of a deprecation: it is a notice.
+      # @spec openspec/specs/governance/spec.md#requirement-a-deprecation-announces-a-token-before-it-goes-and-changes-nothing
       def deprecations(today: Date.today)
         stored = data["deprecations"]
         return [] unless stored.is_a?(Hash)
@@ -646,6 +653,7 @@ module OpenProject
       end
 
       # Stores one deprecation. Returns nil, or a short code that says why nothing was stored.
+      # @spec openspec/specs/governance/spec.md#requirement-a-deprecation-announces-a-token-before-it-goes-and-changes-nothing
       def save_deprecation(key:, severity:, replacement: nil, removal: nil, message: nil, today: Date.today)
         key = key.to_s
         replacement = replacement.to_s.empty? ? nil : replacement.to_s
@@ -669,6 +677,7 @@ module OpenProject
         nil
       end
 
+      # @spec openspec/specs/governance/spec.md#requirement-a-deprecation-announces-a-token-before-it-goes-and-changes-nothing
       def delete_deprecation(key)
         current = data["deprecations"].is_a?(Hash) ? data["deprecations"] : {}
         write("deprecations" => current.except(key.to_s))

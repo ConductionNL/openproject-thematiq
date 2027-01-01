@@ -24,6 +24,7 @@ class SurfacesTest < Minitest::Test
     refute_includes Generator.new(stripe_set("brand-stripe-color-1" => "#2f6b4a")).css, "--thematiq-v-brand-stripe"
   end
 
+  # @spec openspec/specs/governance/spec.md#scenario-footer-links-only-take-web-addresses
   def test_footer_links_only_take_web_addresses
     store = Thematiq::Store.new(backend: MemoryBackend.new, env: {})
     assert store.save_footer_links("privacy" => "https://example.org/privacy", "imprint" => "", "accessibility" => "http://example.org/a11y")
@@ -34,6 +35,7 @@ class SurfacesTest < Minitest::Test
     assert_equal 2, store.footer_links.size, "a refused save keeps the links of before"
   end
 
+  # @spec openspec/specs/uploads/spec.md#requirement-an-uploaded-logo-icon-and-background-win-over-the-bundled-ones
   def test_the_sign_in_background_rule
     Thematiq::Assets.upload_source = lambda do |_set_id|
       [Thematiq::Uploads::Record.build(token: "b" * 64, set_id: "custom", kind: "login_background", format: "jpeg", byte_size: 10, sha256: "0f" * 32)]
