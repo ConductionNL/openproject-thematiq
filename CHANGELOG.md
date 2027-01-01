@@ -4,6 +4,11 @@ All notable changes to the plugin. The numbers follow [semantic versioning](http
 
 ## 0.3.0, not yet released
 
+### Security posture
+
+- The setup endpoint and the metrics endpoint answer 429 to a source that asks more than 20 and 30 times a minute, through Rack::Attack when OpenProject has it (#223).
+- The four public controllers carry a `public-endpoint` reason; the light or dark link carries a `state-changing-get` reason, because another product has to reach it with a link; the upload redirect helper of the admin controller is private (#223).
+
 ### Editor and switching
 
 - A picture of the sign-in page in the editor and in the apply dialog, and "The main button follows the primary colour" per custom design system (#76).

@@ -38,6 +38,15 @@ module OpenProject
                            headers: { "Cache-Control" => "public, max-age=86400" }
       end
 
+      # The token endpoints answer 429 to a source that asks too often. Rack::Attack is OpenProject's own; without it
+      # the plugin adds nothing.
+      initializer "openproject_thematiq.throttles" do
+        next unless defined?(::Rack::Attack)
+
+        require "open_project/thematiq/throttles"
+        OpenProject::Thematiq::Throttles.register(::Rack::Attack)
+      end
+
       # A branding package that applies itself at start, when THEMATIQ_BUNDLE_FILE names one. See BootBundle.
       config.after_initialize do
         next if ENV[OpenProject::Thematiq::BootBundle::FILE_KEY].to_s.strip.empty?

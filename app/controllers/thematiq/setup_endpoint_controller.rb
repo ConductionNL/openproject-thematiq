@@ -8,6 +8,7 @@ module Thematiq
   #   off, or no key yet      404, as if the address did not exist
   #   on, key missing/wrong   403
   #   on, key right           200 with the file, never cached
+  # public-endpoint: another instance pulls the setup without a session; the share key is the check, off and 404 until an administrator turns it on.
   class SetupEndpointController < ActionController::Metal
     Federation = OpenProject::Thematiq::Federation
 
