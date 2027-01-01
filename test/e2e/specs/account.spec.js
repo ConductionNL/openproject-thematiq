@@ -28,8 +28,14 @@ test.describe("account settings", () => {
     const value = "Release train engineer";
     await page.goto("/my/account");
     const token = await page.locator('meta[name="csrf-token"]').getAttribute("content");
-    const created = await page.request.post("/custom_fields", {
-      form: { type: "UserCustomField", "custom_field[name]": name, "custom_field[field_format]": "string", authenticity_token: token }
+    // Since OpenProject 17.9 a user attribute lives under Administration > Users and belongs to a section.
+    const settings = await (await page.request.get("/admin/settings/user_custom_fields")).text();
+    const section = (settings.match(/user_custom_fields\/new\?[^"]*?custom_field_section_id=(\d+)/) || [])[1];
+    expect(section, "core offers a section for user attributes").toMatch(/^\d+$/);
+    const created = await page.request.post("/admin/settings/user_custom_fields", {
+      form: { type: "UserCustomField", "custom_field[name]": name, "custom_field[field_format]": "string",
+              "custom_field[custom_field_section_id]": section, "custom_field[editable]": "1", "custom_field[admin_only]": "0",
+              authenticity_token: token }
     });
     expect(created.status(), "core creates the user attribute").toBeLessThan(400);
 
@@ -58,7 +64,7 @@ test.describe("account settings", () => {
       await page.locator("#thematiq-profile-job_title").selectOption("");
       await page.locator("#thematiq-profile-form").getByRole("button", { name: "Save profile attributes" }).click();
       const again = await page.locator('meta[name="csrf-token"]').getAttribute("content");
-      await page.request.post(`/custom_fields/${id}`, { form: { _method: "delete", authenticity_token: again } });
+      await page.request.post(`/admin/settings/user_custom_fields/${id}`, { form: { _method: "delete", authenticity_token: again } });
     }
   });
 
