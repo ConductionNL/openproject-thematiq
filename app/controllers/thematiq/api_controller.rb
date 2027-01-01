@@ -65,6 +65,7 @@ module Thematiq
     end
 
     # The icon library: every set with its licence and source, and the names in it. An icon is at /thematiq/icons/<set>/<name>.svg.
+    # @spec openspec/specs/icon-library/spec.md#requirement-the-bundled-icon-sets-are-listed-with-their-licences
     def icons
       root = OpenProject::Configuration["rails_relative_url_root"].to_s
       render json: { "version" => OpenProject::Thematiq::ReadAPI::VERSION, "url_template" => "#{root}#{OpenProject::Thematiq::Icons::URL_PREFIX}/{set}/{name}.svg",

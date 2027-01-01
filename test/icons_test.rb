@@ -8,6 +8,7 @@ class IconsTest < Minitest::Test
   Icons = OpenProject::Thematiq::Icons
   ROOT = File.expand_path("..", __dir__)
 
+  # @spec openspec/specs/icon-library/spec.md#scenario-the-inventory-matches-the-files
   def test_the_inventory_matches_the_files_and_names_every_licence
     assert_equal %w[den-haag dsfr open-gemeenten rvo], Icons.sets.keys.sort
     Icons.sets.each do |set, entry|
@@ -18,6 +19,7 @@ class IconsTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/icon-library/spec.md#scenario-no-icon-can-run-or-load-anything
   def test_every_icon_is_an_svg_document_the_sanitiser_keeps_as_it_is
     Dir[File.join(ROOT, "public/thematiq/icons/**/*.svg")].each do |path|
       text = File.read(path)
@@ -26,6 +28,7 @@ class IconsTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/icon-library/spec.md#scenario-no-icon-can-run-or-load-anything
   def test_no_icon_holds_script_or_a_reference_outward
     Dir[File.join(ROOT, "public/thematiq/icons/**/*.svg")].each do |path|
       text = File.read(path)
@@ -33,6 +36,7 @@ class IconsTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/icon-library/spec.md#scenario-an-icon-by-name
   def test_an_icon_by_name
     name = Icons.sets["rvo"]["names"].first
     assert_equal "/thematiq/icons/rvo/#{name}.svg", Icons.url("rvo", name)
