@@ -3,7 +3,6 @@
 require "test_helper"
 require "tmpdir"
 require "fileutils"
-require "minitest/mock"
 require "yaml"
 require "open_project/thematiq/pages"
 
@@ -109,15 +108,24 @@ class PagesTest < Minitest::Test
     klass
   end
 
+  # Pages.setting answers `value` inside the block. OpenProject's minitest ships without minitest/mock.
+  def with_setting(value)
+    original = Pages.method(:setting)
+    Pages.define_singleton_method(:setting) { value }
+    yield
+  ensure
+    Pages.define_singleton_method(:setting, original)
+  end
+
   def test_an_installed_page_draws_thematiq_and_yields_to_core_when_it_should
     klass = installed_fake
-    Pages.stub(:setting, nil) do
+    with_setting(nil) do
       assert_equal :thematiq, klass.new.account
       assert_equal :core, klass.new(classic: "1").account
       assert_equal :core, klass.new(format: :json).account
       assert_equal :core, klass.new(fail: true).account, "a failure before rendering falls back to core's page"
     end
-    Pages.stub(:setting, "account") { assert_equal :core, klass.new.account }
+    with_setting("account") { assert_equal :core, klass.new.account }
   end
 
   def test_install_is_idempotent_and_skips_a_controller_that_cannot_draw_the_page
