@@ -3,7 +3,7 @@
 - [x] 1.2 Store settings `page_takeovers` (one switch per page) and `profile_attributes` (mapped user attributes) on the plugin's settings page
 
 ## 2. Account and Activity
-- [ ] 2.1 Account settings page saving through core's form; mapped attributes; cards linking core's pages; read-only e-mail for identity provider users
+- [x] 2.1 Account settings page saving through core's form; mapped attributes; cards linking core's pages; read-only e-mail for identity provider users
 - [ ] 2.2 Activity page on core's fetcher: pills, day cards, changes as sentences, #id and subject
 
 ## 3. Members
