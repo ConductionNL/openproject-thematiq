@@ -1,6 +1,7 @@
 // Account settings drawn by Thematiq (Pages::Account, #249): the profile, the Notifications card that summarises
 // core's notification settings, and core's own page with ?classic=1.
 const { test, expect } = require("@playwright/test");
+const { config } = require("../support/env");
 
 test.describe("account settings", () => {
   test("Thematiq draws the page and the profile saves through core's form", async ({ page }) => {
@@ -52,7 +53,14 @@ test.describe("account settings", () => {
       const field = page.locator('[data-thematiq-profile="job_title"]');
       await expect(field).toHaveAttribute("name", `user[custom_field_values][${id}]`);
       await field.fill(value);
-      await Promise.all([page.waitForLoadState("load"), page.locator(".thematiq-account__head").getByRole("button", { name: "Save" }).click()]);
+      await page.locator(".thematiq-account__head").getByRole("button", { name: "Save" }).click();
+      // Core asks for the password before it saves account settings, on its page and on this one alike.
+      const confirm = page.locator('[data-test-selector="op-my--password-confirmation-dialog"]');
+      await confirm.locator('input[name="password_confirmation"]').fill(config.password);
+      await Promise.all([
+        page.waitForResponse((response) => response.request().method() === "POST" && new URL(response.url()).pathname.endsWith("/my/account")),
+        confirm.locator('[data-test-selector="op-my--password-confirmation-dialog--submit-button"]').click()
+      ]);
 
       await page.goto("/my/account");
       await expect(page.locator('[data-thematiq-profile="job_title"]')).toHaveValue(value);
