@@ -648,6 +648,7 @@ module OpenProject
       end
 
       # Replaces the setup's part of the settings with a checked bundle's. Keys a bundle does not carry stay.
+      # @spec openspec/specs/transfer/spec.md#requirement-the-whole-setup-travels-as-one-configuration-file
       def replace_setup(settings)
         kept = data.except(*Bundle::SETTING_KEYS, "custom", "use_custom")
         @backend.write(kept.merge(settings.slice(*Bundle::SETTING_KEYS)))

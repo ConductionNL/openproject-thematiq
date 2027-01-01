@@ -17,6 +17,7 @@ module OpenProject
     #
     # This module needs no Rails. Reading a bundle is reading hostile input: every value is checked again, the way
     # the store checks what it reads, and a bundle with one part that fails is refused whole.
+    # @spec openspec/specs/transfer/spec.md#requirement-the-whole-setup-travels-as-one-configuration-file
     module Bundle
       FORMAT = "openproject-thematiq-bundle"
       VERSION = 1
@@ -29,9 +30,11 @@ module OpenProject
                         planned_switches locked_projects footer_links email_styled email_footer gallery_enabled gallery_url
                         appearance_link_enabled group_choices icon_pack].freeze
 
+      # @spec openspec/specs/transfer/spec.md#requirement-a-configuration-file-is-checked-whole-and-shows-what-it-changes-before-it-is-applied
       class Refused < StandardError
         attr_reader :code
 
+        # @spec openspec/specs/transfer/spec.md#requirement-a-configuration-file-is-checked-whole-and-shows-what-it-changes-before-it-is-applied
         def initialize(code)
           @code = code
           super(code)
@@ -39,6 +42,7 @@ module OpenProject
       end
 
       # settings: the plugin's settings hash. scopes: rows with project_identifier, module_name, design_system_id.
+      # @spec openspec/specs/transfer/spec.md#requirement-the-whole-setup-travels-as-one-configuration-file
       def self.build(settings:, scopes:, plugin_version: nil)
         { "format" => FORMAT, "version" => VERSION, "plugin_version" => plugin_version,
           "settings" => settings_part(settings),
@@ -47,6 +51,7 @@ module OpenProject
           end.sort_by { |row| [row["project"].to_s, row["module"]] } }
       end
 
+      # @spec openspec/specs/transfer/spec.md#requirement-the-whole-setup-travels-as-one-configuration-file
       def self.settings_part(settings)
         part = (settings.is_a?(Hash) ? settings : {}).slice(*SETTING_KEYS)
         # The shape of the version with one custom design system moves into "customs", as the store reads it.
@@ -55,20 +60,24 @@ module OpenProject
       end
 
       # The JSON text of a bundle, for a download or a version.
+      # @spec openspec/specs/transfer/spec.md#requirement-the-whole-setup-travels-as-one-configuration-file
       def self.dump(bundle)
         JSON.pretty_generate(bundle)
       end
 
       # A store that writes nowhere, for checking values by the store's own rules.
       class ProbeBackend
+        # @spec openspec/specs/transfer/spec.md#requirement-a-configuration-file-is-checked-whole-and-shows-what-it-changes-before-it-is-applied
         def initialize
           @data = {}
         end
 
+        # @spec openspec/specs/transfer/spec.md#requirement-a-configuration-file-is-checked-whole-and-shows-what-it-changes-before-it-is-applied
         def read
           @data
         end
 
+        # @spec openspec/specs/transfer/spec.md#requirement-a-configuration-file-is-checked-whole-and-shows-what-it-changes-before-it-is-applied
         def write(data)
           @data = data
         end
@@ -80,6 +89,7 @@ module OpenProject
       # Reads a bundle and checks every part of it. catalogue: the design systems that ship with the plugin.
       # project_exists: a callable that says whether a project identifier is known here.
       # Raises Refused with a short code when any part fails.
+      # @spec openspec/specs/transfer/spec.md#requirement-a-configuration-file-is-checked-whole-and-shows-what-it-changes-before-it-is-applied
       def self.read(input, catalogue:, project_exists: ->(_identifier) { true })
         document = parse(input)
         raise Refused, "not_a_bundle" unless document.is_a?(Hash) && document["format"] == FORMAT
@@ -96,6 +106,7 @@ module OpenProject
         Checked.new(settings: settings.merge("customs" => customs).compact, scopes:)
       end
 
+      # @spec openspec/specs/transfer/spec.md#requirement-a-configuration-file-is-checked-whole-and-shows-what-it-changes-before-it-is-applied
       def self.parse(input)
         return input if input.is_a?(Hash)
         raise Refused, "empty" if input.nil? || input.to_s.strip.empty?
@@ -107,6 +118,7 @@ module OpenProject
       end
 
       # Every custom design system must read as the store reads it: a valid draft with a name.
+      # @spec openspec/specs/transfer/spec.md#requirement-a-configuration-file-is-checked-whole-and-shows-what-it-changes-before-it-is-applied
       def self.check_customs(customs, catalogue)
         return {} if customs.nil?
         raise Refused, "customs" unless customs.is_a?(Hash) && customs.size <= Store::MAX_CUSTOMS
@@ -127,6 +139,7 @@ module OpenProject
                                                                   "documentation_url") }
       end
 
+      # @spec openspec/specs/transfer/spec.md#requirement-a-configuration-file-is-checked-whole-and-shows-what-it-changes-before-it-is-applied
       def self.check_settings(settings, known)
         require "time"
         raise Refused, "active" unless settings["active_id"].nil? || known.call(settings["active_id"])
@@ -166,6 +179,7 @@ module OpenProject
         raise Refused, "custom_css" unless settings["custom_css"].nil? || (settings["custom_css"].is_a?(String) && CustomCss.check(settings["custom_css"]).ok?)
       end
 
+      # @spec openspec/specs/transfer/spec.md#requirement-a-configuration-file-is-checked-whole-and-shows-what-it-changes-before-it-is-applied
       def self.check_own_tokens(tokens)
         return if tokens.nil?
         raise Refused, "own_tokens" unless tokens.is_a?(Hash) && tokens.size <= Store::MAX_OWN_TOKENS
@@ -178,6 +192,7 @@ module OpenProject
       end
 
       # The environment marker and the deprecations, checked by the store's own rules on a store of their own.
+      # @spec openspec/specs/transfer/spec.md#requirement-a-configuration-file-is-checked-whole-and-shows-what-it-changes-before-it-is-applied
       def self.check_marker_and_deprecations(settings)
         probe = Store.new(backend: ProbeBackend.new, catalogue: Catalogue.bundled, env: {})
         raise Refused, "icon_pack" unless settings["icon_pack"].nil? || probe.save_icon_pack_choice(settings["icon_pack"])
@@ -199,6 +214,7 @@ module OpenProject
         end
       end
 
+      # @spec openspec/specs/transfer/spec.md#requirement-a-configuration-file-is-checked-whole-and-shows-what-it-changes-before-it-is-applied
       def self.check_scopes(scopes, known, project_exists)
         return [] if scopes.nil?
         raise Refused, "scopes" unless scopes.is_a?(Array) && scopes.size <= MAX_SCOPES
@@ -223,6 +239,7 @@ module OpenProject
 
       # What applying +after+ changes on top of +before+, both checked bundles or built ones, as [code, details].
       # names: a callable from a design system id to its name in either bundle.
+      # @spec openspec/specs/transfer/spec.md#requirement-a-configuration-file-is-checked-whole-and-shows-what-it-changes-before-it-is-applied
       def self.changes(before, after)
         b = settings_of(before)
         a = settings_of(after)
@@ -254,10 +271,12 @@ module OpenProject
         list
       end
 
+      # @spec openspec/specs/transfer/spec.md#requirement-the-whole-setup-travels-as-one-configuration-file
       def self.settings_of(bundle)
         bundle.is_a?(Checked) ? bundle.settings : (bundle["settings"] || {})
       end
 
+      # @spec openspec/specs/transfer/spec.md#requirement-the-whole-setup-travels-as-one-configuration-file
       def self.scopes_of(bundle)
         rows = if bundle.is_a?(Checked)
                  bundle.scopes

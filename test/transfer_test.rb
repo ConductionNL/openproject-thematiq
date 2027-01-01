@@ -18,6 +18,7 @@ class TransferTest < Minitest::Test
     assert_raises(Transfer::Refused) { Transfer.import(text) }.code
   end
 
+  # @spec openspec/specs/transfer/spec.md#scenario-export-then-import-gives-the-same-design-system
   def test_export_then_import_gives_the_same_design_system
     original = TokenSet.from_set(set_hash("accent" => "#cc0000"))
     copy = Transfer.import(Transfer.export(original))
@@ -27,12 +28,14 @@ class TransferTest < Minitest::Test
     assert_equal original.id, copy.id
   end
 
+  # @spec openspec/specs/transfer/spec.md#scenario-export-then-import-gives-the-same-design-system
   def test_every_bundled_set_survives_export_and_import
     OpenProject::Thematiq::Catalogue.bundled.sets.each do |token_set|
       assert_equal token_set.tokens, Transfer.import(Transfer.export(token_set)).tokens, token_set.id
     end
   end
 
+  # @spec openspec/specs/transfer/spec.md#scenario-export-then-import-gives-the-same-design-system
   def test_every_set_entry_of_the_catalogue_files_imports_as_it_is_written_there
     [OpenProject::Thematiq::Catalogue::FILE, OpenProject::Thematiq::Catalogue::OWN_FILE].each do |file|
       JSON.parse(File.read(file))["sets"].each do |entry|
@@ -44,6 +47,7 @@ class TransferTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/transfer/spec.md#scenario-export-then-import-gives-the-same-design-system
   def test_a_custom_design_system_survives_export_and_import
     base = TokenSet.fallback
     draft = CustomDraft.new(base:, name: "Mine", overrides: { "primary" => "#aa0055", "chip" => "#eeeeee" })
@@ -55,6 +59,7 @@ class TransferTest < Minitest::Test
     assert_equal draft.overrides, again.overrides, "only the values that differ from the base are overrides again"
   end
 
+  # @spec openspec/specs/transfer/spec.md#requirement-a-design-system-is-exported-as-a-file-in-the-set-shape-and-imports-as-it-was
   def test_the_export_is_the_set_shape_and_nothing_else
     exported = JSON.parse(Transfer.export(TokenSet.from_set(set_hash)))
 
@@ -62,25 +67,30 @@ class TransferTest < Minitest::Test
     assert_equal %w[file inverse_file licence redistributable], exported["logo"].keys
   end
 
+  # @spec openspec/specs/transfer/spec.md#scenario-export-then-import-gives-the-same-design-system
   def test_file_name
     assert_equal "thematiq-house-style.json", Transfer.file_name(TokenSet.from_set(set_hash))
     assert_equal "thematiq-a-b.json", Transfer.file_name(TokenSet.from_set(set_hash({}, "id" => "a.b")))
   end
 
+  # @spec openspec/specs/transfer/spec.md#scenario-broken-and-hostile-files-are-refused-whole
   def test_refuses_what_is_not_a_file_with_content
     [nil, "", "   \n", 7, []].each { |text| assert_equal "empty", refused(text) }
   end
 
+  # @spec openspec/specs/transfer/spec.md#scenario-broken-and-hostile-files-are-refused-whole
   def test_refuses_a_file_over_the_size_cap
     padded = JSON.generate(set_hash) + (" " * Transfer::MAX_BYTES)
 
     assert_equal "too_large", refused(padded)
   end
 
+  # @spec openspec/specs/transfer/spec.md#scenario-broken-and-hostile-files-are-refused-whole
   def test_refuses_what_is_not_json
     ["{ not json", "<html>", "\xff\xfe{}".b, "{\"id\": \"a\", ", "NaN"].each { |text| assert_equal "invalid_json", refused(text) }
   end
 
+  # @spec openspec/specs/transfer/spec.md#scenario-broken-and-hostile-files-are-refused-whole
   def test_refuses_json_that_is_not_a_set
     assert_equal "not_an_object", refused("[]")
     assert_equal "not_an_object", refused("\"x\"")
@@ -93,6 +103,7 @@ class TransferTest < Minitest::Test
     assert_equal "name_invalid", refused(JSON.generate(set_hash({}, "name" => "x" * 200)))
   end
 
+  # @spec openspec/specs/transfer/spec.md#scenario-broken-and-hostile-files-are-refused-whole
   def test_refuses_unknown_keys_at_every_level
     assert_equal "unknown_keys", refused(JSON.generate(set_hash({}, "version" => 1)))
     assert_equal "unknown_keys", refused(JSON.generate(set_hash({}, "script" => "<script>alert(1)</script>")))
@@ -100,10 +111,12 @@ class TransferTest < Minitest::Test
     assert_equal "unknown_keys", refused(JSON.generate(set_hash({}, "logo" => { "url" => "https://evil.example/x.svg" })))
   end
 
+  # @spec openspec/specs/transfer/spec.md#scenario-broken-and-hostile-files-are-refused-whole
   def test_refuses_deep_nesting
     assert_equal "invalid_json", refused(JSON.generate(set_hash({}, "logo" => { "file" => [[[["x"]]]] })))
   end
 
+  # @spec openspec/specs/transfer/spec.md#scenario-broken-and-hostile-files-are-refused-whole
   def test_one_hostile_value_refuses_the_whole_file
     OpenProject::Thematiq::Tokens::TokenSet::KINDS.each_key do |key|
       HOSTILE_VALUES.compact.each do |value|
@@ -114,12 +127,14 @@ class TransferTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/transfer/spec.md#requirement-an-imported-design-system-is-hostile-input-and-one-bad-value-refuses-the-file
   def test_a_null_token_is_a_missing_token
     imported = Transfer.import(JSON.generate(set_hash("accent" => nil)))
 
     assert_equal OpenProject::Thematiq::Tokens::Defaults::TOKENS["accent"], imported["accent"]
   end
 
+  # @spec openspec/specs/transfer/spec.md#scenario-a-hostile-logo-reference-is-dropped-and-a-hostile-name-stays-text
   def test_a_hostile_logo_reference_is_dropped_not_followed
     imported = Transfer.import(JSON.generate(set_hash({}, "logo" => { "file" => "../../../etc/passwd", "inverse_file" => "https://evil.example/x.svg",
                                                                         "licence" => "x", "redistributable" => true })))
@@ -128,6 +143,7 @@ class TransferTest < Minitest::Test
     assert_nil imported.logo_inverse_file
   end
 
+  # @spec openspec/specs/transfer/spec.md#scenario-a-hostile-logo-reference-is-dropped-and-a-hostile-name-stays-text
   def test_a_hostile_name_is_cleaned
     imported = Transfer.import(JSON.generate(set_hash({}, "name" => "<script>alert(1)</script>")))
 
@@ -135,6 +151,7 @@ class TransferTest < Minitest::Test
     refute_includes OpenProject::Thematiq::Variables::Generator.new(imported).css, "script"
   end
 
+  # @spec openspec/specs/transfer/spec.md#scenario-broken-and-hostile-files-are-refused-whole
   def test_duplicate_keys_cannot_smuggle_a_value_past_the_check
     text = '{"id":"a","name":"A","tokens":{"primary":"#aa0055","primary":"red; } body { display:none"}}'
 

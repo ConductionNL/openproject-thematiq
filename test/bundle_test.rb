@@ -28,6 +28,7 @@ class BundleTest < Minitest::Test
     Bundle.build(settings:, scopes:, plugin_version: "0.1.0")
   end
 
+  # @spec openspec/specs/transfer/spec.md#scenario-a-configuration-file-reads-back-as-it-was-written
   def test_a_bundle_carries_the_setup_and_nothing_else
     assert_equal Bundle::FORMAT, bundle["format"]
     refute bundle["settings"].key?("remembered_elsewhere")
@@ -36,6 +37,7 @@ class BundleTest < Minitest::Test
                   { "project" => "demo-project", "module" => "", "design_system" => "custom-2" }], bundle["scopes"]
   end
 
+  # @spec openspec/specs/transfer/spec.md#scenario-a-configuration-file-reads-back-as-it-was-written
   def test_a_bundle_reads_back_as_it_was_written
     checked = Bundle.read(Bundle.dump(bundle), catalogue:)
 
@@ -44,12 +46,14 @@ class BundleTest < Minitest::Test
     assert_empty Bundle.changes(bundle, checked)
   end
 
+  # @spec openspec/specs/transfer/spec.md#requirement-the-whole-setup-travels-as-one-configuration-file
   def test_the_shape_with_one_custom_design_system_moves_into_customs
     part = Bundle.settings_part("custom" => { "name" => "Old", "overrides" => {} }, "use_custom" => true)
 
     assert_equal({ "custom" => { "name" => "Old", "overrides" => {} } }, part["customs"])
   end
 
+  # @spec openspec/specs/transfer/spec.md#scenario-a-configuration-file-reads-back-as-it-was-written
   def test_a_store_takes_a_bundle_and_keeps_what_is_not_part_of_the_setup
     backend = MemoryBackend.new("remembered_elsewhere" => "stays", "active_id" => "zuiddrecht", "custom" => { "name" => "x", "overrides" => {} })
     store = Store.new(backend:)
@@ -67,6 +71,7 @@ class BundleTest < Minitest::Test
     assert_equal code, error.code
   end
 
+  # @spec openspec/specs/transfer/spec.md#scenario-broken-and-hostile-configuration-files-are-refused-whole
   def test_broken_and_hostile_files_are_refused_whole
     refused("empty", "")
     refused("invalid_json", "{nope")
@@ -78,6 +83,7 @@ class BundleTest < Minitest::Test
     refused("too_large", "{" + (" " * Bundle::MAX_BYTES) + "}")
   end
 
+  # @spec openspec/specs/transfer/spec.md#requirement-a-configuration-file-is-checked-whole-and-shows-what-it-changes-before-it-is-applied
   def test_a_custom_design_system_with_a_hostile_value_is_refused
     HOSTILE_VALUES.grep(String).reject { |value| value.strip.empty? }.each do |value|
       document = bundle
@@ -90,6 +96,7 @@ class BundleTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/transfer/spec.md#scenario-names-and-ids-from-outside-are-checked
   def test_names_and_ids_from_outside_are_checked
     refused("customs") { bundle.tap { |b| b["settings"]["customs"] = { "../etc" => { "name" => "x", "overrides" => {} } } } }
     refused("active") { bundle.tap { |b| b["settings"]["active_id"] = "nothing-like-this" } }
@@ -103,6 +110,7 @@ class BundleTest < Minitest::Test
     refused("scope_project", bundle, project_exists: ->(_identifier) { false })
   end
 
+  # @spec openspec/specs/transfer/spec.md#scenario-the-changes-name-what-a-restore-does
   def test_the_changes_name_what_a_restore_does
     before = Bundle.build(settings: { "active_id" => "cunningham" }, scopes: [])
     changes = Bundle.changes(before, Bundle.read(bundle, catalogue:)).map(&:first)

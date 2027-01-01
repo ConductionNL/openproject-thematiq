@@ -363,6 +363,7 @@ module Thematiq
     end
 
     # Sends one design system as a JSON file in the set shape. Uploaded files stay behind: the file names their kinds.
+    # @spec openspec/specs/transfer/spec.md#requirement-a-design-system-is-exported-as-a-file-in-the-set-shape-and-imports-as-it-was
     def export
       token_set = @store.custom_set(params[:id].to_s) || @store.catalogue.find(params[:id].to_s)
       return render_404 unless token_set
@@ -374,6 +375,7 @@ module Thematiq
 
     # Reads an uploaded file as a new custom design system. It never replaces one that is there.
     # The file is hostile input: Transfer checks all of it.
+    # @spec openspec/specs/transfer/spec.md#requirement-an-imported-design-system-is-hostile-input-and-one-bad-value-refuses-the-file
     def import
       text = uploaded_text
       imported = OpenProject::Thematiq::Transfer.import(text)
@@ -621,6 +623,7 @@ module Thematiq
 
     # --- the configuration file: the whole setup, to move from test to production ---
 
+    # @spec openspec/specs/transfer/spec.md#requirement-the-whole-setup-travels-as-one-configuration-file
     def bundle_export
       send_data OpenProject::Thematiq::Bundle.dump(Thematiq::Change.current_bundle(@store)),
                 filename: "openproject-thematiq-setup-#{Time.current.strftime('%Y-%m-%d')}.json",
@@ -629,6 +632,7 @@ module Thematiq
 
     # Reads a configuration file and shows what it changes. Nothing is written: the file goes back in the form of
     # the page, and is read and checked again when the administrator confirms.
+    # @spec openspec/specs/transfer/spec.md#requirement-a-configuration-file-is-checked-whole-and-shows-what-it-changes-before-it-is-applied
     def bundle_import
       file = params[:file]
       @bundle_text = file.respond_to?(:read) ? file.read(OpenProject::Thematiq::Bundle::MAX_BYTES + 1).to_s : params[:bundle].to_s
@@ -681,6 +685,7 @@ module Thematiq
       redirect_to action: :show
     end
 
+    # @spec openspec/specs/transfer/spec.md#requirement-a-configuration-file-is-checked-whole-and-shows-what-it-changes-before-it-is-applied
     def read_bundle(text)
       OpenProject::Thematiq::Bundle.read(text.to_s.force_encoding(Encoding::UTF_8), catalogue: @store.catalogue,
                                                                                     project_exists: ->(identifier) { Project.exists?(identifier:) })
