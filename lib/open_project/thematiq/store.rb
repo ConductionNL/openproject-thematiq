@@ -207,16 +207,19 @@ module OpenProject
 
       # --- the gallery and the catalogue notice: off until an admin turns it on (see Gallery) ---
 
+      # @spec openspec/specs/gallery/spec.md#requirement-the-gallery-reads-one-https-address-only-when-turned-on
       def gallery_enabled?
         data["gallery_enabled"] == true
       end
 
+      # @spec openspec/specs/gallery/spec.md#requirement-the-gallery-reads-one-https-address-only-when-turned-on
       def gallery_url
         url = data["gallery_url"]
         Gallery.valid_url?(url) ? url : Gallery::DEFAULT_URL
       end
 
       # false: the address is not an https address.
+      # @spec openspec/specs/gallery/spec.md#requirement-the-gallery-reads-one-https-address-only-when-turned-on
       def save_gallery_settings(enabled:, url:)
         url = url.to_s.strip
         return false unless url.empty? || Gallery.valid_url?(url)
@@ -226,16 +229,19 @@ module OpenProject
       end
 
       # What the last check found: "checked_at" (epoch), "generated_from", "sets", "new", "error".
+      # @spec openspec/specs/gallery/spec.md#requirement-a-newer-catalogue-shows-a-notice-until-it-is-dismissed
       def gallery_status
         stored = data["gallery_status"]
         stored.is_a?(Hash) ? stored.slice("checked_at", "generated_from", "sets", "new", "error") : {}
       end
 
+      # @spec openspec/specs/gallery/spec.md#requirement-a-newer-catalogue-shows-a-notice-until-it-is-dismissed
       def record_gallery_status(status)
         write("gallery_status" => status.slice("checked_at", "generated_from", "sets", "new", "error"))
       end
 
       # The notice is for a catalogue newer than the plugin's own, until it is dismissed.
+      # @spec openspec/specs/gallery/spec.md#requirement-a-newer-catalogue-shows-a-notice-until-it-is-dismissed
       def gallery_notice
         status = gallery_status
         published = status["generated_from"]
@@ -245,6 +251,7 @@ module OpenProject
         status
       end
 
+      # @spec openspec/specs/gallery/spec.md#requirement-a-newer-catalogue-shows-a-notice-until-it-is-dismissed
       def dismiss_gallery_notice
         write("gallery_dismissed" => gallery_status["generated_from"])
       end
@@ -316,10 +323,12 @@ module OpenProject
 
       # --- a shared light or dark choice: another product links here to set a person's choice ---
 
+      # @spec openspec/specs/gallery/spec.md#requirement-the-shared-appearance-link-is-off-by-default-and-sets-only-that-persons-choice
       def appearance_link_enabled?
         data["appearance_link_enabled"] == true
       end
 
+      # @spec openspec/specs/gallery/spec.md#requirement-the-shared-appearance-link-is-off-by-default-and-sets-only-that-persons-choice
       def save_appearance_link(enabled)
         write("appearance_link_enabled" => enabled == true)
       end

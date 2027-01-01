@@ -8,12 +8,14 @@ module OpenProject
       # The one place the plugin opens a connection, for a feature an administrator turned on: the gallery, or the pull
       # of the setup from one other instance (Federation). A GET of one https address with short timeouts, no redirects
       # followed, at most +max_bytes+ read.
+      # @spec openspec/specs/gallery/spec.md#requirement-the-gallery-reads-one-https-address-only-when-turned-on
       module Client
         MAX_BYTES = 5 * 1024 * 1024
         TIMEOUT = 5
 
         module_function
 
+        # @spec openspec/specs/gallery/spec.md#requirement-the-gallery-reads-one-https-address-only-when-turned-on
         def fetch(url, enabled:, max_bytes: MAX_BYTES, headers: {})
           raise Off unless enabled
           raise Refused, "url" unless Gallery.valid_url?(url)

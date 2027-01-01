@@ -600,6 +600,7 @@ module Thematiq
     def gallery; end
 
     # One form, several buttons: save the switch and the address, check now, add one set, dismiss the notice.
+    # @spec openspec/specs/gallery/spec.md#requirement-the-gallery-reads-one-https-address-only-when-turned-on
     def update_gallery
       if params[:save].present?
         if @store.save_gallery_settings(enabled: params[:gallery_enabled] == "1", url: params[:gallery_url])

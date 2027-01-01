@@ -12,12 +12,14 @@ class GalleryTest < Minitest::Test
     OpenProject::Thematiq::Store.new(backend: MemoryBackend.new(data), env: {})
   end
 
+  # @spec openspec/specs/gallery/spec.md#scenario-off-by-default-and-only-https-addresses
   def test_off_by_default_and_then_the_client_opens_nothing
     refute store.gallery_enabled?
     assert_raises(Gallery::Off) { Gallery::Client.fetch(Gallery::DEFAULT_URL, enabled: false) }
     refute defined?(Net::HTTP), "no http library was loaded by a refused fetch"
   end
 
+  # @spec openspec/specs/gallery/spec.md#scenario-off-by-default-and-only-https-addresses
   def test_only_https_addresses
     assert Gallery.valid_url?(Gallery::DEFAULT_URL)
     ["http://example.org/c.json", "https://user:pw@example.org/c.json", "javascript:alert(1)", "file:///etc/passwd", "https://", "x" * 600].each do |url|
@@ -30,6 +32,7 @@ class GalleryTest < Minitest::Test
     assert_equal Gallery::DEFAULT_URL, s.gallery_url
   end
 
+  # @spec openspec/specs/gallery/spec.md#scenario-the-answer-is-read-by-the-catalogues-own-loader
   def test_the_answer_is_read_by_the_catalogues_own_loader
     local = Catalogue.bundled
     document = JSON.parse(File.read(Catalogue::FILE))
@@ -43,6 +46,7 @@ class GalleryTest < Minitest::Test
     assert_raises(Gallery::Refused) { Gallery.read('{"version":1,"sets":[]}') }
   end
 
+  # @spec openspec/specs/gallery/spec.md#scenario-the-notice-until-dismissed
   def test_the_notice_until_dismissed
     s = store("gallery_enabled" => true)
     s.record_gallery_status("checked_at" => 1, "generated_from" => "thematiq development newer", "sets" => 70, "new" => 3)
@@ -53,12 +57,14 @@ class GalleryTest < Minitest::Test
     assert_nil s.gallery_notice, "no notice for the catalogue the plugin has"
   end
 
+  # @spec openspec/specs/gallery/spec.md#scenario-the-notice-until-dismissed
   def test_due_once_a_day
     assert Gallery.due?(nil)
     refute Gallery.due?(Time.now.to_i - 60)
     assert Gallery.due?(Time.now.to_i - Gallery::CHECK_EVERY)
   end
 
+  # @spec openspec/specs/gallery/spec.md#scenario-the-appearance-link-is-off-by-default
   def test_the_appearance_link_is_off_by_default
     s = store
     refute s.appearance_link_enabled?
