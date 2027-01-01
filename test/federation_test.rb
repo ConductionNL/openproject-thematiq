@@ -18,6 +18,7 @@ class FederationTest < Minitest::Test
     OpenProject::Thematiq::Store.new(backend: MemoryBackend.new(data), env: {})
   end
 
+  # @spec openspec/specs/transfer/spec.md#scenario-both-sides-are-off-by-default-and-keys-are-compared-whole
   def test_both_sides_are_off_by_default
     fresh = store
 
@@ -28,6 +29,7 @@ class FederationTest < Minitest::Test
     refute defined?(Net::HTTP), "no http library was loaded by a refused pull"
   end
 
+  # @spec openspec/specs/transfer/spec.md#requirement-two-instances-can-share-the-setup-read-only-and-off-by-default
   def test_turning_serving_on_makes_a_key_and_a_new_key_replaces_it
     s = store
     s.save_share_serving(enabled: true)
@@ -44,6 +46,7 @@ class FederationTest < Minitest::Test
     refute_equal first, s.share_key
   end
 
+  # @spec openspec/specs/transfer/spec.md#scenario-both-sides-are-off-by-default-and-keys-are-compared-whole
   def test_keys_are_compared_whole
     assert Federation.key_matches?(KEY, KEY)
     refute Federation.key_matches?("#{KEY}x", KEY)
@@ -53,6 +56,7 @@ class FederationTest < Minitest::Test
     refute Federation.key_matches?("short", "short")
   end
 
+  # @spec openspec/specs/transfer/spec.md#scenario-pulling-takes-only-an-https-address-and-a-share-key
   def test_pulling_takes_only_an_https_address_and_a_share_key
     s = store
 
@@ -68,6 +72,7 @@ class FederationTest < Minitest::Test
     assert_equal KEY, s.share_pull_key, "an empty key keeps the stored one"
   end
 
+  # @spec openspec/specs/transfer/spec.md#requirement-two-instances-can-share-the-setup-read-only-and-off-by-default
   def test_the_share_settings_never_travel_in_a_configuration_file
     s = store
     s.save_share_serving(enabled: true)
@@ -83,11 +88,13 @@ class FederationTest < Minitest::Test
     assert s.share_serving_enabled?
   end
 
+  # @spec openspec/specs/transfer/spec.md#requirement-two-instances-can-share-the-setup-read-only-and-off-by-default
   def test_a_pull_refuses_a_bad_key_before_it_connects
     assert_equal "key", assert_raises(Gallery::Refused) { Federation.fetch("https://other.example.org/setup", key: "x", enabled: true, max_bytes: 10) }.code
     refute defined?(Net::HTTP)
   end
 
+  # @spec openspec/specs/transfer/spec.md#requirement-two-instances-can-share-the-setup-read-only-and-off-by-default
   def test_the_pull_status_keeps_the_last_result
     s = store
     s.record_share_pull(error: "status_403", now: Time.at(100))
@@ -98,6 +105,7 @@ class FederationTest < Minitest::Test
     assert_nil s.share_pull_status["error"]
   end
 
+  # @spec openspec/specs/transfer/spec.md#requirement-two-instances-can-share-the-setup-read-only-and-off-by-default
   def test_only_administrators_reach_the_share_page_and_the_endpoint_needs_no_session
     share = File.read(File.join(ROOT, "app/controllers/thematiq/share_controller.rb"))
     endpoint = File.read(File.join(ROOT, "app/controllers/thematiq/setup_endpoint_controller.rb"))
@@ -112,6 +120,7 @@ class FederationTest < Minitest::Test
     refute_match(%r{(post|put|patch|delete) "thematiq/api/v1/setup"}, routes)
   end
 
+  # @spec openspec/specs/transfer/spec.md#requirement-two-instances-can-share-the-setup-read-only-and-off-by-default
   def test_a_pulled_file_goes_through_the_checks_of_a_file_uploaded_by_hand
     share = File.read(File.join(ROOT, "app/controllers/thematiq/share_controller.rb"))
 
@@ -122,6 +131,7 @@ class FederationTest < Minitest::Test
   end
 
   # The client against a real https server on this machine, in a child process so this one never loads net/http.
+  # @spec openspec/specs/transfer/spec.md#requirement-two-instances-can-share-the-setup-read-only-and-off-by-default
   def test_the_client_sends_the_key_follows_no_redirect_and_stops_at_the_size_limit
     script = <<~RUBY
       require "openssl"

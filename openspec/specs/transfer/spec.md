@@ -56,3 +56,31 @@ A configuration file MUST be refused whole when it is empty, not JSON, larger th
 - GIVEN a setup with only `cunningham` active, and a configuration file with a custom design system and two choices
 - WHEN the changes are listed
 - THEN they MUST start with the active design system changing from `cunningham` to `custom-2` AND name every change, the two choices included
+
+### Requirement: A configuration file named at start-up applies itself once per change
+
+When `THEMATIQ_BUNDLE_FILE` names a configuration file, the plugin MUST make it the setup when OpenProject starts, through the same checks as a file uploaded by hand, and only when the file changed since it was last applied, so an administrator's later changes stay until the file changes again. One process at a time MUST apply it. It MUST never fail a start: without the setting it is off, before the plugin's tables are ready it waits, and a missing or refused file MUST change nothing and say why.
+
+#### Scenario: Applied once, and again only when the file changes
+- GIVEN a file that makes `zuiddrecht` active
+- WHEN OpenProject starts, an administrator then makes `amsterdam` active, OpenProject starts again, and the file is changed to `rotterdam` before the next start
+- THEN the first start MUST apply it AND the second MUST leave `amsterdam` as unchanged AND the third MUST apply it again
+
+#### Scenario: Off, not ready, missing and refused
+- GIVEN no setting, tables that are not ready, a file that is not there, and a file whose active design system is `nope`
+- WHEN OpenProject starts with each
+- THEN the outcome MUST be off, not ready, missing, and refused naming `active`, with nothing applied
+
+### Requirement: Two instances can share the setup, read only and off by default
+
+An instance MAY serve its configuration file at `GET /thematiq/api/v1/setup` and another MAY pull it; both MUST be off until an administrator of that instance turns them on, and only administrators MUST reach the share page. Serving MUST need no session, MUST answer 404 while off, 403 without the right share key in `X-Thematiq-Share-Key` (compared whole, in constant time) and the file, never cached, with it; it MUST have no write route. Turning serving on MUST make a key of 32 to 128 letters, digits, `_` and `-`, and a new key MUST replace it. Pulling MUST take only an `https` address without credentials and a valid key, MUST refuse a bad key before it connects, MUST follow no redirect and stop at the configuration file's size limit, and MUST hand the file to the same checks and preview as a file uploaded by hand, applying nothing before the administrator confirms. The last pull's time and error MUST be kept. The share settings MUST never travel in a configuration file, and taking a file in MUST keep them.
+
+#### Scenario: Both sides are off by default and keys are compared whole
+- GIVEN a fresh instance
+- WHEN serving and pulling are asked, a pull is tried, and keys are compared
+- THEN both MUST be off with no key AND the pull MUST be refused without loading a web client AND a key with a character more or less MUST NOT match
+
+#### Scenario: Pulling takes only an https address and a share key
+- GIVEN the addresses `http://other.example.org/setup` and `https://user:pw@other.example.org/setup`, the key `not a key` and an empty address
+- WHEN each is saved for pulling
+- THEN each MUST be refused AND an https address with a valid key MUST be kept AND an empty key afterwards MUST keep the stored one

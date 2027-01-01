@@ -5,6 +5,7 @@ module Thematiq
   # For administrators only, not for a brand manager: both sides open the instance to the network. Both are off
   # until turned on here. A pull shows what it changes on the page of a configuration file uploaded by hand, and
   # nothing changes until the administrator confirms there.
+  # @spec openspec/specs/transfer/spec.md#requirement-two-instances-can-share-the-setup-read-only-and-off-by-default
   class ShareController < ApplicationController
     before_action :require_admin
     authorization_checked! :show, :update
@@ -12,11 +13,13 @@ module Thematiq
     layout "admin"
     menu_item :thematiq_design
 
+    # @spec openspec/specs/transfer/spec.md#requirement-two-instances-can-share-the-setup-read-only-and-off-by-default
     def show
       @store = OpenProject::Thematiq::Store.new
     end
 
     # One form per side, several buttons: save serving, make a new key, save pulling, pull now.
+    # @spec openspec/specs/transfer/spec.md#requirement-two-instances-can-share-the-setup-read-only-and-off-by-default
     def update
       @store = OpenProject::Thematiq::Store.new
       if params[:serve].present? || params[:new_key].present?
@@ -41,6 +44,7 @@ module Thematiq
 
     # Reads the other instance's file and shows what it changes, on the page of a configuration file uploaded by hand.
     # The file is checked here, and again by the confirm on that page, the way a file uploaded by hand is.
+    # @spec openspec/specs/transfer/spec.md#requirement-two-instances-can-share-the-setup-read-only-and-off-by-default
     def pull
       @bundle_text = OpenProject::Thematiq::Federation.fetch(@store.share_pull_url, key: @store.share_pull_key, enabled: @store.share_pull_enabled?,
                                                                                    max_bytes: OpenProject::Thematiq::Bundle::MAX_BYTES)
@@ -61,6 +65,7 @@ module Thematiq
     end
 
     # Design system id to name, from what is here now and from the file, as the hand upload shows them.
+    # @spec openspec/specs/transfer/spec.md#requirement-two-instances-can-share-the-setup-read-only-and-off-by-default
     def design_system_names(checked)
       names = @store.all_sets.to_h { |token_set| [token_set.id, token_set.name] }
       (checked.settings["customs"] || {}).each { |id, definition| names[id] ||= definition["name"].to_s }
@@ -68,6 +73,7 @@ module Thematiq
     end
 
     # One row of the history. Never fails the action that called it.
+    # @spec openspec/specs/transfer/spec.md#requirement-two-instances-can-share-the-setup-read-only-and-off-by-default
     def record_change(action)
       Thematiq::Change.record(action, store: @store)
     end

@@ -7,6 +7,7 @@ module OpenProject
     # A branding package that applies itself (app-branding-package): THEMATIQ_BUNDLE_FILE names a configuration file
     # (see Bundle), and when OpenProject starts the plugin makes it the setup. Only when the file changed since it was
     # last applied, so an administrator's later changes stay until the file changes again. Never fails a start.
+    # @spec openspec/specs/transfer/spec.md#requirement-a-configuration-file-named-at-start-up-applies-itself-once-per-change
     module BootBundle
       FILE_KEY = "THEMATIQ_BUNDLE_FILE"
       LOCK = 0x7468656d # "them": one process applies at a time
@@ -17,6 +18,7 @@ module OpenProject
 
       # status: :off, :not_ready, :missing, :unchanged, :refused or :applied.
       # apply: a callable that takes a checked bundle and the file's digest and makes it the setup.
+      # @spec openspec/specs/transfer/spec.md#requirement-a-configuration-file-named-at-start-up-applies-itself-once-per-change
       def run(env:, store:, ready:, read:, apply:)
         path = env[FILE_KEY].to_s.strip
         return Outcome.new(status: :off) if path.empty?

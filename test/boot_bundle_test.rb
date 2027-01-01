@@ -35,6 +35,7 @@ class BootBundleTest < Minitest::Test
     path
   end
 
+  # @spec openspec/specs/transfer/spec.md#scenario-applied-once-and-again-only-when-the-file-changes
   def test_applied_once_and_again_only_when_the_file_changes
     path = file("active_id" => "zuiddrecht")
 
@@ -49,6 +50,7 @@ class BootBundleTest < Minitest::Test
     assert_equal 2, @applied.size
   end
 
+  # @spec openspec/specs/transfer/spec.md#scenario-off-not-ready-missing-and-refused
   def test_off_not_ready_missing_and_refused
     assert_equal :off, run_with({}).status
     assert_equal :not_ready, run_with({ BootBundle::FILE_KEY => file("active_id" => "zuiddrecht") }, ready: false).status

@@ -258,12 +258,14 @@ module OpenProject
       end
 
       # The key another instance must send to read the setup, or nil when there is none yet.
+      # @spec openspec/specs/transfer/spec.md#requirement-two-instances-can-share-the-setup-read-only-and-off-by-default
       def share_key
         key = data["share_key"]
         Federation.valid_key?(key) ? key : nil
       end
 
       # Turning serving on makes a key when there is none. new_key: true replaces the key, so the old one stops working.
+      # @spec openspec/specs/transfer/spec.md#requirement-two-instances-can-share-the-setup-read-only-and-off-by-default
       def save_share_serving(enabled:, new_key: false)
         key = new_key || share_key.nil? ? Federation.generate_key : share_key
         write("share_serving_enabled" => enabled == true, "share_key" => key)
@@ -273,11 +275,13 @@ module OpenProject
         data["share_pull_enabled"] == true
       end
 
+      # @spec openspec/specs/transfer/spec.md#requirement-two-instances-can-share-the-setup-read-only-and-off-by-default
       def share_pull_url
         url = data["share_pull_url"]
         Federation.valid_url?(url) ? url : nil
       end
 
+      # @spec openspec/specs/transfer/spec.md#requirement-two-instances-can-share-the-setup-read-only-and-off-by-default
       def share_pull_key
         key = data["share_pull_key"]
         Federation.valid_key?(key) ? key : nil
@@ -285,6 +289,7 @@ module OpenProject
 
       # false, and nothing stored: the address is not an https address, or the key is not a share key.
       # An empty key keeps the stored one, so the form need not show it.
+      # @spec openspec/specs/transfer/spec.md#requirement-two-instances-can-share-the-setup-read-only-and-off-by-default
       def save_share_pull(enabled:, url:, key:)
         url = url.to_s.strip
         key = key.to_s.strip
@@ -298,11 +303,13 @@ module OpenProject
       end
 
       # What the last pull found: "pulled_at" (epoch) and "error", a short code, or nil when it worked.
+      # @spec openspec/specs/transfer/spec.md#requirement-two-instances-can-share-the-setup-read-only-and-off-by-default
       def share_pull_status
         stored = data["share_pull_status"]
         stored.is_a?(Hash) ? stored.slice("pulled_at", "error") : {}
       end
 
+      # @spec openspec/specs/transfer/spec.md#requirement-two-instances-can-share-the-setup-read-only-and-off-by-default
       def record_share_pull(error: nil, now: Time.now)
         write("share_pull_status" => { "pulled_at" => now.to_i, "error" => error&.to_s&.slice(0, 60) })
       end
@@ -770,11 +777,13 @@ module OpenProject
       end
 
       # The digest of the configuration file BootBundle applied last, so an unchanged file is not applied again.
+      # @spec openspec/specs/transfer/spec.md#requirement-a-configuration-file-named-at-start-up-applies-itself-once-per-change
       def bundle_file_digest
         value = data["bundle_file_digest"]
         value.is_a?(String) ? value : nil
       end
 
+      # @spec openspec/specs/transfer/spec.md#requirement-a-configuration-file-named-at-start-up-applies-itself-once-per-change
       def remember_bundle_file_digest(digest)
         write("bundle_file_digest" => digest)
       end

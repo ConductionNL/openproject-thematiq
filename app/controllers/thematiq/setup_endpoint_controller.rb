@@ -8,9 +8,11 @@ module Thematiq
   #   off, or no key yet      404, as if the address did not exist
   #   on, key missing/wrong   403
   #   on, key right           200 with the file, never cached
+  # @spec openspec/specs/transfer/spec.md#requirement-two-instances-can-share-the-setup-read-only-and-off-by-default
   class SetupEndpointController < ActionController::Metal
     Federation = OpenProject::Thematiq::Federation
 
+    # @spec openspec/specs/transfer/spec.md#requirement-two-instances-can-share-the-setup-read-only-and-off-by-default
     def show
       store = OpenProject::Thematiq::Store.new
       return answer(404) unless store.share_serving_enabled?
@@ -24,6 +26,7 @@ module Thematiq
 
     private
 
+    # @spec openspec/specs/transfer/spec.md#requirement-two-instances-can-share-the-setup-read-only-and-off-by-default
     def answer(status, body = "")
       headers["Content-Type"] = "application/json; charset=utf-8" if status == 200
       headers["Cache-Control"] = "no-store"
