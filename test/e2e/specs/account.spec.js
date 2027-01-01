@@ -53,14 +53,20 @@ test.describe("account settings", () => {
       const field = page.locator('[data-thematiq-profile="job_title"]');
       await expect(field).toHaveAttribute("name", `user[custom_field_values][${id}]`);
       await field.fill(value);
+      const saved = page.waitForResponse((response) =>
+        response.request().method() === "POST" && new URL(response.url()).pathname.endsWith("/my/account"));
       await page.locator(".thematiq-account__head").getByRole("button", { name: "Save" }).click();
-      // Core asks for the password before it saves account settings, on its page and on this one alike.
+      // Where the instance asks for the password before saving account settings, core opens its dialog first.
       const confirm = page.locator('[data-test-selector="op-my--password-confirmation-dialog"]');
-      await confirm.locator('input[name="password_confirmation"]').fill(config.password);
-      await Promise.all([
-        page.waitForResponse((response) => response.request().method() === "POST" && new URL(response.url()).pathname.endsWith("/my/account")),
-        confirm.locator('[data-test-selector="op-my--password-confirmation-dialog--submit-button"]').click()
+      const asked = await Promise.race([
+        saved.then(() => false),
+        confirm.locator('input[name="password_confirmation"]').waitFor({ state: "visible" }).then(() => true, () => false)
       ]);
+      if (asked) {
+        await confirm.locator('input[name="password_confirmation"]').fill(config.password);
+        await confirm.locator('[data-test-selector="op-my--password-confirmation-dialog--submit-button"]').click();
+      }
+      expect((await saved).status(), "core saves the account").toBeLessThan(400);
 
       await page.goto("/my/account");
       await expect(page.locator('[data-thematiq-profile="job_title"]')).toHaveValue(value);
