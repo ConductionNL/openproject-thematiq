@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: EUPL-1.2
+# SPDX-FileCopyrightText: 2027 Conduction B.V. <info@conduction.nl>
+#
+# Trial caller of the fleet's quality-ruby.yml while it is built on its branch
+# (ConductionNL/.github#1410). It lives only on this trial branch; the real caller
+# comes from templates/plugin-workflows/ci.yml (tasks.md 1.4).
+name: CI (quality-ruby trial)
+
+on:
+  push:
+    branches: [ci/1410-quality-ruby-trial]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  quality:
+    uses: ConductionNL/.github/.github/workflows/quality-ruby.yml@feature/1410/quality-ruby
+    with:
+      plugin-name: openproject-thematiq
+      # bin/test starts its own container; inside the pinned image the leg runs the same Ruby command directly.
+      unit-test-command: >-
+        ruby -Ilib -Itest -e 'Dir["test/**/*_test.rb"].sort.each { |file| require "./#{file}" }'
+      e2e-compose-file: docker/compose.yml
+      e2e-dir: test/e2e
+      coverage-floor: 0
