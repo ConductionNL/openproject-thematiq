@@ -16,6 +16,7 @@ module OpenProject
     #
     # A design system with neither keeps OpenProject's logo and icons. A font that is in neither is left
     # to the reader's device, and the page falls through the font stack as usual.
+    # @spec openspec/specs/uploads/spec.md#requirement-an-uploaded-logo-icon-and-background-win-over-the-bundled-ones
     class Assets
       PUBLIC_DIRECTORY = File.expand_path("../../../public", __dir__)
       FONT_DIRECTORY = File.join(PUBLIC_DIRECTORY, "thematiq", "fonts")
@@ -27,6 +28,7 @@ module OpenProject
 
       Face = Struct.new(:family, :file, :weight, :style, keyword_init: true)
 
+      # @spec openspec/specs/uploads/spec.md#requirement-an-uploaded-logo-icon-and-background-win-over-the-bundled-ones
       def self.bundled
         @bundled ||= new(catalogue: Catalogue.bundled, fonts: read_fonts(Catalogue::FILE))
       end
@@ -36,6 +38,7 @@ module OpenProject
       class << self
         attr_writer :upload_source
 
+        # @spec openspec/specs/uploads/spec.md#requirement-only-a-custom-design-system-has-uploads-and-a-failing-source-means-none
         def upload_source
           @upload_source || ->(_set_id) { [] }
         end
@@ -43,6 +46,7 @@ module OpenProject
 
       # The uploaded files of a design system. Only a custom design system has any. It never raises:
       # when the table cannot be read, the page is drawn as if nothing was uploaded.
+      # @spec openspec/specs/uploads/spec.md#requirement-only-a-custom-design-system-has-uploads-and-a-failing-source-means-none
       def self.uploads_for(token_set)
         return [] unless token_set.id.is_a?(String) && CustomDraft::ID_PATTERN.match?(token_set.id)
 
@@ -55,6 +59,7 @@ module OpenProject
       # The organisation's font library: fonts uploaded once for every design system that names their family.
       LIBRARY_ID = "library"
 
+      # @spec openspec/specs/uploads/spec.md#requirement-uploaded-fonts-reach-every-design-system-whose-stack-names-them
       def self.library_fonts
         records = upload_source.call(LIBRARY_ID)
         return [] unless records.is_a?(Array)
@@ -64,6 +69,7 @@ module OpenProject
         []
       end
 
+      # @spec openspec/specs/uploads/spec.md#requirement-uploaded-fonts-reach-every-design-system-whose-stack-names-them
       def self.read_fonts(path)
         document = JSON.parse(File.read(path))
         document.is_a?(Hash) && document["fonts"].is_a?(Array) ? document["fonts"] : []
@@ -71,6 +77,7 @@ module OpenProject
         []
       end
 
+      # @spec openspec/specs/uploads/spec.md#requirement-an-uploaded-logo-icon-and-background-win-over-the-bundled-ones
       def initialize(catalogue:, fonts:, font_directory: FONT_DIRECTORY)
         @catalogue = catalogue
         @font_directory = font_directory
@@ -82,6 +89,7 @@ module OpenProject
       # The address of the logo for the top bar, or nil. On the primary colour the variant for dark backgrounds
       # comes first; with on_light, on a light bar, the plain logo comes first.
       # Uploaded logos win over bundled ones as a whole, and there too the variant for the bar comes first.
+      # @spec openspec/specs/uploads/spec.md#requirement-an-uploaded-logo-icon-and-background-win-over-the-bundled-ones
       def logo_url(token_set, root: "", uploads: self.class.uploads_for(token_set), on_light: false)
         variants = on_light ? %w[logo logo_inverse] : %w[logo_inverse logo]
         variants.lazy.filter_map { |variant| logo_variant_url(token_set, variant, root:, uploads:) }.first
@@ -90,6 +98,7 @@ module OpenProject
       # The address of one variant only, or nil: "logo", the logo for a light background, or "logo_inverse",
       # the one for a dark background. An upload wins over a bundled file of the same variant.
       # When a logo was uploaded, only uploads count: a bundled file belongs to the design system it was based on.
+      # @spec openspec/specs/uploads/spec.md#requirement-an-uploaded-logo-icon-and-background-win-over-the-bundled-ones
       def logo_variant_url(token_set, variant, root: "", uploads: self.class.uploads_for(token_set))
         logos = uploads.select { |record| %w[logo logo_inverse].include?(record.kind) }
         return upload(logos, variant)&.url(root:) unless logos.empty?
@@ -98,12 +107,14 @@ module OpenProject
         file && File.file?(File.join(Catalogue::LOGO_DIRECTORY, file)) ? "#{root}#{URL_PREFIX}/logos/#{file}" : nil
       end
 
+      # @spec openspec/specs/uploads/spec.md#requirement-an-uploaded-logo-icon-and-background-win-over-the-bundled-ones
       def mobile_logo_url(token_set, root: "", uploads: self.class.uploads_for(token_set))
         upload(uploads, "logo_mobile")&.url(root:)
       end
 
       # The rule for the sign-in page's background, or "" without an upload. The body of the sign-in pages carries the
       # class controller-account, so the rule only reaches those. The address is built from a 64 hex character token.
+      # @spec openspec/specs/uploads/spec.md#requirement-an-uploaded-logo-icon-and-background-win-over-the-bundled-ones
       def login_background_css(token_set, root: "", uploads: self.class.uploads_for(token_set))
         url = upload(uploads, "login_background")&.url(root:)
         url ? "body.controller-account { background: url(#{url}) center / cover no-repeat fixed; }" : ""
@@ -113,6 +124,7 @@ module OpenProject
 
       # The link elements for the page head: the favicon and the touch icon, when they were uploaded.
       # Each is a hash of plain attributes. The address is the plugin's own, the type and size were read from the file.
+      # @spec openspec/specs/uploads/spec.md#requirement-an-uploaded-logo-icon-and-background-win-over-the-bundled-ones
       def icon_links(token_set, root: "", uploads: self.class.uploads_for(token_set))
         { "favicon" => "icon", "touch_icon" => "apple-touch-icon" }.filter_map do |kind, rel|
           record = upload(uploads, kind)
@@ -126,29 +138,35 @@ module OpenProject
       # --- fonts ---
 
       # The families of a font stack, without quotes, in order.
+      # @spec openspec/specs/uploads/spec.md#requirement-uploaded-fonts-reach-every-design-system-whose-stack-names-them
       def families(token_set)
         token_set["font-family"].to_s.split(",").map { |family| family.strip.delete("'\"") }.reject(&:empty?)
       end
 
       # The first family of the stack that is a real font and not a generic keyword.
+      # @spec openspec/specs/uploads/spec.md#requirement-uploaded-fonts-reach-every-design-system-whose-stack-names-them
       def named_family(token_set)
         families(token_set).find { |family| !GENERIC_FAMILIES.include?(family.downcase) }
       end
 
+      # @spec openspec/specs/uploads/spec.md#requirement-uploaded-fonts-reach-every-design-system-whose-stack-names-them
       def bundled_family?(family)
         @faces.key?(family.to_s.downcase)
       end
 
       # The font files to load for a design system: every bundled family in its stack.
+      # @spec openspec/specs/uploads/spec.md#requirement-uploaded-fonts-reach-every-design-system-whose-stack-names-them
       def faces(token_set)
         families(token_set).flat_map { |family| @faces.fetch(family.downcase, []) }
       end
 
       # The uploaded font files of a design system, as records.
+      # @spec openspec/specs/uploads/spec.md#requirement-uploaded-fonts-reach-every-design-system-whose-stack-names-them
       def uploaded_fonts(token_set, uploads: self.class.uploads_for(token_set))
         uploads.select { |record| record.kind == "font" && record.face }
       end
 
+      # @spec openspec/specs/uploads/spec.md#requirement-uploaded-fonts-reach-every-design-system-whose-stack-names-them
       def uploaded_family?(token_set, family, uploads: self.class.uploads_for(token_set))
         uploaded_fonts(token_set, uploads:).any? { |record| record.face.family.casecmp?(family.to_s) }
       end
@@ -156,6 +174,7 @@ module OpenProject
       # The @font-face rules for a design system: its bundled families, the library's fonts of its stack, then its own
       # uploaded fonts. A family that was uploaded, to the design system or to the library, is not loaded from the
       # bundle as well; the design system's own upload wins over the library. Empty when no font applies.
+      # @spec openspec/specs/uploads/spec.md#requirement-uploaded-fonts-reach-every-design-system-whose-stack-names-them
       def font_face_css(token_set, root: "", uploads: self.class.uploads_for(token_set), library: self.class.library_fonts)
         own_uploads = uploaded_fonts(token_set, uploads:)
         own_families = own_uploads.map { |record| record.face.family.downcase }
@@ -173,11 +192,13 @@ module OpenProject
       private
 
       # The one file of a kind among the uploads. The newest, should there ever be two.
+      # @spec openspec/specs/uploads/spec.md#requirement-an-uploaded-logo-icon-and-background-win-over-the-bundled-ones
       def upload(uploads, kind)
         uploads.reverse.find { |record| record.kind == kind }
       end
 
       # Only families the catalogue marks redistributable, only files of the expected name that are on disk.
+      # @spec openspec/specs/uploads/spec.md#requirement-uploaded-fonts-reach-every-design-system-whose-stack-names-them
       def build_faces(fonts)
         fonts.each_with_object({}) do |font, result|
           next unless font.is_a?(Hash) && font["redistributable"] == true && font["files"].is_a?(Array)
@@ -191,6 +212,7 @@ module OpenProject
         end
       end
 
+      # @spec openspec/specs/uploads/spec.md#requirement-uploaded-fonts-reach-every-design-system-whose-stack-names-them
       def face(family, path)
         return nil unless path.is_a?(String)
 

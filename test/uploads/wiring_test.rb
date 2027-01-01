@@ -33,10 +33,12 @@ class UploadsWiringTest < Minitest::Test
 
   # --- which design systems have uploads ---
 
+  # @spec openspec/specs/uploads/spec.md#requirement-only-a-custom-design-system-has-uploads-and-a-failing-source-means-none
   def test_no_catalogue_design_system_has_an_id_that_could_hold_uploads
     Catalogue.bundled.sets.each { |token_set| refute_match Thematiq::CustomDraft::ID_PATTERN, token_set.id }
   end
 
+  # @spec openspec/specs/uploads/spec.md#scenario-uploads-come-from-the-source-for-a-custom-design-system-only
   def test_uploads_come_from_the_source_and_only_for_a_custom_design_system
     asked = []
     Assets.upload_source = lambda do |set_id|
@@ -49,6 +51,7 @@ class UploadsWiringTest < Minitest::Test
     assert_equal ["custom"], asked
   end
 
+  # @spec openspec/specs/uploads/spec.md#scenario-uploads-come-from-the-source-for-a-custom-design-system-only
   def test_a_source_that_fails_or_answers_nonsense_gives_no_uploads
     Assets.upload_source = ->(_) { raise "the table is away" }
     assert_empty Assets.uploads_for(custom)
@@ -63,12 +66,14 @@ class UploadsWiringTest < Minitest::Test
 
   # --- the logo ---
 
+  # @spec openspec/specs/uploads/spec.md#scenario-an-uploaded-logo-wins-and-the-bars-variant-comes-first
   def test_an_uploaded_logo_wins_over_the_bundled_one
     assert_equal "/thematiq/logos/zuiddrecht-dark.svg", assets.logo_url(custom, uploads: [])
     assert_equal "/thematiq/files/#{token('a')}", assets.logo_url(custom, uploads: [record("logo", "png", "a")])
     assert_equal "/op/thematiq/files/#{token('a')}", assets.logo_url(custom, root: "/op", uploads: [record("logo", "png", "a")])
   end
 
+  # @spec openspec/specs/uploads/spec.md#scenario-an-uploaded-logo-wins-and-the-bars-variant-comes-first
   def test_the_logo_for_the_coloured_bar_comes_first
     uploads = [record("logo", "png", "a"), record("logo_inverse", "svg", "b")]
 
@@ -77,6 +82,7 @@ class UploadsWiringTest < Minitest::Test
 
   # An uploaded logo for dark backgrounds only: the pale high contrast bar gets no rule, so OpenProject's own
   # logo shows there, and not the bundled plain logo of the design system the custom one is based on.
+  # @spec openspec/specs/uploads/spec.md#scenario-an-uploaded-logo-wins-and-the-bars-variant-comes-first
   def test_only_uploads_count_once_a_logo_is_uploaded
     uploads = [record("logo_inverse", "svg", "b")]
 
@@ -84,11 +90,13 @@ class UploadsWiringTest < Minitest::Test
     assert_nil assets.logo_variant_url(custom, "logo", uploads:)
   end
 
+  # @spec openspec/specs/uploads/spec.md#requirement-an-uploaded-logo-icon-and-background-win-over-the-bundled-ones
   def test_a_custom_design_system_without_a_bundled_logo_gets_its_uploaded_one
     assert_nil assets.logo_url(custom("amsterdam"), uploads: [])
     assert_equal "/thematiq/files/#{token('a')}", assets.logo_url(custom("amsterdam"), uploads: [record("logo", "webp", "a")])
   end
 
+  # @spec openspec/specs/uploads/spec.md#requirement-an-uploaded-logo-icon-and-background-win-over-the-bundled-ones
   def test_the_logo_rule_keeps_its_selector_and_takes_the_upload
     Assets.upload_source = ->(_) { [record("logo", "svg", "a")] }
 
@@ -97,6 +105,7 @@ class UploadsWiringTest < Minitest::Test
                  Thematiq::Shell::Logo.css(custom).lines.map(&:strip)
   end
 
+  # @spec openspec/specs/uploads/spec.md#requirement-an-uploaded-logo-icon-and-background-win-over-the-bundled-ones
   def test_the_mobile_logo_gets_a_rule_for_the_element_narrow_screens_show
     Assets.upload_source = ->(_) { [record("logo", "svg", "a"), record("logo_mobile", "png", "b")] }
     css = Thematiq::Shell::Logo.css(custom, root: "/op")
@@ -112,6 +121,7 @@ class UploadsWiringTest < Minitest::Test
 
   # --- favicon and touch icon ---
 
+  # @spec openspec/specs/uploads/spec.md#scenario-the-icons-become-link-attributes
   def test_the_icons_become_link_attributes
     uploads = [record("favicon", "png", "a", width: 32, height: 32), record("touch_icon", "png", "b", width: 180, height: 180)]
 
@@ -124,12 +134,14 @@ class UploadsWiringTest < Minitest::Test
     assert_empty assets.icon_links(Catalogue.bundled.find("zuiddrecht"))
   end
 
+  # @spec openspec/specs/uploads/spec.md#scenario-the-icons-become-link-attributes
   def test_the_plugin_gives_no_icons_when_nothing_can_be_read
     assert_empty Thematiq.icon_links
   end
 
   # --- fonts ---
 
+  # @spec openspec/specs/uploads/spec.md#requirement-uploaded-fonts-reach-every-design-system-whose-stack-names-them
   def test_uploaded_fonts_get_font_face_rules_with_swap
     token_set = custom("vng", overrides: { "font-family" => "'House Sans', sans-serif" })
     css = assets.font_face_css(token_set, uploads: [font("a"), font("b", weight: "700", style: "italic", format: "ttf")])
@@ -142,6 +154,7 @@ class UploadsWiringTest < Minitest::Test
     refute assets.uploaded_family?(token_set, "House Sans", uploads: [])
   end
 
+  # @spec openspec/specs/uploads/spec.md#scenario-an-uploaded-family-replaces-the-bundled-files
   def test_an_uploaded_family_replaces_the_bundled_files_of_that_family
     groningen = custom("groningen")
     bundled = assets.font_face_css(groningen, uploads: [])
@@ -152,6 +165,7 @@ class UploadsWiringTest < Minitest::Test
     assert_equal 1, css.scan("font-family: 'Fira Sans'").size
   end
 
+  # @spec openspec/specs/uploads/spec.md#requirement-uploaded-fonts-reach-every-design-system-whose-stack-names-them
   def test_every_font_rule_is_plain
     css = assets.font_face_css(custom, uploads: [font("a"), font("b", weight: "100 900")])
 
@@ -162,6 +176,7 @@ class UploadsWiringTest < Minitest::Test
 
   # --- export and import ---
 
+  # @spec openspec/specs/uploads/spec.md#scenario-an-export-names-what-it-leaves-behind
   def test_an_export_names_the_kinds_it_leaves_behind_and_holds_no_file
     text = Thematiq::Transfer.export(custom, uploads: [font("a"), record("logo", "svg", "b"), font("c", weight: "700")])
     set = JSON.parse(text)
@@ -172,11 +187,13 @@ class UploadsWiringTest < Minitest::Test
     assert_equal %w[logo font], Thematiq::Transfer.left_behind(text)
   end
 
+  # @spec openspec/specs/uploads/spec.md#scenario-an-export-names-what-it-leaves-behind
   def test_an_export_without_uploads_has_no_note
     refute JSON.parse(Thematiq::Transfer.export(custom)).key?("uploads")
     assert_empty Thematiq::Transfer.left_behind(Thematiq::Transfer.export(custom))
   end
 
+  # @spec openspec/specs/uploads/spec.md#scenario-an-export-names-what-it-leaves-behind
   def test_a_file_with_the_note_imports_and_the_note_is_only_read_for_known_kinds
     text = Thematiq::Transfer.export(custom, uploads: [record("logo", "svg", "b")])
 

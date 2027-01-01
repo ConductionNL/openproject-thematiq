@@ -2,7 +2,7 @@
 
 ## Purpose
 
-An administrator can upload logos, icons, a sign-in background, fonts and the pictures and fonts of PDF exports for a custom design system. The plugin decides what a file is by its content, rebuilds SVG files from an allow-list, and serves every file from one public address that cannot reach anything else. Reverse-specced from the shipped code (`OpenProject::Thematiq::Uploads` with `Inspector`, `Svg`, `Record`, `FontFace` and `Response`, and `Thematiq::FilesController`) for story #228. How uploads reach the page (logo rules, link icons, font rules, export files) is a later slice.
+An administrator can upload logos, icons, a sign-in background, fonts and the pictures and fonts of PDF exports for a custom design system. The plugin decides what a file is by its content, rebuilds SVG files from an allow-list, and serves every file from one public address that cannot reach anything else. Reverse-specced from the shipped code (`OpenProject::Thematiq::Uploads` with `Inspector`, `Svg`, `Record`, `FontFace` and `Response`, and `Thematiq::FilesController`) for story #228., and how uploads reach the page (`Assets`, `Shell::Logo`, the page head and `Transfer`'s note on what an export leaves behind).
 
 ## Requirements
 
@@ -61,3 +61,49 @@ An uploaded font MUST carry a family of at most 60 letters, digits, spaces, dots
 - GIVEN a WOFF2 font of the family `House Sans`, weight 400, style normal, and families such as `x'; } body { display:none`, `</style>` and `url(x)`
 - WHEN the font face is made and the families are cleaned
 - THEN the font MUST give one `@font-face` rule with swap and its address AND every hostile family MUST be refused with `font_family_invalid`
+
+### Requirement: Only a custom design system has uploads, and a failing source means none
+
+Uploads MUST be read only for a custom design system, whose id no catalogue design system can have, and only records of that design system that hold together MUST count. A source that fails or answers anything else MUST give no uploads, and the page MUST then be drawn as if nothing was uploaded.
+
+#### Scenario: Uploads come from the source for a custom design system only
+- GIVEN a source with one logo for the custom design system
+- WHEN the uploads of the custom design system and of `zuiddrecht` are read, and then with a source that raises or answers nonsense
+- THEN the custom design system MUST have one upload AND `zuiddrecht` none AND the source MUST be asked only for the custom one AND the failing or nonsense source MUST give none with the bundled logo kept
+
+### Requirement: An uploaded logo, icon and background win over the bundled ones
+
+An uploaded logo MUST win over the bundled logo as a whole, the variant for the coloured bar first; once a logo is uploaded only uploads MUST count, so a variant that was not uploaded falls back to OpenProject's own. An uploaded mobile logo MUST get a rule for the element narrow screens show; without one, a bundled emblem MUST be the mark. An uploaded favicon and touch icon MUST become link attributes with the type and size read from the file (`any` for SVG). An uploaded sign-in background MUST give one rule for the sign-in pages only.
+
+#### Scenario: An uploaded logo wins and the bar's variant comes first
+- GIVEN a custom design system based on `zuiddrecht`, with an uploaded logo, and then with an uploaded logo for dark backgrounds too
+- WHEN the logo address is asked
+- THEN it MUST be the upload's address after the relative root AND with both uploads the one for dark backgrounds MUST come first AND with only that one the light variant MUST be nil
+
+#### Scenario: The icons become link attributes
+- GIVEN an uploaded PNG favicon of 32 by 32 and a touch icon of 180 by 180
+- WHEN the page head's links are made
+- THEN they MUST be an `icon` and an `apple-touch-icon` link with type `image/png` and sizes `32x32` and `180x180` AND a catalogue design system MUST give none
+
+### Requirement: Uploaded fonts reach every design system whose stack names them
+
+Uploaded fonts MUST give one plain `@font-face` rule each, with swap. A family that was uploaded MUST NOT also be loaded from the bundled files. A font uploaded to the organisation's library MUST reach every design system whose font stack names its family, and a design system's own upload of a family MUST win over the library's.
+
+#### Scenario: A library font reaches a design system and its own upload wins
+- GIVEN a library with `House Sans` and `Other`, and a design system whose stack names `House Sans`
+- WHEN its font rules are made, and then with its own upload of `House Sans`
+- THEN only the library's `House Sans` MUST be loaded AND with its own upload only that one MUST be loaded
+
+#### Scenario: An uploaded family replaces the bundled files
+- GIVEN a custom design system based on `groningen`, whose bundled font is Fira Sans, with an uploaded Fira Sans
+- WHEN its font rules are made
+- THEN no bundled Fira Sans file MUST be loaded AND Fira Sans MUST have one rule
+
+### Requirement: An export names the kinds of upload it leaves behind
+
+An exported design system MUST hold no uploaded file and no token, and MUST name the kinds it leaves behind with a note, so the person importing it knows what to upload again. An export without uploads MUST have no note. Reading the note MUST keep only known kinds, and a note that is not an object MUST make the import refused with `uploads_invalid`.
+
+#### Scenario: An export names what it leaves behind
+- GIVEN a custom design system with two fonts and a logo uploaded
+- WHEN it is exported and the export is read back, also with a note that names unknown kinds
+- THEN the export MUST name `logo` and `font`, hold no token, and import with the same tokens AND the unknown kinds MUST be left out

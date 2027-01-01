@@ -22,6 +22,7 @@ class FontLibraryTest < Minitest::Test
     Thematiq::Tokens::TokenSet.from_set({ "id" => base, "name" => "X", "tokens" => { "font-family" => "'House Sans', sans-serif" } })
   end
 
+  # @spec openspec/specs/uploads/spec.md#scenario-a-library-font-reaches-a-design-system-and-its-own-upload-wins
   def test_a_library_font_reaches_any_design_system_that_names_it
     Assets.upload_source = ->(set_id) { set_id == "library" ? [font("a", set_id: "library"), font("b", set_id: "library", family: "Other")] : [] }
 
@@ -31,6 +32,7 @@ class FontLibraryTest < Minitest::Test
     refute_includes css, "/thematiq/files/#{'b' * 64}", "a family the stack does not name is not loaded"
   end
 
+  # @spec openspec/specs/uploads/spec.md#scenario-a-library-font-reaches-a-design-system-and-its-own-upload-wins
   def test_a_design_systems_own_upload_wins_over_the_library
     Assets.upload_source = ->(set_id) { set_id == "library" ? [font("a", set_id: "library")] : [font("c", set_id: "custom")] }
     custom = Thematiq::Tokens::TokenSet.from_set({ "id" => "custom", "name" => "X", "tokens" => { "font-family" => "'House Sans', sans-serif" } })
@@ -40,6 +42,7 @@ class FontLibraryTest < Minitest::Test
     refute_includes css, "/thematiq/files/#{'a' * 64}"
   end
 
+  # @spec openspec/specs/uploads/spec.md#scenario-a-library-font-reaches-a-design-system-and-its-own-upload-wins
   def test_only_fonts_of_the_library_count
     Assets.upload_source = ->(_set_id) { [font("a", set_id: "custom"), "x", nil] }
     assert_empty Assets.library_fonts
