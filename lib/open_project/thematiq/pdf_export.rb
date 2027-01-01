@@ -18,6 +18,7 @@ module OpenProject
     #
     # Everything here is plain Ruby, so it is unit tested. The Rails side is in pdf_export/patches.rb, and it is only
     # loaded when the four core files are the ones it was written against (Shell::CoreGuard, part :pdf_export).
+    # @spec openspec/specs/pdf-export/spec.md#requirement-an-export-takes-the-pdf-files-and-cover-colour-of-its-design-system
     module PDFExport
       IMAGE_KINDS = { logo: "export_logo", cover: "export_cover", footer: "export_footer" }.freeze
       # The cuts as OpenProject's exporter names them, and the upload kind of each.
@@ -29,6 +30,7 @@ module OpenProject
       # What one export is styled with, as upload records and a Prawn colour. nil means: OpenProject's own.
       # fonts holds a record for each of the four cuts, or is nil when there is no regular cut.
       Styling = Struct.new(:logo, :cover, :footer, :fonts, :cover_text_color, keyword_init: true) do
+        # @spec openspec/specs/pdf-export/spec.md#requirement-an-export-takes-the-pdf-files-and-cover-colour-of-its-design-system
         def self.none = new
       end
 
@@ -39,6 +41,7 @@ module OpenProject
       module_function
 
       # uploads: the Uploads::Record list of the design system. Only a custom design system has any.
+      # @spec openspec/specs/pdf-export/spec.md#requirement-an-export-takes-the-pdf-files-and-cover-colour-of-its-design-system
       def styling(token_set, uploads)
         records = custom?(token_set) && uploads.is_a?(Array) ? uploads.select { |record| usable?(record, token_set) } : []
         pick = ->(kind) { records.reverse.find { |record| record.kind == kind } }
@@ -49,6 +52,7 @@ module OpenProject
 
       # OpenProject's order: a missing bold or italic cut is the regular one, a missing bold italic is the bold,
       # then the italic, then the regular one.
+      # @spec openspec/specs/pdf-export/spec.md#requirement-an-export-takes-the-pdf-files-and-cover-colour-of-its-design-system
       def fonts(pick)
         regular = pick.call(FONT_KINDS[:normal])
         return nil unless regular
@@ -60,6 +64,7 @@ module OpenProject
       end
 
       # A colour as Prawn takes it: six hex digits without "#". nil for a see-through colour or one Contrast cannot read.
+      # @spec openspec/specs/pdf-export/spec.md#requirement-an-export-takes-the-pdf-files-and-cover-colour-of-its-design-system
       def prawn_color(value)
         channels = Contrast.rgba(value)
         return nil unless channels && channels[3] == 1.0
@@ -67,15 +72,18 @@ module OpenProject
         format("%02X%02X%02X", *channels.first(3).map(&:round))
       end
 
+      # @spec openspec/specs/pdf-export/spec.md#requirement-an-export-takes-the-pdf-files-and-cover-colour-of-its-design-system
       def custom?(token_set)
         token_set.respond_to?(:id) && token_set.id.is_a?(String) && CustomDraft::ID_PATTERN.match?(token_set.id)
       end
 
+      # @spec openspec/specs/pdf-export/spec.md#requirement-an-export-takes-the-pdf-files-and-cover-colour-of-its-design-system
       def usable?(record, token_set)
         record.is_a?(Uploads::Record) && record.set_id == token_set.id && record.usable? && Uploads.kind(record.kind)&.pdf?
       end
 
       # The project of an exporter, or nil. project: says whether a value is a project.
+      # @spec openspec/specs/pdf-export/spec.md#requirement-the-design-system-is-the-one-of-the-exported-project
       def project_of(exporter, project:)
         PROJECT_SOURCES.each do |name|
           next unless exporter.respond_to?(name, true) && no_arguments?(exporter.method(name))
@@ -91,6 +99,7 @@ module OpenProject
         nil
       end
 
+      # @spec openspec/specs/pdf-export/spec.md#requirement-the-design-system-is-the-one-of-the-exported-project
       def no_arguments?(method)
         method.parameters.none? { |type, _name| %i[req keyreq].include?(type) }
       end
@@ -98,6 +107,7 @@ module OpenProject
       # The path of a file for Prawn, which reads files by path and decides a font's type by its extension.
       # The file is written once under its checksum, and checked against that checksum each time. nil when it cannot
       # be had: the exporter then keeps OpenProject's file. bytes: answers call(token) with the stored bytes.
+      # @spec openspec/specs/pdf-export/spec.md#requirement-files-for-prawn-are-written-once-privately-and-only-when-they-match
       def file_path(record, bytes:, directory: DIRECTORY)
         return nil unless record.is_a?(Uploads::Record) && private_directory(directory)
 
@@ -117,6 +127,7 @@ module OpenProject
       end
 
       # The folder, made for this process's user alone. nil when it is someone else's or others may write to it.
+      # @spec openspec/specs/pdf-export/spec.md#requirement-files-for-prawn-are-written-once-privately-and-only-when-they-match
       def private_directory(directory)
         FileUtils.mkdir_p(directory, mode: 0o700)
         stat = File.lstat(directory)
@@ -128,6 +139,7 @@ module OpenProject
       # Called from the engine's to_prepare block. The patches are only installed when the four core files are the
       # ones they were written against. On any other OpenProject version exports keep core's styling, and the log
       # names the files that moved.
+      # @spec openspec/specs/pdf-export/spec.md#requirement-the-readers-are-installed-only-on-the-core-files-they-were-written-for
       def install!(logger:, changed: Shell::CoreGuard.changed_files(part: :pdf_export))
         unless changed.empty?
           logger.error(

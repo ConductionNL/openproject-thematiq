@@ -16,6 +16,7 @@ module OpenProject
       # exporter's styling is kept in Current from configure_page_size!, which every exporter with pages calls before
       # its document exists. Rails resets Current after each request and each job. Without it the View answers
       # from the instance's design system, the same answer every time it asks, so the font it names is registered.
+      # @spec openspec/specs/pdf-export/spec.md#requirement-the-readers-are-installed-only-on-the-core-files-they-were-written-for
       module Patches
         class Current < ActiveSupport::CurrentAttributes
           attribute :styling
@@ -23,6 +24,7 @@ module OpenProject
 
         module_function
 
+        # @spec openspec/specs/pdf-export/spec.md#requirement-the-readers-are-installed-only-on-the-core-files-they-were-written-for
         def install!
           ::Exports::PDF::Common::Logo.prepend(Logo)
           ::Exports::PDF::Components::Cover.prepend(Cover)
@@ -32,6 +34,7 @@ module OpenProject
         end
 
         # Never raises: a design plugin must not be the reason an export fails. Then core's styling stays.
+        # @spec openspec/specs/pdf-export/spec.md#requirement-an-export-takes-the-pdf-files-and-cover-colour-of-its-design-system
         def styling_for(project)
           token_set = PageScope.compute(project:, controller: nil).page_set
           PDFExport.styling(token_set, PDFExport.custom?(token_set) ? ::Thematiq::Upload.records_for(token_set.id) : [])
@@ -40,20 +43,24 @@ module OpenProject
           Styling.none
         end
 
+        # @spec openspec/specs/pdf-export/spec.md#requirement-the-design-system-is-the-one-of-the-exported-project
         def project_of(exporter)
           PDFExport.project_of(exporter, project: ->(value) { value.is_a?(::Project) && value.persisted? })
         end
 
+        # @spec openspec/specs/pdf-export/spec.md#requirement-files-for-prawn-are-written-once-privately-and-only-when-they-match
         def file_path(record)
           PDFExport.file_path(record, bytes: ->(token) { ::Thematiq::Upload.bytes_for(token) })
         end
 
         # The styling the View reads: the exporter's, else the instance's.
+        # @spec openspec/specs/pdf-export/spec.md#requirement-an-export-takes-the-pdf-files-and-cover-colour-of-its-design-system
         def current_styling
           Current.styling ||= styling_for(nil)
         end
 
         # The four font files, or nil. A cut whose file cannot be had or read takes the regular one.
+        # @spec openspec/specs/pdf-export/spec.md#requirement-an-export-takes-the-pdf-files-and-cover-colour-of-its-design-system
         def font_paths(styling)
           fonts = styling&.fonts
           regular = fonts && readable_font(fonts[:normal])
@@ -62,6 +69,7 @@ module OpenProject
           fonts.to_h { |cut, record| [cut, readable_font(record) || regular] }
         end
 
+        # @spec openspec/specs/pdf-export/spec.md#requirement-files-for-prawn-are-written-once-privately-and-only-when-they-match
         def readable_font(record)
           path = file_path(record)
           path if path && TTFunk::File.open(path).name
@@ -74,6 +82,7 @@ module OpenProject
         module Exporter
           private
 
+          # @spec openspec/specs/pdf-export/spec.md#requirement-an-export-takes-the-pdf-files-and-cover-colour-of-its-design-system
           def thematiq_pdf_styling
             return @thematiq_pdf_styling if defined?(@thematiq_pdf_styling)
 
@@ -82,6 +91,7 @@ module OpenProject
 
           # The path of the design system's picture of this kind, or nil. Prawn reads it once here, so a file it
           # cannot embed falls back to core's picture instead of stopping the export.
+          # @spec openspec/specs/pdf-export/spec.md#requirement-an-export-takes-the-pdf-files-and-cover-colour-of-its-design-system
           def thematiq_pdf_image(kind)
             record = thematiq_pdf_styling.public_send(kind)
             path = record && Patches.file_path(record)
@@ -98,6 +108,7 @@ module OpenProject
         module Logo
           include Exporter
 
+          # @spec openspec/specs/pdf-export/spec.md#requirement-an-export-takes-the-pdf-files-and-cover-colour-of-its-design-system
           def custom_logo_image_filename
             thematiq_pdf_image(:logo) || super
           end
@@ -106,10 +117,12 @@ module OpenProject
         module Cover
           include Exporter
 
+          # @spec openspec/specs/pdf-export/spec.md#requirement-an-export-takes-the-pdf-files-and-cover-colour-of-its-design-system
           def validate_cover_text_color
             thematiq_pdf_styling.cover_text_color || super
           end
 
+          # @spec openspec/specs/pdf-export/spec.md#requirement-an-export-takes-the-pdf-files-and-cover-colour-of-its-design-system
           def custom_cover_image_file
             thematiq_pdf_image(:cover) || super
           end
@@ -118,22 +131,26 @@ module OpenProject
         module Page
           include Exporter
 
+          # @spec openspec/specs/pdf-export/spec.md#requirement-an-export-takes-the-pdf-files-and-cover-colour-of-its-design-system
           def configure_page_size!(layout)
             Current.styling = thematiq_pdf_styling
             super
           end
 
+          # @spec openspec/specs/pdf-export/spec.md#requirement-an-export-takes-the-pdf-files-and-cover-colour-of-its-design-system
           def custom_footer_image
             thematiq_pdf_image(:footer) || super
           end
         end
 
         module View
+          # @spec openspec/specs/pdf-export/spec.md#requirement-an-export-takes-the-pdf-files-and-cover-colour-of-its-design-system
           def custom_font_files
             Patches.font_paths(Patches.current_styling) || super
           end
 
           module ClassMethods
+            # @spec openspec/specs/pdf-export/spec.md#requirement-an-export-takes-the-pdf-files-and-cover-colour-of-its-design-system
             def valid_custom_font?
               Patches.font_paths(Patches.current_styling) ? true : super
             end
