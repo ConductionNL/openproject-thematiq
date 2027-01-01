@@ -446,6 +446,7 @@ module Thematiq
     end
 
     # Converts an NL Design System theme by thematiq's table into a new custom design system, and shows the report.
+    # @spec openspec/specs/house-style-import/spec.md#requirement-an-nl-design-system-theme-converts-by-thematiqs-table
     def nlds_upload
       file = params[:file]
       text = file.respond_to?(:read) ? file.read(OpenProject::Thematiq::CssTokens::MAX_BYTES + 1).to_s.force_encoding(Encoding::UTF_8) : nil

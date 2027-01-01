@@ -20,6 +20,7 @@ class NldsConverterTest < Minitest::Test
     }
   CSS
 
+  # @spec openspec/specs/house-style-import/spec.md#scenario-a-built-theme-css-converts-by-thematiqs-table
   def test_a_built_theme_css_converts_by_thematiqs_table
     result = Converter.convert(THEME_CSS)
 
@@ -37,6 +38,7 @@ class NldsConverterTest < Minitest::Test
     assert(result.report.any? { |entry| entry.target == "--nldesign-color-primary" && entry.how == "applied" })
   end
 
+  # @spec openspec/specs/house-style-import/spec.md#scenario-a-style-dictionary-and-a-dtcg-document
   def test_a_style_dictionary_and_a_dtcg_document
     style_dictionary = { "utrecht" => { "link" => { "color" => { "value" => "{voorbeeld.color.primary}" } } },
                          "voorbeeld" => { "color" => { "primary" => { "value" => "#00689e" } } } }
@@ -51,6 +53,7 @@ class NldsConverterTest < Minitest::Test
     assert_equal "#222222", result.tokens["ink"]
   end
 
+  # @spec openspec/specs/house-style-import/spec.md#scenario-hostile-nl-design-system-input
   def test_hostile_input
     error = assert_raises(OpenProject::Thematiq::CssTokens::Refused) { Converter.convert("{not json") }
     assert_equal "not_css", error.code
@@ -62,6 +65,7 @@ class NldsConverterTest < Minitest::Test
     assert_equal "#333333", result.tokens["ink"], "a value that fails falls to the table's default"
   end
 
+  # @spec openspec/specs/house-style-import/spec.md#requirement-an-nl-design-system-theme-converts-by-thematiqs-table
   def test_the_vendored_table_is_thematiqs
     assert_equal 1, Converter.mapping["version"]
     assert_operator Converter.mapping["rules"].size, :>=, 40

@@ -20,6 +20,7 @@ module OpenProject
     #   - a "manifest" fallback and the contrast repair are left out: the editor shows each contrast afterwards;
     #   - component tokens (--utrecht-*, --ams-*, --denhaag-*) are not carried: the plugin has no component bridge.
     # Every value passes the validator of its kind before it is kept. The report says what happened to each token.
+    # @spec openspec/specs/house-style-import/spec.md#requirement-an-nl-design-system-theme-converts-by-thematiqs-table
     module NldsConverter
       MAPPING_PATH = File.expand_path("../../../data/mapping/nlds-to-nextcloud.json", __dir__)
       MAPPING_SOURCE = "thematiq development 6ab9ed15, scripts/mapping/nlds-to-nextcloud.json"
@@ -31,11 +32,13 @@ module OpenProject
 
       module_function
 
+      # @spec openspec/specs/house-style-import/spec.md#requirement-an-nl-design-system-theme-converts-by-thematiqs-table
       def mapping
         @mapping ||= JSON.parse(File.read(MAPPING_PATH)).freeze
       end
 
       # text: the file. prefix: the theme's brand prefix ({p} in the table), or nil to guess it from the names.
+      # @spec openspec/specs/house-style-import/spec.md#requirement-an-nl-design-system-theme-converts-by-thematiqs-table
       def convert(text, prefix: nil)
         format, declarations = declarations_of(text)
         prefix = prefix.to_s.strip.downcase
@@ -62,6 +65,7 @@ module OpenProject
       end
 
       # [format, { --name => value }] with references followed. Format: "css", "dtcg" or "style-dictionary".
+      # @spec openspec/specs/house-style-import/spec.md#requirement-an-nl-design-system-theme-converts-by-thematiqs-table
       def declarations_of(text)
         raise CssTokens::Refused, "empty" if text.nil? || text.strip.empty?
         raise CssTokens::Refused, "too_large" if text.bytesize > CssTokens::MAX_BYTES
@@ -87,6 +91,7 @@ module OpenProject
         ["css", resolve_all(light)]
       end
 
+      # @spec openspec/specs/house-style-import/spec.md#requirement-an-nl-design-system-theme-converts-by-thematiqs-table
       def dtcg?(node, depth)
         return false unless node.is_a?(Hash) && depth <= MAX_DEPTH
         return true if node.key?("$value")
@@ -95,6 +100,7 @@ module OpenProject
       end
 
       # Nested tokens to --a-b-c names. A reference {a.b.c} becomes var(--a-b-c).
+      # @spec openspec/specs/house-style-import/spec.md#requirement-an-nl-design-system-theme-converts-by-thematiqs-table
       def flatten(node, path, flat, dtcg, depth)
         raise CssTokens::Refused, "too_deep" if depth > MAX_DEPTH
         raise CssTokens::Refused, "too_many" if flat.size > CssTokens::MAX_DECLARATIONS
@@ -118,11 +124,13 @@ module OpenProject
         end
       end
 
+      # @spec openspec/specs/house-style-import/spec.md#requirement-an-nl-design-system-theme-converts-by-thematiqs-table
       def resolve_all(map)
         map.transform_values { |value| CssTokens.resolve(value, map) }.compact
       end
 
       # The most common first part of the names that are not a component prefix, like "zwolle" in --zwolle-color-primary.
+      # @spec openspec/specs/house-style-import/spec.md#requirement-an-nl-design-system-theme-converts-by-thematiqs-table
       def guess_prefix(declarations)
         components = mapping.fetch("componentPrefixes")
         counts = Hash.new(0)
@@ -136,6 +144,7 @@ module OpenProject
       end
 
       # [[name, reason]] for the tokens the table's "never" list leaves out.
+      # @spec openspec/specs/house-style-import/spec.md#requirement-an-nl-design-system-theme-converts-by-thematiqs-table
       def never(declarations)
         rules = mapping.fetch("never")
         declarations.keys.filter_map do |name|
@@ -144,6 +153,7 @@ module OpenProject
         end
       end
 
+      # @spec openspec/specs/house-style-import/spec.md#requirement-an-nl-design-system-theme-converts-by-thematiqs-table
       def apply(rule, declarations, out, prefix)
         sources = Array(rule["sources"]).map { |source| prefix ? source.gsub("{p}", prefix) : source }.reject { |source| source.include?("{p}") }
         # The first source the theme declares with a value the plugin can use at all. One that fails moves on.
@@ -168,10 +178,12 @@ module OpenProject
 
       KINDS = %i[color length font_family number size duration border filter font_weight rgb_triplet text_transform line_height].freeze
 
+      # @spec openspec/specs/house-style-import/spec.md#requirement-an-nl-design-system-theme-converts-by-thematiqs-table
       def usable?(value)
         KINDS.any? { |kind| Tokens::Validator.respond_to?(kind) && Tokens::Validator.public_send(kind, value.to_s[0, 400]) }
       end
 
+      # @spec openspec/specs/house-style-import/spec.md#requirement-an-nl-design-system-theme-converts-by-thematiqs-table
       def transform(kind, value, args)
         case kind
         when nil, "copy" then value
@@ -189,6 +201,7 @@ module OpenProject
       end
 
       # A colour as #rrggbb, or nil for one that cannot be read that way.
+      # @spec openspec/specs/house-style-import/spec.md#requirement-an-nl-design-system-theme-converts-by-thematiqs-table
       def hex(value)
         color = Tokens::Validator.color(value.to_s)
         channels = color && Contrast.rgba(color)
@@ -196,6 +209,7 @@ module OpenProject
       end
 
       # weight of +value+, the rest +with+.
+      # @spec openspec/specs/house-style-import/spec.md#requirement-an-nl-design-system-theme-converts-by-thematiqs-table
       def mix(value, with, weight)
         a = Contrast.rgba(hex(value).to_s)
         b = Contrast.rgba(hex(with).to_s)
