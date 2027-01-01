@@ -4,7 +4,9 @@ module Thematiq
   # thematiq's shell-tokens endpoint, in the same shape: the active house style as eighteen values and a logo.
   # No session, like thematiq's: the values are what every visitor of the sign-in page already gets as CSS.
   # A bare controller, like FilesController: it reads no session and sets no cookie.
+  # @spec openspec/specs/read-api/spec.md#requirement-the-shell-tokens-answer-matches-thematiq-for-nextcloud
   class ShellTokensController < ActionController::Metal
+    # @spec openspec/specs/read-api/spec.md#requirement-the-shell-tokens-answer-matches-thematiq-for-nextcloud
     def show
       store = OpenProject::Thematiq::Store.new
       token_set = store.active_token_set

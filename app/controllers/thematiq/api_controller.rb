@@ -9,6 +9,7 @@ module Thematiq
     authorization_checked! :sets, :set, :stylesheet, :manifest, :contrast, :deprecations, :own_tokens, :icons
 
     # Every design system there is, custom ones first, and which one is in use.
+    # @spec openspec/specs/read-api/spec.md#requirement-signed-in-people-read-the-catalogue
     def sets
       store = OpenProject::Thematiq::Store.new
       active = store.active_token_set.id
@@ -18,6 +19,7 @@ module Thematiq
     end
 
     # One design system in the set shape, as an export holds it.
+    # @spec openspec/specs/read-api/spec.md#requirement-one-design-system-its-style-sheet-and-its-manifest
     def set
       token_set = find_set
       return head :not_found unless token_set
@@ -26,6 +28,7 @@ module Thematiq
     end
 
     # The plugin's whole style sheet for one design system, the variable layer first.
+    # @spec openspec/specs/read-api/spec.md#requirement-one-design-system-its-style-sheet-and-its-manifest
     def stylesheet
       token_set = find_set
       return head :not_found unless token_set
@@ -37,6 +40,7 @@ module Thematiq
     end
 
     # The style sheets a page needs to wear one design system, in cascade order, to swap them in place.
+    # @spec openspec/specs/read-api/spec.md#requirement-one-design-system-its-style-sheet-and-its-manifest
     def manifest
       token_set = find_set
       return head :not_found unless token_set
@@ -47,6 +51,7 @@ module Thematiq
     end
 
     # The contrast of two colours, the way the plugin measures it.
+    # @spec openspec/specs/read-api/spec.md#requirement-the-contrast-of-two-colours
     def contrast
       render json: OpenProject::Thematiq::ReadAPI.contrast(params[:foreground], params[:background])
     end

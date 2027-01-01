@@ -10,6 +10,7 @@ class ReadApiTest < Minitest::Test
     OpenProject::Thematiq::Catalogue.bundled.find("zuiddrecht")
   end
 
+  # @spec openspec/specs/read-api/spec.md#scenario-shell-tokens-have-thematiqs-shape
   def test_shell_tokens_has_thematiqs_shape_and_all_eighteen_roles
     answer = ReadAPI.shell_tokens(zuiddrecht, logo_urls: ["https://op.example/thematiq/logos/z.svg", nil])
 
@@ -21,6 +22,7 @@ class ReadApiTest < Minitest::Test
     assert_match(/\A\h{16}\z/, answer["revision"])
   end
 
+  # @spec openspec/specs/read-api/spec.md#scenario-the-revision-changes-only-when-a-value-changes
   def test_the_revision_changes_only_when_a_value_changes
     same = ReadAPI.shell_tokens(zuiddrecht)["revision"]
 
@@ -29,6 +31,7 @@ class ReadApiTest < Minitest::Test
     refute_equal same, ReadAPI.shell_tokens(zuiddrecht, logo_urls: ["https://x/y.svg", nil])["revision"]
   end
 
+  # @spec openspec/specs/read-api/spec.md#scenario-the-contrast-check
   def test_the_contrast_check
     assert_equal "pass", ReadAPI.contrast("#000000", "#ffffff")["verdict"]
     assert_equal 21.0, ReadAPI.contrast("black", "white")["ratio"].round(1) if ReadAPI.contrast("black", "white")["ratio"]
@@ -41,6 +44,7 @@ class ReadApiTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/read-api/spec.md#scenario-a-summary-names-the-active-one
   def test_a_summary_names_the_active_one
     row = ReadAPI.summary(zuiddrecht, active_id: "zuiddrecht", custom: false)
 

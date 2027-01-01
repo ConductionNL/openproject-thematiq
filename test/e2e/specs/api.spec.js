@@ -3,6 +3,7 @@ const { test, expect } = require("@playwright/test");
 const { config } = require("../support/env");
 
 test.describe("read endpoints", () => {
+  // @spec openspec/specs/read-api/spec.md#scenario-an-unknown-design-system
   test("a signed-in person reads the catalogue, one design system and its style sheets", async ({ page }) => {
     const list = await (await page.request.get("/thematiq/api/v1/sets")).json();
     expect(list.version).toBe(1);
@@ -23,6 +24,7 @@ test.describe("read endpoints", () => {
     expect(contrast.verdict).toBe("pass");
   });
 
+  // @spec openspec/specs/read-api/spec.md#scenario-shell-tokens-have-thematiqs-shape
   test("shell-tokens answers without a session; the rest needs one", async ({ browser }) => {
     const visitor = await browser.newContext({ baseURL: config.baseURL, storageState: { cookies: [], origins: [] } });
     const tokens = await visitor.request.get("/thematiq/api/shell-tokens");
