@@ -1,7 +1,9 @@
 # frozen_string_literal: true
 
+# @spec openspec/specs/editor/spec.md#requirement-the-preview-draws-every-design-system-from-validated-values-only
 module ThematiqHelper
   # A small picture of a design system, built from its tokens. Decoration only: the name next to it carries the meaning.
+  # @spec openspec/specs/editor/spec.md#requirement-the-preview-draws-every-design-system-from-validated-values-only
   def thematiq_thumbnail(token_set)
     styles = OpenProject::Thematiq::Preview.new(token_set).thumbnail
 
@@ -31,6 +33,7 @@ module ThematiqHelper
 
   # A larger picture of the shared shell, built from a token set. Decoration with sample text, hidden from assistive technology.
   # Its colours are custom properties on the frame. The script of the editor writes the same properties while you type.
+  # @spec openspec/specs/editor/spec.md#requirement-the-preview-draws-every-design-system-from-validated-values-only
   def thematiq_shell_preview(token_set)
     sample = ->(key) { t("thematiq.editor.sample.#{key}") }
     part = ->(name, text = nil, &block) { tag.span(text, class: "thematiq-shell__#{name}", &block) }
@@ -76,6 +79,7 @@ module ThematiqHelper
 
   # A small picture of the sign-in page: the top bar, and the card with two fields and the main button.
   # The same custom properties as the shell picture, so the editor's script draws it while you type.
+  # @spec openspec/specs/editor/spec.md#requirement-the-preview-draws-every-design-system-from-validated-values-only
   def thematiq_signin_preview(token_set)
     sample = ->(key) { t("thematiq.editor.sample.#{key}") }
     tag.div(class: "thematiq-signin", style: OpenProject::Thematiq::Preview.new(token_set).shell_variables, aria: { hidden: true },
@@ -97,6 +101,7 @@ module ThematiqHelper
 
   # One contrast check next to a colour field: what is measured, the ratio and the verdict in words.
   # The script of the editor rewrites the ratio and the verdict while you type.
+  # @spec openspec/specs/editor/spec.md#requirement-the-editor-groups-every-token-once-and-shows-the-checks-next-to-their-colours
   def thematiq_contrast_line(check, token_set)
     ratio = OpenProject::Thematiq::Editor.ratio(check, token_set)
     verdict = OpenProject::Thematiq::Editor.verdict(ratio)
@@ -107,10 +112,12 @@ module ThematiqHelper
     end
   end
 
+  # @spec openspec/specs/editor/spec.md#requirement-the-editor-groups-every-token-once-and-shows-the-checks-next-to-their-colours
   def thematiq_contrast_verdict(verdict, ratio)
     t("thematiq.editor.contrast.#{verdict}", ratio: ratio ? format("%.2f", ratio) : "")
   end
 
+  # @spec openspec/specs/editor/spec.md#requirement-the-preview-draws-every-design-system-from-validated-values-only
   def thematiq_swatch(token_set, key, dark: false)
     preview = OpenProject::Thematiq::Preview.new(token_set)
     tag.span(class: "thematiq-editor__swatch", style: dark ? preview.dark_swatch(key) : preview.swatch(key), aria: { hidden: true })
@@ -118,6 +125,7 @@ module ThematiqHelper
   # Every style tag of the plugin's head hooks, by id, as it would be for a page drawn in this design system.
   # The apply dialog swaps them in place, so the page repaints without a reload. An empty value means: no such tag.
   # It mirrors app/views/thematiq/hooks/_head.html.erb, _meta.html.erb and shell/_head.html.erb.
+  # @spec openspec/specs/editor/spec.md#requirement-the-preview-draws-every-design-system-from-validated-values-only
   def thematiq_style_map(token_set)
     thematiq = OpenProject::Thematiq
     root = OpenProject::Configuration["rails_relative_url_root"].to_s
@@ -136,6 +144,7 @@ module ThematiqHelper
   end
 
   # The value of one row of the comparison: a swatch and the value, or OpenProject's own.
+  # @spec openspec/specs/editor/spec.md#requirement-the-editor-groups-every-token-once-and-shows-the-checks-next-to-their-colours
   def thematiq_compare_value(value, kind)
     return tag.span(t("thematiq.compare.own"), class: "color-fg-muted") if value.nil?
 

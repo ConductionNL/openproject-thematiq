@@ -7,6 +7,7 @@ class ShortFormTest < Minitest::Test
   ShortForm = OpenProject::Thematiq::ShortForm
   Contrast = OpenProject::Thematiq::Contrast
 
+  # @spec openspec/specs/editor/spec.md#scenario-two-colours-give-the-brand-roles
   def test_two_colours_give_the_brand_roles
     values = ShortForm.derive(primary: "#C8102E", background: "#FFFFFF")
 
@@ -18,6 +19,7 @@ class ShortFormTest < Minitest::Test
     assert_operator Contrast.ratio(values["link"], "#ffffff"), :>=, Contrast::MINIMUM
   end
 
+  # @spec openspec/specs/editor/spec.md#scenario-two-colours-give-the-brand-roles
   def test_a_light_main_colour_gets_a_darker_link_that_reads
     values = ShortForm.derive(primary: "#ffdd00", background: "#ffffff")
 
@@ -25,12 +27,14 @@ class ShortFormTest < Minitest::Test
     assert_operator Contrast.ratio(values["link"], "#ffffff"), :>=, Contrast::MINIMUM
   end
 
+  # @spec openspec/specs/editor/spec.md#scenario-two-colours-give-the-brand-roles
   def test_every_value_is_one_the_validator_takes
     values = ShortForm.derive(primary: "#123456", background: "#fafafa")
 
     values.each { |key, value| assert_equal value, OpenProject::Thematiq::Tokens::Validator.color(value), key }
   end
 
+  # @spec openspec/specs/editor/spec.md#scenario-two-colours-give-the-brand-roles
   def test_anything_but_two_hex_colours_is_refused
     (HOSTILE_VALUES + ["red", "#fff", "rgb(1,2,3)", "#1234567"]).each do |value|
       assert_nil ShortForm.derive(primary: value, background: "#ffffff"), value.inspect

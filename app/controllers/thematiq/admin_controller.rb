@@ -115,6 +115,7 @@ module Thematiq
     end
 
     # "Start from your colours": a name and two colours give a draft that opens in the editor, unsaved.
+    # @spec openspec/specs/editor/spec.md#requirement-a-house-style-can-start-from-two-colours
     def from_colours
       overrides = OpenProject::Thematiq::ShortForm.derive(primary: params[:primary], background: params[:background])
       unless overrides && @store.next_custom_id

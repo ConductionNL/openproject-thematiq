@@ -2,7 +2,7 @@
 
 ## Purpose
 
-An administrator makes the organisation's own design system in the editor: a design system of the catalogue as the base, with the values that differ typed in, light and dark. The editor groups the tokens as thematiq's editor does, shows the contrast checks next to the colours they concern, and previews the result; nothing typed reaches a style before it passes the validator. Reverse-specced from the shipped code (`OpenProject::Thematiq::CustomDraft`, `OpenProject::Thematiq::Editor`, `OpenProject::Thematiq::Preview`, `Store#custom_drafts`, `#custom_draft`, `#custom_set`, `#save_custom`, `#delete_custom`, `#next_custom_id`, `#custom_active?`, the editor page and its script) for story #228.
+An administrator makes the organisation's own design system in the editor: a design system of the catalogue as the base, with the values that differ typed in, light and dark. The editor groups the tokens as thematiq's editor does, shows the contrast checks next to the colours they concern, and previews the result; nothing typed reaches a style before it passes the validator. Reverse-specced from the shipped code (`OpenProject::Thematiq::CustomDraft`, `OpenProject::Thematiq::Editor`, `OpenProject::Thematiq::Preview`, `OpenProject::Thematiq::ShortForm`, `ThematiqHelper`, `Store#custom_drafts`, `#custom_draft`, `#custom_set`, `#save_custom`, `#delete_custom`, `#next_custom_id`, `#custom_active?`, the editor page and its script) for story #228.
 
 ## Requirements
 
@@ -51,3 +51,12 @@ The small picture and the shell preview of a design system MUST use its tokens, 
 - GIVEN every hostile value in every token, and all of them at once
 - WHEN the pictures are drawn
 - THEN no style MUST hold any of them AND every style of every bundled set MUST be safe
+
+### Requirement: A house style can start from two colours
+
+"Start from your colours" MUST take a main colour and a background colour, each a six-digit hex colour, and MUST refuse anything else. From them it MUST work out the brand roles only: the primary and the action colour, the ground, a hover and border shade with a quarter black, a selected-entry tint, and a link colour that reaches 4.5 to 1 on the background, darker when the main colour is too light. Every value MUST be one the validator takes, the rest MUST come from the default design system, and the result MUST open in the editor unsaved.
+
+#### Scenario: Two colours give the brand roles
+- GIVEN the main colour `#c8102e` and the background `#ffffff`, and then a light main colour
+- WHEN the short form is worked out
+- THEN the primary and action MUST be `#c8102e`, the ground `#ffffff` and the hover `#960c23` AND the link MUST read on the background in both cases AND anything but two hex colours MUST be refused

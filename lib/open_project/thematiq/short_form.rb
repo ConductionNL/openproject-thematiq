@@ -10,6 +10,7 @@ module OpenProject
     #
     # This is the one place the plugin derives values, because a short form cannot work without it. It only
     # derives roles of the brand: the vocabulary is left to the base design system, as everywhere else.
+    # @spec openspec/specs/editor/spec.md#requirement-a-house-style-can-start-from-two-colours
     module ShortForm
       HEX = /\A#\h{6}\z/
       DEEP = 0.25   # the hover and border shade: the primary with a quarter black
@@ -19,6 +20,7 @@ module OpenProject
       module_function
 
       # The overrides for the editor, from two hex colours. nil when either is not a six digit hex colour.
+      # @spec openspec/specs/editor/spec.md#requirement-a-house-style-can-start-from-two-colours
       def derive(primary:, background:)
         primary = primary.to_s.strip.downcase
         background = background.to_s.strip.downcase
@@ -31,6 +33,7 @@ module OpenProject
       end
 
       # The primary when links in it read on white, else the primary darkened step by step until they do.
+      # @spec openspec/specs/editor/spec.md#requirement-a-house-style-can-start-from-two-colours
       def readable_link(primary)
         0.step(1.0, 0.05) do |share|
           shade = mix(primary, "#000000", share.round(2))
@@ -39,6 +42,7 @@ module OpenProject
         "#000000"
       end
 
+      # @spec openspec/specs/editor/spec.md#requirement-a-house-style-can-start-from-two-colours
       def mix(from, to, share)
         a = Contrast.rgba(from)
         b = Contrast.rgba(to)

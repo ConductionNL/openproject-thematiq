@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+# @spec exclude requires the token model, no behaviour
 
 # The token model. These files do not need Rails, so the tests run with plain Ruby.
 require "open_project/thematiq/tokens/validator"
