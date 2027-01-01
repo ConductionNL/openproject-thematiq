@@ -66,7 +66,7 @@ test.describe("quality", () => {
       const context = await browser.newContext({ baseURL: config.baseURL, storageState: visitor ? { cookies: [], origins: [] } : ".auth/admin.json" });
       const page = await context.newPage();
       await page.goto(path);
-      await expect(visitor ? page.locator("input[name=username]").first() : page.locator(".op-app-header").first()).toBeVisible();
+      await expect(visitor ? page.locator("#login-form") : page.locator(".op-app-header").first()).toBeVisible();
       // The small pictures of a design system are pictures: their text is incidental (WCAG 1.4.3) and hidden from assistive technology.
       const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
         .exclude('[data-test-selector="thematiq-shell-preview"]').exclude(".thematiq-thumb").analyze();
