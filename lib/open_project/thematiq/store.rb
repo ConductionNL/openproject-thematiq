@@ -26,11 +26,13 @@ module OpenProject
 
       # Reads and writes the plugin's settings hash. The tests pass a hash backed stand-in.
       class SettingsBackend
+        # @spec openspec/specs/transfer/spec.md#requirement-the-whole-setup-travels-as-one-configuration-file
         def read
           value = Setting.public_send(SETTING)
           value.respond_to?(:to_h) ? value.to_h.deep_stringify_keys : {}
         end
 
+        # @spec openspec/specs/transfer/spec.md#requirement-the-whole-setup-travels-as-one-configuration-file
         def write(data)
           Setting.public_send(:"#{SETTING}=", data)
         end
@@ -42,6 +44,7 @@ module OpenProject
       # so a deployment can set the house style as code (gov-config-as-code).
       ENVIRONMENT_KEY = "THEMATIQ_DESIGN_SYSTEM"
 
+      # @spec openspec/specs/governance/spec.md#requirement-the-environment-can-name-the-design-system-and-it-wins
       def initialize(backend: SettingsBackend.new, catalogue: Catalogue.bundled, env: ENV)
         @backend = backend
         @catalogue = catalogue
@@ -264,6 +267,7 @@ module OpenProject
       #
       # None of these keys is part of the setup (Bundle::SETTING_KEYS), so a share key never travels in a file.
 
+      # @spec openspec/specs/transfer/spec.md#requirement-two-instances-can-share-the-setup-read-only-and-off-by-default
       def share_serving_enabled?
         data["share_serving_enabled"] == true && !share_key.nil?
       end
@@ -282,6 +286,7 @@ module OpenProject
         write("share_serving_enabled" => enabled == true, "share_key" => key)
       end
 
+      # @spec openspec/specs/transfer/spec.md#requirement-two-instances-can-share-the-setup-read-only-and-off-by-default
       def share_pull_enabled?
         data["share_pull_enabled"] == true
       end
@@ -464,6 +469,7 @@ module OpenProject
         custom_definitions.key?(id) ? id : nil
       end
 
+      # @spec openspec/specs/editor/spec.md#requirement-an-organisation-keeps-up-to-fifty-custom-design-systems-each-under-its-own-id
       def custom_active?
         !active_custom_id.nil?
       end
@@ -547,12 +553,14 @@ module OpenProject
 
       NEXTCLOUD_URL_KEY = "nextcloud_url"
 
+      # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
       def nextcloud_url
         Shell::NextcloudApps.normalize(data[NEXTCLOUD_URL_KEY])
       end
 
       # Stores the address, or clears it when the value is empty. Returns false and stores nothing
       # when the value is not an http or https address.
+      # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
       def save_nextcloud_url(value)
         text = value.to_s.strip
         normalized = Shell::NextcloudApps.normalize(text)
@@ -570,6 +578,7 @@ module OpenProject
       TOP_BAR_APPS_KEY = "top_bar_apps"
 
       # [mode, keys]: "default" with the design's row, "none" with no keys, or "custom" with the stored keys.
+      # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
       def top_bar_apps
         text = data[TOP_BAR_APPS_KEY].to_s.strip
         keys = Shell::AppRow.wanted(text)
@@ -582,6 +591,7 @@ module OpenProject
       # Stores the choice. A custom row takes the picked keys in order, without empties and repeats, and needs at
       # least one. Only keys the field offers count, plus keys the setting already held. Returns false and
       # stores nothing when the choice cannot be used.
+      # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
       def save_top_bar_apps(mode, keys)
         value = case mode
                 when "default" then nil
@@ -596,6 +606,7 @@ module OpenProject
       end
 
       # The stored text of a custom row, or false when the picked keys cannot be used.
+      # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
       def custom_top_bar_value(keys)
         allowed = Shell::AppRow::KNOWN | top_bar_apps.last
         picked = Array(keys).map { |key| key.to_s.strip }.reject(&:empty?).uniq
@@ -693,6 +704,7 @@ module OpenProject
       # --- the whole setup, for the history and the configuration file (Bundle) ---
 
       # The plugin's settings as they are stored.
+      # @spec openspec/specs/transfer/spec.md#requirement-the-whole-setup-travels-as-one-configuration-file
       def settings_snapshot
         data
       end
@@ -813,6 +825,7 @@ module OpenProject
         write("bundle_file_digest" => digest)
       end
 
+      # @spec openspec/specs/switching/spec.md#requirement-a-planned-switch-is-made-by-the-first-page-after-its-time
       def raw_switches
         data["planned_switches"].is_a?(Array) ? data["planned_switches"].select { |entry| entry.is_a?(Hash) } : []
       end
@@ -823,6 +836,7 @@ module OpenProject
 
       # Removes what the plugin stored while it had a live link to thematiq: the address and the fetched
       # token set. Nothing reads those keys any more. Returns the keys it removed.
+      # @spec openspec/specs/transfer/spec.md#requirement-the-whole-setup-travels-as-one-configuration-file
       def remove_legacy_settings
         current = data
         found = LEGACY_KEYS & current.keys
@@ -841,11 +855,13 @@ module OpenProject
         stored.select { |id, definition| id.is_a?(String) && CustomDraft::ID_PATTERN.match?(id) && definition.is_a?(Hash) }
       end
 
+      # @spec openspec/specs/transfer/spec.md#requirement-the-whole-setup-travels-as-one-configuration-file
       def data
         value = @backend.read
         value.is_a?(Hash) ? value : {}
       end
 
+      # @spec openspec/specs/transfer/spec.md#requirement-the-whole-setup-travels-as-one-configuration-file
       def write(changes)
         @backend.write(data.merge(changes))
       end
