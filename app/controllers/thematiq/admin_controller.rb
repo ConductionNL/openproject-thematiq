@@ -11,6 +11,7 @@ module Thematiq
     menu_item :thematiq_design
 
     # The picker: every design system, a search field and the active one.
+    # @spec openspec/specs/switching/spec.md#requirement-the-apply-dialog-shows-what-changes-and-lets-the-administrator-keep-values
     def show
       # The catalogue notice checks once a day, on this page, when an administrator turned the gallery on.
       check_gallery if @store.gallery_enabled? && OpenProject::Thematiq::Gallery.due?(@store.gallery_status["checked_at"])
@@ -172,6 +173,7 @@ module Thematiq
     end
 
     # The Nextcloud address for the app switcher links. Empty is fine: then the switcher shows OpenProject only.
+    # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
     def update_shell
       if @store.save_nextcloud_url(params[:nextcloud_url])
         record_change("shell")
@@ -183,6 +185,7 @@ module Thematiq
     end
 
     # The row of tiles in the top bar: the design's row, an own row in the order of the places, or none.
+    # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
     def update_top_bar
       keys = Array(params[:tiles]).first(OpenProject::Thematiq::Shell::AppRow::MAX + 1)
       if @store.save_top_bar_apps(params[:top_bar_mode].to_s, keys)
@@ -261,6 +264,7 @@ module Thematiq
     end
 
     # E-mail in the house style, and the organisation's text under every e-mail.
+    # @spec openspec/specs/email/spec.md#requirement-e-mail-is-styled-only-when-an-administrator-turns-it-on
     def update_email
       if @store.save_email_settings(styled: params[:email_styled] == "1", footer: params[:email_footer].to_s.first(OpenProject::Thematiq::Email::MAX_FOOTER + 1))
         record_change("email")
@@ -371,6 +375,7 @@ module Thematiq
       redirect_after_files(id)
     end
 
+    # @spec openspec/specs/uploads/spec.md#requirement-each-kind-takes-only-what-it-can-use-judged-by-the-content
     def redirect_after_files(id)
       return redirect_to action: :show, anchor: "thematiq-font-library" if id == OpenProject::Thematiq::Assets::LIBRARY_ID
 
@@ -549,6 +554,7 @@ module Thematiq
 
     # The playground (app-component-playground): OpenProject's own Primer components in each state, in the content area,
     # drawn with a chosen design system. Only the content area changes; the top bar and the menu keep the one in use.
+    # @spec exclude not yet specced: the component playground and preview, to be reverse-specced in a later slice of #228
     def playground
       @playground_set = @store.find_set(params[:set_id].to_s) || @store.active_token_set
       active = @store.active_token_set
@@ -564,6 +570,7 @@ module Thematiq
     # Your own component in a design system (aut-component-preview): HTML and CSS you paste, drawn in a sandboxed frame
     # with the design system's style sheet. Nothing is stored. The frame runs no script and has an origin of its own;
     # the CSS goes through CustomCss first, so a url() or an import cannot fetch anything.
+    # @spec exclude not yet specced: the component playground and preview, to be reverse-specced in a later slice of #228
     def component_preview
       @playground_set = @store.find_set(params[:set_id].to_s) || @store.active_token_set
       @preview_html = params[:html].to_s.first(20_000)
@@ -594,6 +601,7 @@ module Thematiq
     end
 
     # The shared light or dark choice: whether another product may link a person here to set it.
+    # @spec openspec/specs/gallery/spec.md#requirement-the-shared-appearance-link-is-off-by-default-and-sets-only-that-persons-choice
     def update_appearance
       @store.save_appearance_link(params[:appearance_link_enabled] == "1")
       record_change("appearance")
@@ -603,6 +611,7 @@ module Thematiq
 
     # --- the gallery: thematiq's design systems from one https address, when an administrator turned it on ---
 
+    # @spec openspec/specs/gallery/spec.md#requirement-the-gallery-reads-one-https-address-only-when-turned-on
     def gallery; end
 
     # One form, several buttons: save the switch and the address, check now, add one set, dismiss the notice.
@@ -697,10 +706,12 @@ module Thematiq
       list
     end
 
+    # @spec openspec/specs/monitoring/spec.md#requirement-the-health-report-names-every-problem
     def table_states
       { "uploads" => Thematiq::Upload.ready?, "scopes" => Thematiq::Scope.ready?, "changes" => Thematiq::Change.ready? }
     end
 
+    # @spec openspec/specs/monitoring/spec.md#requirement-the-health-report-names-every-problem
     def core_changes
       OpenProject::Thematiq::Shell::CoreGuard.changed_files
     rescue StandardError
@@ -734,6 +745,7 @@ module Thematiq
     end
 
     # Fetches the gallery, keeps what it found, and returns the sets that are new or changed. [] when it failed.
+    # @spec openspec/specs/gallery/spec.md#requirement-the-gallery-reads-one-https-address-only-when-turned-on
     def check_gallery
       gallery = OpenProject::Thematiq::Gallery.read(OpenProject::Thematiq::Gallery::Client.fetch(@store.gallery_url, enabled: @store.gallery_enabled?))
       fresh = OpenProject::Thematiq::Gallery.new_or_changed(gallery, @store.catalogue)
@@ -748,6 +760,7 @@ module Thematiq
     end
 
     # One set of the gallery as a new custom design system, read and checked like an imported file.
+    # @spec openspec/specs/gallery/spec.md#requirement-the-gallery-reads-one-https-address-only-when-turned-on
     def add_from_gallery(id)
       token_set = check_gallery.find { |candidate| candidate.id == id }
       new_id = @store.next_custom_id
@@ -766,15 +779,18 @@ module Thematiq
     end
 
     # The id of the design system in use: a custom one, else the catalogue's.
+    # @spec openspec/specs/switching/spec.md#requirement-the-apply-dialog-shows-what-changes-and-lets-the-administrator-keep-values
     def current_id
       @store.active_custom_id || @store.active_token_set.id
     end
 
+    # @spec openspec/specs/switching/spec.md#requirement-the-apply-dialog-shows-what-changes-and-lets-the-administrator-keep-values
     def refuse_unknown_set
       flash[:error] = t("thematiq.admin.error_unknown_set")
       redirect_to action: :show
     end
 
+    # @spec openspec/specs/editor/spec.md#requirement-an-organisation-keeps-up-to-fifty-custom-design-systems-each-under-its-own-id
     def refuse_too_many
       flash[:error] = t("thematiq.transfer.errors.too_many")
       redirect_to action: :show
@@ -810,6 +826,7 @@ module Thematiq
                        nextcloud_url top_bar_apps scopes scope_design_system scope_project cleared environment_marker
                        deprecations custom_css own_tokens locks planned_switches footer_links email gallery appearance groups icon_pack].freeze
 
+    # @spec openspec/specs/transfer/spec.md#requirement-a-configuration-file-is-checked-whole-and-shows-what-it-changes-before-it-is-applied
     def bundle_error_key(code)
       BUNDLE_ERRORS.include?(code) ? code : "invalid_json"
     end
@@ -832,6 +849,7 @@ module Thematiq
     end
 
     # Design system id to name, from what is here now and from the version.
+    # @spec openspec/specs/transfer/spec.md#requirement-a-configuration-file-is-checked-whole-and-shows-what-it-changes-before-it-is-applied
     def design_system_names(checked)
       names = @store.all_sets.to_h { |token_set| [token_set.id, token_set.name] }
       (checked&.settings&.dig("customs") || {}).each { |id, definition| names[id] ||= definition["name"].to_s }
@@ -848,16 +866,19 @@ module Thematiq
     NLDS_ERRORS = %w[empty too_large not_css too_many too_deep nothing_usable too_many_designs name prefix].freeze
     FIGMA_ERRORS = %w[empty too_large too_many_files invalid_json not_an_object too_deep too_many_tokens nothing_usable too_many].freeze
 
+    # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-is-hostile-input-read-token-by-token
     def figma_refused(code)
       OpenProject::Thematiq::Figma::Reader::Refused.new(code)
     end
 
+    # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-is-hostile-input-read-token-by-token
     def figma_error_key(code)
       FIGMA_ERRORS.include?(code) ? code : "invalid_json"
     end
 
     # The chosen files as [name, text]. Reading stops one byte over the cap for all files together, so a huge
     # upload is refused without being loaded. The name the browser sent only names a token set of a folder upload.
+    # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-is-hostile-input-read-token-by-token
     def figma_files
       reader = OpenProject::Thematiq::Figma::Reader
       left = reader::MAX_BYTES + 1
@@ -869,6 +890,7 @@ module Thematiq
     end
 
     # At most one byte over the cap is read, so a huge upload is refused without being loaded.
+    # @spec openspec/specs/uploads/spec.md#requirement-each-kind-takes-only-what-it-can-use-judged-by-the-content
     def uploaded_text
       file = params[:file]
       return nil unless file.respond_to?(:read)
@@ -923,10 +945,12 @@ module Thematiq
         count: OpenProject::Thematiq::Uploads::MAX_FONTS }
     end
 
+    # @spec openspec/specs/transfer/spec.md#requirement-an-imported-design-system-is-hostile-input-and-one-bad-value-refuses-the-file
     def import_error_key(code)
       %w[empty too_large invalid_json unknown_keys token_invalid name_invalid documentation_url_invalid too_many].include?(code) ? code : "not_a_set"
     end
 
+    # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
     def new_draft(base)
       OpenProject::Thematiq::CustomDraft.new(base:, name: t("thematiq.editor.default_name", name: base.name).first(80), overrides: {},
                                              id: @store.next_custom_id)
@@ -934,12 +958,14 @@ module Thematiq
 
     # The id of a stored custom design system, or the id a new one gets. Never an id from outside as it is.
     # nil when the form names no stored one and all ids are taken: falling back to a taken id would overwrite it.
+    # @spec openspec/specs/editor/spec.md#requirement-an-organisation-keeps-up-to-fifty-custom-design-systems-each-under-its-own-id
     def custom_id_from_params
       id = params[:id].to_s
       @store.custom_draft(id) ? id : @store.next_custom_id
     end
 
     # The question before a delete: a page of its own with a form, so it works without scripts and by keyboard.
+    # @spec openspec/specs/editor/spec.md#requirement-an-organisation-keeps-up-to-fifty-custom-design-systems-each-under-its-own-id
     def confirm_delete(id)
       draft = @store.custom_draft(id)
       return render_404 unless draft
@@ -954,6 +980,7 @@ module Thematiq
     end
 
     # The question before an uploaded file is removed. Only a file of this design system can be asked about.
+    # @spec openspec/specs/uploads/spec.md#requirement-each-kind-takes-only-what-it-can-use-judged-by-the-content
     def confirm_remove(id, token)
       record = Thematiq::Upload.find_record(token)
       raise OpenProject::Thematiq::Uploads::Refused, "not_stored" unless record && record.set_id == id
@@ -968,6 +995,7 @@ module Thematiq
       render :confirm
     end
 
+    # @spec openspec/specs/uploads/spec.md#requirement-each-kind-takes-only-what-it-can-use-judged-by-the-content
     def upload_description(record)
       return t("thematiq.uploads.kinds.#{record.kind}.label") unless record.face
 
@@ -976,16 +1004,19 @@ module Thematiq
                                                 style: t("thematiq.uploads.styles.#{record.face.style}"))
     end
 
+    # @spec openspec/specs/scopes/spec.md#requirement-projects-choose-only-when-allowed-from-the-allowed-list
     def refuse_scopes(code)
       flash[:error] = t("thematiq.scopes.admin.error_#{code}")
       redirect_to action: :show, anchor: "thematiq-scopes"
     end
 
+    # @spec openspec/specs/editor/spec.md#requirement-an-organisation-keeps-up-to-fifty-custom-design-systems-each-under-its-own-id
     def refuse_new_custom
       flash[:error] = t("thematiq.transfer.errors.too_many")
       redirect_to action: :show
     end
 
+    # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
     def draft_from_params
       base = @store.catalogue.find(params[:based_on].to_s) || @store.catalogue.default
       typed = params[:tokens].respond_to?(:permit) ? params[:tokens].permit(*token_keys).to_h : {}
@@ -1005,6 +1036,7 @@ module Thematiq
     end
 
     # The dark fields: one per colour, roles and vocabulary in one list. Reset clears the dark value with the light one.
+    # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
     def dark_from_params
       keys = OpenProject::Thematiq::Editor::DARK_FIELDS
       dark = params[:dark].respond_to?(:permit) ? params[:dark].permit(*keys).to_h : {}
@@ -1014,18 +1046,21 @@ module Thematiq
       dark
     end
 
+    # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
     def kept_dark_vocabulary(stored)
       return {} unless stored && params[:reset_all].blank?
 
       stored.dark_vocabulary.except(*OpenProject::Thematiq::Editor::DARK_FIELDS)
     end
 
+    # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
     def token_keys
       # Every role, the optional ones as well, and every key of the vocabulary: the form has a field for each.
       # The two sets of names never overlap, so one list of fields holds both and the draft sorts them.
       OpenProject::Thematiq::Editor::KINDS.keys
     end
 
+    # @spec openspec/specs/switching/spec.md#requirement-the-apply-dialog-shows-what-changes-and-lets-the-administrator-keep-values
     def load_state
       @store = OpenProject::Thematiq::Store.new
       # An installation that ran the first version still holds a thematiq address and a fetched token set.
