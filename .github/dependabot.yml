@@ -1,0 +1,27 @@
+# Dependency updates for the plugin. A new release waits two days before Dependabot proposes it, so a release that is
+# pulled straight away never reaches a pull request. Packages of Conduction itself are not held back.
+version: 2
+updates:
+  - package-ecosystem: bundler
+    directory: "/"
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 2
+    exclude-dependency-names:
+      - "conduction-*"
+      - "openproject-thematiq"
+  - package-ecosystem: npm
+    directory: "/test/e2e"
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 2
+    exclude-dependency-names:
+      - "@conduction/*"
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 2

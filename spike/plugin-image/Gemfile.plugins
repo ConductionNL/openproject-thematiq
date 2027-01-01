@@ -1,3 +1,0 @@
-group :opf_plugins do
-  gem "openproject-token_theme", path: "/app/custom-plugins/openproject-token_theme"
-end

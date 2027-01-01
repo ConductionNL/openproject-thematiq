@@ -4,6 +4,12 @@ All notable changes to the plugin. The numbers follow [semantic versioning](http
 
 ## 0.3.0, not yet released
 
+### Repository
+
+- The scratch file `13648file` and the `spike/` folder are gone; the canon of sizes stays in `docs/geometry.md` and the spike in the git history (#224).
+- `.github/dependabot.yml` covers bundler, npm (`test/e2e`) and GitHub Actions with a two day cooldown; every action in the workflows is pinned by commit (#224).
+- The end-to-end tests wait for an element, not for an idle network (#224).
+
 ### Editor and switching
 
 - A picture of the sign-in page in the editor and in the apply dialog, and "The main button follows the primary colour" per custom design system (#76).

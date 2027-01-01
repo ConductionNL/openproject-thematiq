@@ -83,7 +83,6 @@ Then run the `docker run` command again.
 | `stylesheets/` | The static CSS layers the head hook inlines after the variable layer, in file name order |
 | `config/locales/` | All text a user reads |
 | `docker/` | The development image |
-| `spike/` | The throwaway spike, kept as a reference |
 
 `lib/open_project/thematiq/shell/` and `app/views/thematiq/shell/` are reserved for the shared top bar and project menu.
 
