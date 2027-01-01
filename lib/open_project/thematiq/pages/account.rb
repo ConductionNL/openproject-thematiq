@@ -46,15 +46,21 @@ module OpenProject
 
           def thematiq_page_account
             store = OpenProject::Thematiq::Store.new
-            fields = ::UserCustomField.where(id: store.profile_attributes.values).pluck(:id)
-            @thematiq_fields = Account.fields(store.profile_attributes, fields, lambda { |id|
-              @user.custom_value_for(id)&.value
+            # Core's custom_value_for takes the field itself and raises on an id.
+            custom_fields = ::UserCustomField.where(id: store.profile_attributes.values).index_by(&:id)
+            @thematiq_fields = Account.fields(store.profile_attributes, custom_fields.keys, lambda { |id|
+              Account.value_text(@user.custom_value_for(custom_fields.fetch(id)))
             })
             setting = @user.notification_settings.find_by(project_id: nil) || ::NotificationSetting.new(user: @user)
             @thematiq_alerts = Account.alerts(setting)
             @thematiq_mail_editable = Account.mail_editable?(@user)
             render "thematiq/pages/account", layout: "no_menu"
           end
+        end
+
+        # The text of a user's value for the form: one value, the values of a multi-value field joined, or "".
+        def self.value_text(custom_value)
+          (custom_value.is_a?(Array) ? custom_value : [custom_value]).filter_map { |value| value.respond_to?(:value) ? value.value : nil }.join(", ")
         end
 
         # An e-mail address that comes from an identity provider cannot be changed here.

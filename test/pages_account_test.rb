@@ -41,6 +41,22 @@ class PagesAccountTest < Minitest::Test
     assert_empty Account.fields({}, [12], ->(_id) { nil })
   end
 
+  def test_a_value_reads_as_text_for_the_form
+    value = Struct.new(:value)
+
+    assert_equal "Release train engineer", Account.value_text(value.new("Release train engineer"))
+    assert_equal "Kiel, Hamburg", Account.value_text([value.new("Kiel"), value.new("Hamburg")])
+    assert_equal "", Account.value_text(nil)
+  end
+
+  # Core's custom_value_for raises on anything but a CustomField; a raise here makes the page fall back to core's.
+  def test_the_drawer_hands_core_the_custom_field_not_its_id
+    source = File.read(File.expand_path("../lib/open_project/thematiq/pages/account.rb", __dir__))
+
+    assert_includes source, "@user.custom_value_for(custom_fields.fetch(id))"
+    refute_match(/custom_value_for\(id\)/, source)
+  end
+
   def test_the_drawer_is_registered_and_the_view_saves_through_core_form
     root = File.expand_path("..", __dir__)
     assert_equal "OpenProject::Thematiq::Pages::Account::Drawing", OpenProject::Thematiq::Pages::DRAWERS["account"]
