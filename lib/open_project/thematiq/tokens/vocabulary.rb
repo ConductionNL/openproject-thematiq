@@ -15,6 +15,7 @@ module OpenProject
       #
       # A value no set fills keeps OpenProject's own value. Nothing in this list is derived from the roles.
       # The plugin draws some keys (DRAWN) and carries the rest through export, import and Figma untouched.
+      # @spec openspec/specs/design-tokens/spec.md#requirement-the-vocabulary-carries-thematiqs-fuller-set-of-values-light-and-dark
       module Vocabulary
         PREFIX = "--nldesign-"
 
@@ -283,30 +284,36 @@ module OpenProject
 
         module_function
 
+        # @spec openspec/specs/design-tokens/spec.md#requirement-the-vocabulary-carries-thematiqs-fuller-set-of-values-light-and-dark
         def keys
           KINDS.keys
         end
 
         # Keys thematiq's catalogue carries whose values fit no kind the plugin can check: on switches, layout
         # keywords, shapes, calc() and shadows. A set that names one is still taken; the value is left out.
+        # @spec openspec/specs/design-tokens/spec.md#requirement-the-vocabulary-carries-thematiqs-fuller-set-of-values-light-and-dark
         def not_carried
           NOT_CARRIED
         end
 
+        # @spec openspec/specs/design-tokens/spec.md#requirement-the-vocabulary-carries-thematiqs-fuller-set-of-values-light-and-dark
         def kind(key)
           KINDS[key]
         end
 
+        # @spec openspec/specs/design-tokens/spec.md#requirement-the-vocabulary-carries-thematiqs-fuller-set-of-values-light-and-dark
         def key?(key)
           KINDS.key?(key)
         end
 
         # The CSS name thematiq gives a key: "color-error" is "--nldesign-color-error".
+        # @spec openspec/specs/design-tokens/spec.md#requirement-the-vocabulary-carries-thematiqs-fuller-set-of-values-light-and-dark
         def css_name(key)
           "#{PREFIX}#{key}"
         end
 
         # The key of a thematiq CSS name, or nil when the name is not in the vocabulary.
+        # @spec openspec/specs/design-tokens/spec.md#requirement-the-vocabulary-carries-thematiqs-fuller-set-of-values-light-and-dark
         def key_of(css_name)
           return nil unless css_name.is_a?(String) && css_name.start_with?(PREFIX)
 
@@ -314,6 +321,7 @@ module OpenProject
           key?(key) ? key : nil
         end
 
+        # @spec openspec/specs/design-tokens/spec.md#requirement-the-vocabulary-carries-thematiqs-fuller-set-of-values-light-and-dark
         def drawn?(key)
           DRAWN.include?(key)
         end

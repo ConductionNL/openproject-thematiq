@@ -8,6 +8,7 @@ module OpenProject
       # Allow-list validation for token values. Token values end up inside a <style> tag,
       # so a value is only accepted when its whole text matches a known safe syntax.
       # Every method returns the cleaned value, or nil when the value is refused.
+      # @spec openspec/specs/design-tokens/spec.md#requirement-one-validator-decides-every-value-by-kind
       module Validator
         module_function
 
@@ -54,6 +55,7 @@ module OpenProject
         MAX_FAMILIES = 20
         MAX_FONT_STACK_LENGTH = 400
 
+        # @spec openspec/specs/design-tokens/spec.md#requirement-one-validator-decides-every-value-by-kind
         def color(value)
           return nil unless value.is_a?(String)
 
@@ -70,6 +72,7 @@ module OpenProject
           text
         end
 
+        # @spec openspec/specs/design-tokens/spec.md#requirement-one-validator-decides-every-value-by-kind
         def length(value)
           return nil unless value.is_a?(String)
 
@@ -78,6 +81,7 @@ module OpenProject
         end
 
         # Returns the stack rebuilt from its parsed families, so nothing outside the allow-list survives.
+        # @spec openspec/specs/design-tokens/spec.md#requirement-one-validator-decides-every-value-by-kind
         def font_family(value)
           return nil unless value.is_a?(String) && value.length <= MAX_FONT_STACK_LENGTH
 
@@ -99,37 +103,44 @@ module OpenProject
         # --- the kinds of the vocabulary, see Tokens::Vocabulary ---
 
         # A length that may be wider than a radius: up to 9999px.
+        # @spec openspec/specs/design-tokens/spec.md#requirement-one-validator-decides-every-value-by-kind
         def size(value)
           plain(value, SIZE)
         end
 
         # 400, 700, normal or bold. A number from 1 to 1000.
+        # @spec openspec/specs/design-tokens/spec.md#requirement-one-validator-decides-every-value-by-kind
         def font_weight(value)
           plain(value, FONT_WEIGHT)
         end
 
         # A plain number such as 1.15 or 6, for a ratio, an opacity or a line height.
+        # @spec openspec/specs/design-tokens/spec.md#requirement-one-validator-decides-every-value-by-kind
         def number(value)
           plain(value, NUMBER)
         end
 
         # A line height: a plain number (1.25) or a length (52px), as CSS takes both.
+        # @spec openspec/specs/design-tokens/spec.md#requirement-one-validator-decides-every-value-by-kind
         def line_height(value)
           number(value) || length(value)
         end
 
         # 100ms or 0.3s.
+        # @spec openspec/specs/design-tokens/spec.md#requirement-one-validator-decides-every-value-by-kind
         def duration(value)
           plain(value, DURATION)
         end
 
         # A length, or auto, for a position.
+        # @spec openspec/specs/design-tokens/spec.md#requirement-one-validator-decides-every-value-by-kind
         def offset(value)
           return "auto" if value.is_a?(String) && value.strip.downcase == "auto"
 
           length(value)
         end
 
+        # @spec openspec/specs/design-tokens/spec.md#requirement-one-validator-decides-every-value-by-kind
         def text_transform(value)
           return nil unless value.is_a?(String)
 
@@ -138,6 +149,7 @@ module OpenProject
         end
 
         # Three channels for rgba(): "204, 0, 0". Rebuilt from the numbers.
+        # @spec openspec/specs/design-tokens/spec.md#requirement-one-validator-decides-every-value-by-kind
         def rgb_triplet(value)
           match = value.is_a?(String) ? RGB_TRIPLET.match(value.strip) : nil
           return nil unless match
@@ -148,6 +160,7 @@ module OpenProject
 
         # none, or up to six filter functions from a fixed list, each with one plain number.
         # Rebuilt from the parsed functions, so nothing outside the list survives.
+        # @spec openspec/specs/design-tokens/spec.md#requirement-one-validator-decides-every-value-by-kind
         def filter(value)
           return nil unless value.is_a?(String) && value.length <= 200
 
@@ -162,6 +175,7 @@ module OpenProject
         end
 
         # 0, none, or a width, a style and a colour: "1px solid #cfd5dd". Each part goes through its own check.
+        # @spec openspec/specs/design-tokens/spec.md#requirement-one-validator-decides-every-value-by-kind
         def border(value)
           return nil unless value.is_a?(String)
 
@@ -176,6 +190,7 @@ module OpenProject
           width && colour ? "#{width} #{match[2]} #{colour}" : nil
         end
 
+        # @spec openspec/specs/design-tokens/spec.md#requirement-one-validator-decides-every-value-by-kind
         def plain(value, pattern)
           return nil unless value.is_a?(String)
 
@@ -186,6 +201,7 @@ module OpenProject
         # A reference to a bundled file: a plain svg or png name, or a path the catalogue generator wrote,
         # such as "img/logos/zuiddrecht.svg". Returns the file name only. The plugin never opens the path as given,
         # it looks the name up in its own folder.
+        # @spec openspec/specs/design-tokens/spec.md#requirement-one-validator-decides-every-value-by-kind
         def file_name(value)
           return nil unless value.is_a?(String) && FILE_REFERENCE.match?(value) && !value.include?("..")
 
@@ -194,6 +210,7 @@ module OpenProject
 
         # A web address to link to, such as the documentation of a design system. Only http and https, with a host and
         # no user name or password, at most +max+ characters and no space or control character in it. Never written into CSS.
+        # @spec openspec/specs/design-tokens/spec.md#requirement-one-validator-decides-every-value-by-kind
         def web_address(value, max: 500)
           return nil unless value.is_a?(String)
 
@@ -207,6 +224,7 @@ module OpenProject
         end
 
         # Plain text shown on the admin page. Never written into CSS.
+        # @spec openspec/specs/design-tokens/spec.md#requirement-one-validator-decides-every-value-by-kind
         def label(value, max: 120)
           return nil unless value.is_a?(String)
 

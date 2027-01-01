@@ -12,6 +12,7 @@ class TokenSetTest < Minitest::Test
       "logo" => { "file" => "zuiddrecht.svg", "inverse_file" => nil, "licence" => "CC0-1.0", "redistributable" => true } }.merge(extra)
   end
 
+  # @spec openspec/specs/design-tokens/spec.md#requirement-a-token-set-reads-the-set-shape-and-falls-back-value-by-value
   def test_reads_a_valid_set
     set = TokenSet.from_set(set_hash("accent" => "#cc0000"))
 
@@ -26,6 +27,7 @@ class TokenSetTest < Minitest::Test
     assert_empty set.rejected
   end
 
+  # @spec openspec/specs/design-tokens/spec.md#scenario-hostile-tokens-fall-back-and-are-listed
   def test_missing_tokens_fall_back_without_being_rejected
     set = TokenSet.from_set(set_hash)
 
@@ -33,6 +35,7 @@ class TokenSetTest < Minitest::Test
     assert_empty set.rejected
   end
 
+  # @spec openspec/specs/design-tokens/spec.md#requirement-a-token-set-reads-the-set-shape-and-falls-back-value-by-value
   def test_missing_tokens_fall_back_to_the_given_base
     set = TokenSet.from_set(set_hash, base: { "action" => "#000000", "chip" => "url(x)" })
 
@@ -40,6 +43,7 @@ class TokenSetTest < Minitest::Test
     assert_nil set["chip"], "a hostile base value is refused as well"
   end
 
+  # @spec openspec/specs/design-tokens/spec.md#scenario-hostile-tokens-fall-back-and-are-listed
   def test_hostile_tokens_fall_back_and_are_listed
     set = TokenSet.from_set(set_hash("primary" => "red; } body { display:none", "radius" => "3px; } * {",
                                      "font-family" => "Arial</style>", "chip" => "url(x)"))
@@ -51,6 +55,7 @@ class TokenSetTest < Minitest::Test
     assert_equal %w[primary chip radius font-family], set.rejected
   end
 
+  # @spec openspec/specs/design-tokens/spec.md#scenario-hostile-tokens-fall-back-and-are-listed
   def test_every_hostile_value_in_every_token_is_refused
     TokenSet::KINDS.each_key do |key|
       HOSTILE_VALUES.each do |value|
@@ -61,12 +66,14 @@ class TokenSetTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/design-tokens/spec.md#requirement-a-token-set-reads-the-set-shape-and-falls-back-value-by-value
   def test_unknown_token_keys_are_ignored_by_default
     set = TokenSet.from_set(set_hash("evil } body {" => "#fff", "shadow" => "0 0 1px red"))
 
     assert_equal TokenSet::KINDS.keys & set.tokens.keys, set.tokens.keys
   end
 
+  # @spec openspec/specs/design-tokens/spec.md#requirement-a-token-set-reads-the-set-shape-and-falls-back-value-by-value
   def test_refuses_hashes_outside_the_set_shape
     [nil, [], "x", set_hash({}, "tokens" => "x"), set_hash({}, "id" => nil), set_hash({}, "id" => ""),
      set_hash({}, "id" => "a b"), set_hash({}, "id" => "../x"), set_hash({}, "id" => "<script>"),
@@ -75,6 +82,7 @@ class TokenSetTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/design-tokens/spec.md#requirement-a-token-set-reads-the-set-shape-and-falls-back-value-by-value
   def test_a_logo_is_only_kept_when_it_is_redistributable_and_has_a_plain_file_name
     not_free = TokenSet.from_set(set_hash({}, "logo" => { "file" => "a.svg", "redistributable" => false }))
     truthy = TokenSet.from_set(set_hash({}, "logo" => { "file" => "a.svg", "redistributable" => "true" }))
@@ -91,11 +99,13 @@ class TokenSetTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/design-tokens/spec.md#requirement-a-token-set-reads-the-set-shape-and-falls-back-value-by-value
   def test_a_set_without_a_logo_is_fine
     assert_nil TokenSet.from_set(set_hash({}, "logo" => nil)).logo_file
     assert_nil TokenSet.from_set(set_hash.except("logo")).logo_file
   end
 
+  # @spec openspec/specs/design-tokens/spec.md#requirement-a-token-set-reads-the-set-shape-and-falls-back-value-by-value
   def test_round_trips_through_the_set_shape
     set = TokenSet.from_set(set_hash)
     copy = TokenSet.from_set(set.to_set, strict: true)
@@ -105,6 +115,7 @@ class TokenSetTest < Minitest::Test
     assert_equal set.name, copy.name
   end
 
+  # @spec openspec/specs/design-tokens/spec.md#requirement-a-token-set-reads-the-set-shape-and-falls-back-value-by-value
   def test_strict_mode_refuses_unknown_keys
     [set_hash({}, "version" => 1), set_hash("shadow" => "#fff"), set_hash({}, "logo" => { "url" => "https://x/y.svg" }),
      set_hash({}, "__proto__" => {})].each do |hash|
@@ -114,6 +125,7 @@ class TokenSetTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/design-tokens/spec.md#scenario-hostile-tokens-fall-back-and-are-listed
   def test_strict_mode_refuses_any_invalid_value
     TokenSet::KINDS.each_key do |key|
       error = assert_raises(TokenSet::InvalidSet) { TokenSet.from_set(set_hash(key => "red; } body { display:none"), strict: true) }
@@ -123,6 +135,7 @@ class TokenSetTest < Minitest::Test
     assert_equal "name_invalid", assert_raises(TokenSet::InvalidSet) { TokenSet.from_set(set_hash({}, "name" => ""), strict: true) }.message
   end
 
+  # @spec openspec/specs/design-tokens/spec.md#requirement-a-token-set-reads-the-set-shape-and-falls-back-value-by-value
   def test_fallback_set
     set = TokenSet.fallback
 

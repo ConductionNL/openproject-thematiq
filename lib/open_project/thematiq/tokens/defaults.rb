@@ -6,6 +6,7 @@ module OpenProject
       # The last resort values: what a token falls back to when its value is refused,
       # and the whole set when the catalogue cannot be read.
       # They are the values of Cunningham in the bundled catalogue. test/catalogue_test.rb keeps the two the same.
+      # @spec openspec/specs/design-tokens/spec.md#requirement-a-token-set-reads-the-set-shape-and-falls-back-value-by-value
       module Defaults
         ID = "cunningham"
         NAME = "Cunningham (blue base)"

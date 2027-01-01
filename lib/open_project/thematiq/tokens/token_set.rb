@@ -17,7 +17,9 @@ module OpenProject
       #               "vocabulary": { vocabulary values for the dark theme } },   optional
       #     "vocabulary": { thematiq names without "--nldesign-" => value },   optional, see Vocabulary
       #     "documentation_url": "https://..." }   optional, the design system's own documentation
+      # @spec openspec/specs/design-tokens/spec.md#requirement-a-token-set-reads-the-set-shape-and-falls-back-value-by-value
       class TokenSet
+        # @spec openspec/specs/design-tokens/spec.md#requirement-a-token-set-reads-the-set-shape-and-falls-back-value-by-value
         class InvalidSet < StandardError; end
 
         # The eighteen roles and the kind of value each one takes.
@@ -52,11 +54,13 @@ module OpenProject
 
         # The dark block as the catalogue writes it is { "tokens" => { roles } }. The roles on their own are
         # read as well. Either way only the colour roles count: radius and font do not change with the theme.
+        # @spec openspec/specs/design-tokens/spec.md#requirement-a-token-set-reads-the-set-shape-and-falls-back-value-by-value
         def self.dark_roles(dark)
           dark.is_a?(Hash) && dark["tokens"].is_a?(Hash) ? dark["tokens"] : dark
         end
 
         # For an imported file: what is in its dark block that is not a role.
+        # @spec openspec/specs/design-tokens/spec.md#requirement-a-token-set-reads-the-set-shape-and-falls-back-value-by-value
         def self.unknown_dark_keys(dark)
           return [] unless dark.is_a?(Hash)
 
@@ -67,6 +71,7 @@ module OpenProject
         end
 
         # The last resort: the values in Defaults. Used when the catalogue cannot be read.
+        # @spec openspec/specs/design-tokens/spec.md#requirement-a-token-set-reads-the-set-shape-and-falls-back-value-by-value
         def self.fallback
           @fallback ||= new(id: Defaults::ID, name: Defaults::NAME, tokens: Defaults::TOKENS)
         end
@@ -80,6 +85,7 @@ module OpenProject
         # refuses the whole set.
         #
         # Raises InvalidSet with a short code when the hash does not have the set shape.
+        # @spec openspec/specs/design-tokens/spec.md#requirement-a-token-set-reads-the-set-shape-and-falls-back-value-by-value
         def self.from_set(set, strict: false, base: Defaults::TOKENS)
           raise InvalidSet, "not_an_object" unless set.is_a?(Hash)
 
@@ -111,6 +117,7 @@ module OpenProject
           token_set
         end
 
+        # @spec openspec/specs/design-tokens/spec.md#requirement-a-token-set-reads-the-set-shape-and-falls-back-value-by-value
         def initialize(id:, name:, tokens:, base: Defaults::TOKENS, dark: nil, vocabulary: nil, logo_file: nil, logo_inverse_file: nil,
                        logo_licence: nil, documentation_url: nil)
           @id = id
@@ -128,16 +135,19 @@ module OpenProject
         end
 
         # The value of a role, or of a vocabulary key. The two sets of names never overlap.
+        # @spec openspec/specs/design-tokens/spec.md#requirement-a-token-set-reads-the-set-shape-and-falls-back-value-by-value
         def [](key)
           tokens[key] || vocabulary[key]
         end
 
         # True when the design system brings its own colours for the dark theme.
+        # @spec openspec/specs/design-tokens/spec.md#requirement-a-token-set-reads-the-set-shape-and-falls-back-value-by-value
         def dark?
           !dark_tokens.empty?
         end
 
         # The set shape. This is what an export file holds.
+        # @spec openspec/specs/design-tokens/spec.md#requirement-a-token-set-reads-the-set-shape-and-falls-back-value-by-value
         def to_set
           set = { "id" => id, "name" => name, "tokens" => tokens.dup,
                   "logo" => { "file" => logo_file, "inverse_file" => logo_inverse_file, "licence" => logo_licence,
@@ -155,6 +165,7 @@ module OpenProject
         # The optional vocabulary: no fallback and nothing derived. A key it does not name keeps
         # OpenProject's own value. A value that fails is left out and listed in #rejected.
         # Unknown keys are left out here; strict mode has refused them already.
+        # @spec openspec/specs/design-tokens/spec.md#requirement-a-token-set-reads-the-set-shape-and-falls-back-value-by-value
         def clean_vocabulary(raw, prefix: "")
           return {} unless raw.is_a?(Hash)
 
@@ -169,6 +180,7 @@ module OpenProject
 
         # The optional dark block: colour roles only, no fallback. A role it does not name, or names with
         # a value that fails, stays OpenProject's own dark colour.
+        # @spec openspec/specs/design-tokens/spec.md#requirement-a-token-set-reads-the-set-shape-and-falls-back-value-by-value
         def clean_dark(raw)
           raw = self.class.dark_roles(raw)
           return {} unless raw.is_a?(Hash)
@@ -181,6 +193,7 @@ module OpenProject
           end
         end
 
+        # @spec openspec/specs/design-tokens/spec.md#requirement-a-token-set-reads-the-set-shape-and-falls-back-value-by-value
         def clean(raw, base)
           ALL_KINDS.each_with_object({}) do |(key, kind), result|
             given = raw[key]
