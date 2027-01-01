@@ -4,6 +4,11 @@ All notable changes to the plugin. The numbers follow [semantic versioning](http
 
 ## 0.3.0, not yet released
 
+### Dutch
+
+- `config/locales/nl.yml` holds every key of `en.yml` in Dutch, in the je form, so the admin pages, the shell and the editor read in Dutch for a user whose language is Nederlands (#222).
+- The locale test fails on a key missing from `nl.yml`, an empty Dutch value, a key only Dutch has, or a placeholder that differs from the English one (#222).
+
 ### Editor and switching
 
 - A picture of the sign-in page in the editor and in the apply dialog, and "The main button follows the primary colour" per custom design system (#76).
