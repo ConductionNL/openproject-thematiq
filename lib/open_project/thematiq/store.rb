@@ -485,11 +485,13 @@ module OpenProject
 
       ICON_PACK_KEY = "icon_pack"
 
+      # @spec openspec/specs/icon-packs/spec.md#requirement-an-administrator-can-choose-one-pack-or-none
       def icon_pack_choice
         value = data[ICON_PACK_KEY].to_s
         IconPacks.valid_choice?(value) ? value : IconPacks::FOLLOW
       end
 
+      # @spec openspec/specs/icon-packs/spec.md#requirement-an-administrator-can-choose-one-pack-or-none
       def save_icon_pack_choice(value)
         value = value.to_s
         return false unless IconPacks.valid_choice?(value)

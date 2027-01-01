@@ -187,6 +187,7 @@ module Thematiq
     end
 
     # The icon pack: follow the design system, none, or one pack for every design system.
+    # @spec openspec/specs/icon-packs/spec.md#requirement-an-administrator-can-choose-one-pack-or-none
     def update_icon_pack
       if @store.save_icon_pack_choice(params[:icon_pack])
         record_change("icon_pack", @store.icon_pack_choice.presence)

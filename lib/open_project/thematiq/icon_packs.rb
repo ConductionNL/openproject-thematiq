@@ -11,6 +11,7 @@ module OpenProject
     # choice first, else the packs the token set's design system names. OpenProject's own icons follow the first pack
     # in that list that maps them, through data/icon-packs.json. Only the frontend route draws them: see
     # docs/design/frontend-build-variant.md.
+    # @spec openspec/specs/icon-packs/spec.md#requirement-the-pack-follows-the-design-system-of-the-active-token-set
     module IconPacks
       DATA = File.expand_path("../../../data/icon-packs.json", __dir__)
       ICON_DIR = File.expand_path("../../../public/thematiq/icons", __dir__)
@@ -29,6 +30,7 @@ module OpenProject
 
       module_function
 
+      # @spec openspec/specs/icon-packs/spec.md#requirement-the-pack-follows-the-design-system-of-the-active-token-set
       def data
         @data ||= begin
           document = JSON.parse(File.read(DATA))
@@ -38,20 +40,26 @@ module OpenProject
         end
       end
 
+      # @spec openspec/specs/icon-packs/spec.md#requirement-the-pack-follows-the-design-system-of-the-active-token-set
       def maps = data["maps"] || {}
+      # @spec openspec/specs/icon-packs/spec.md#requirement-the-pack-follows-the-design-system-of-the-active-token-set
       def design_systems = data["design_systems"] || {}
+      # @spec openspec/specs/icon-packs/spec.md#requirement-the-pack-follows-the-design-system-of-the-active-token-set
       def token_sets = data["token_sets"] || {}
 
       # A pack the administrator may choose: one the plugin ships and maps OpenProject's icons to.
+      # @spec openspec/specs/icon-packs/spec.md#requirement-an-administrator-can-choose-one-pack-or-none
       def choosable
         maps.keys.select { |pack| Icons.sets.key?(pack) }.sort
       end
 
+      # @spec openspec/specs/icon-packs/spec.md#requirement-an-administrator-can-choose-one-pack-or-none
       def valid_choice?(value)
         [FOLLOW, NONE].include?(value) || choosable.include?(value)
       end
 
       # set_id: the active token set. base_id: the catalogue set a custom design system is based on.
+      # @spec openspec/specs/icon-packs/spec.md#requirement-the-pack-follows-the-design-system-of-the-active-token-set
       def resolve(set_id, choice: FOLLOW, base_id: nil)
         return Resolution.new(packs: [], source: :override, design_system: nil, drawn_by: nil) if choice == NONE
         return Resolution.new(packs: [choice], source: :override, design_system: nil, drawn_by: choice) if choosable.include?(choice)
@@ -64,12 +72,14 @@ module OpenProject
       end
 
       # How many of OpenProject's icons a pack draws.
+      # @spec openspec/specs/icon-packs/spec.md#requirement-a-pack-icon-fits-an-octicon-or-the-pack-is-not-drawn
       def mapped_count(pack)
         maps.fetch(pack, {}).size
       end
 
       # The file the frontend module reads: per octicon name, the size and paths of the pack's icon. Every icon must
       # be filled paths only, as an octicon is: the octicon component draws paths and nothing else.
+      # @spec openspec/specs/icon-packs/spec.md#requirement-a-pack-icon-fits-an-octicon-or-the-pack-is-not-drawn
       def build(pack)
         icons = maps.fetch(pack).sort.to_h do |octicon, name|
           [octicon, shape(File.join(ICON_DIR, pack, "#{name}.svg"), "#{pack}/#{name}")]
@@ -77,6 +87,7 @@ module OpenProject
         { "pack" => pack, "icons" => icons }
       end
 
+      # @spec openspec/specs/icon-packs/spec.md#requirement-a-pack-icon-fits-an-octicon-or-the-pack-is-not-drawn
       def shape(path, label)
         raise Unusable, "#{label}: no such file" unless File.file?(path)
 
@@ -107,6 +118,7 @@ module OpenProject
 
       # The pack as the page carries it, built once per pack. nil for a pack without a map or with an icon that does
       # not fit: then OpenProject keeps its own icons, and the log says why.
+      # @spec openspec/specs/icon-packs/spec.md#requirement-a-pack-icon-fits-an-octicon-or-the-pack-is-not-drawn
       def payload(pack)
         @payloads ||= {}
         return @payloads[pack] if @payloads.key?(pack)
@@ -117,6 +129,7 @@ module OpenProject
         @payloads[pack] = nil
       end
 
+      # @spec openspec/specs/icon-packs/spec.md#requirement-a-pack-icon-fits-an-octicon-or-the-pack-is-not-drawn
       def warn_unusable(pack, error)
         message = "[openproject-thematiq] The icon pack #{pack} is not drawn: #{error.message}"
         defined?(Rails) && Rails.respond_to?(:logger) && Rails.logger ? Rails.logger.error(message) : warn(message)
@@ -124,6 +137,7 @@ module OpenProject
 
       # The TypeScript the frontend module imports: every octicon a pack maps, as the shared data object of
       # @openproject/octicons-angular. A name that package does not export fails the frontend build.
+      # @spec openspec/specs/icon-packs/spec.md#requirement-a-pack-icon-fits-an-octicon-or-the-pack-is-not-drawn
       def targets_source
         names = maps.values.flat_map(&:keys).uniq.sort
         imports = names.map { |name| "  #{data_constant(name)}," }
@@ -141,6 +155,7 @@ module OpenProject
         TS
       end
 
+      # @spec openspec/specs/icon-packs/spec.md#requirement-a-pack-icon-fits-an-octicon-or-the-pack-is-not-drawn
       def data_constant(name)
         parts = name.split("-")
         "#{parts.first}#{parts.drop(1).map(&:capitalize).join}IconData"

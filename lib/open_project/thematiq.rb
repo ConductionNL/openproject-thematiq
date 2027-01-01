@@ -58,6 +58,7 @@ module OpenProject
     # that is shown because the database is away. Then the default design system is used.
     # The icon pack of the page being drawn (ast-icon-pack): the administrator's choice, else what the token set's
     # design system names. A custom design system follows the one it is based on.
+    # @spec openspec/specs/icon-packs/spec.md#requirement-the-pack-follows-the-design-system-of-the-active-token-set
     def self.icon_pack(store: Store.new, token_set: active_token_set)
       base_id = store.custom_draft(token_set.id)&.base&.id
       IconPacks.resolve(token_set.id, choice: store.icon_pack_choice, base_id:)
@@ -65,6 +66,7 @@ module OpenProject
 
     # The pack's drawing as the page carries it, for the frontend module. nil on the default route, where nothing
     # would read it, and when no pack draws OpenProject's icons. It never raises.
+    # @spec openspec/specs/icon-packs/spec.md#requirement-a-pack-icon-fits-an-octicon-or-the-pack-is-not-drawn
     def self.icon_pack_payload
       return nil unless FrontendBuild.cached_status.linked?
 
