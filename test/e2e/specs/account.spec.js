@@ -53,6 +53,10 @@ test.describe("account settings", () => {
       const field = page.locator('[data-thematiq-profile="job_title"]');
       await expect(field).toHaveAttribute("name", `user[custom_field_values][${id}]`);
       await field.fill(value);
+      // The browser submits nothing while a required field is empty or invalid; name the field when that happens.
+      const invalid = await page.locator("#thematiq-account-form").evaluate((form) =>
+        [...form.elements].filter((el) => el.willValidate && !el.checkValidity()).map((el) => `${el.name}: ${el.validationMessage}`));
+      expect(invalid, "every field of the form is valid").toEqual([]);
       const saved = page.waitForResponse((response) =>
         response.request().method() === "POST" && new URL(response.url()).pathname.endsWith("/my/account"));
       await page.locator(".thematiq-account__head").getByRole("button", { name: "Save" }).click();
