@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-License-Identifier: EUPL-1.2
+# SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 # Syntax check for every Ruby file, the locale file and the ERB templates, compiled the way Rails compiles them.
 # Needs no database. It does not render a page: a wrong helper or component argument only shows in a running OpenProject.
 set -e

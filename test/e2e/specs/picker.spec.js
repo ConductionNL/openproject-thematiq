@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // The picker: the bundled design systems, the search, and Apply changing the whole installation.
 const { test, expect } = require("@playwright/test");
 const { PICKER, rgb, primaryOf, barColour, applySet, exported, createCustom, snapshot, restore } = require("../support/thematiq");

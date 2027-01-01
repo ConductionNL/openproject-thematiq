@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // Switch safely: see what changes before applying, keep single values, apply without a reload, try a design system
 // in your own session first.
 const { test, expect } = require("@playwright/test");

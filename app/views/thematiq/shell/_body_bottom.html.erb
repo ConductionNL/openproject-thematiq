@@ -1,3 +1,7 @@
+<%#
+  SPDX-License-Identifier: EUPL-1.2
+  SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+-%>
 <%# The environment marker: a label on every page, so nobody works in the wrong OpenProject. Its text and colour are checked. %>
 <% marker = (OpenProject::Thematiq::Store.new.environment_marker rescue nil) %>
 <% if marker %>

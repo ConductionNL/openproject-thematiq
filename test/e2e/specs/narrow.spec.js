@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // The shell on a phone.
 const { test, expect } = require("@playwright/test");
 const { config } = require("../support/env");

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // Unit tests of the frontend module's icon pack logic. Run with bin/test-frontend (Node of the OpenProject image).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

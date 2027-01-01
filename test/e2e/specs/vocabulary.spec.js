@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // thematiq's full vocabulary on the page: a design system with vocabulary values reaches OpenProject's own elements,
 // and a design system without them leaves OpenProject's own values in place.
 const { test, expect } = require("@playwright/test");

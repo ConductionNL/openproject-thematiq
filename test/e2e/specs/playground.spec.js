@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // The playground: OpenProject's components in a chosen design system, in the content area only.
 const { test, expect } = require("@playwright/test");
 const { PICKER, rgb, exported } = require("../support/thematiq");

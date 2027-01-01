@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // Signs in once as the administrator and once as an ordinary member, and keeps both sessions in .auth/.
 // On a fresh install it walks through OpenProject's forced password change and its first-login dialogs.
 // The member is created here through the API v3 and removed again in global-teardown.js.

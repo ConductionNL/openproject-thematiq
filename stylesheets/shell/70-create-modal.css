@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: EUPL-1.2 */
+/* SPDX-FileCopyrightText: 2026 Conduction B.V. */
 /* Core's create dialog in the sizes of the OpCreateWorkPackage board: 640 px wide, a header of 20 px above and
  * 24 px at the sides with the project as a line above the title, fields of 40 px with their labels above, and a
  * footer with a line on top. Every rule needs the class "thematiq-create-dialog" on the body, which only

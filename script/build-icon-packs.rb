@@ -1,4 +1,6 @@
 # frozen_string_literal: true
+# SPDX-License-Identifier: EUPL-1.2
+# SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 
 # Writes frontend/module/icon-pack/targets.ts from data/icon-packs.json: the octicons the frontend module may redraw.
 # It also checks that every mapped icon fits an octicon, and stops when one does not.

@@ -1,5 +1,7 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
+# SPDX-License-Identifier: EUPL-1.2
+# SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 
 # Vendors thematiq's government icon sets into public/thematiq/icons/ (ast-icon-library). Every file is rebuilt by the
 # plugin's own SVG sanitiser, as an upload would be; a file it cannot rebuild is left out and named. The inventory,

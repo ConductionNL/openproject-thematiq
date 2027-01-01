@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // The icon pack (ast-icon-pack): an administrator picks a pack, and on the frontend route OpenProject's own icons,
 // Angular and server rendered alike, take the pack's drawing. On the default route the admin page says why not.
 const { test, expect } = require("@playwright/test");

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // The Gantt page as the OpGantt board draws it (Shell::Gantt). Uses the demo project's own work packages: a
 // summary task with children, a milestone and "follows" relations are part of OpenProject's demo data.
 const { test, expect } = require("@playwright/test");

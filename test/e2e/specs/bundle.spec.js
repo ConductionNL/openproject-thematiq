@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // The whole setup as one file: download it, change the design, read the file back after a dry run. And the history as CSV.
 const { test, expect } = require("@playwright/test");
 const { PICKER, activeSetId, applySet, snapshot, restore, flash } = require("../support/thematiq");

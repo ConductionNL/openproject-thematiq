@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // The icon pack on OpenProject's own icons. Kept free of imports, so its tests run in Node without Angular.
 
 // The data object @openproject/octicons-angular exports per icon: per natural height, the width and the paths.

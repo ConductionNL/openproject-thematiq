@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // The shared shell: the two-layer project menu, the row of tiles, the merged Home, and the sizes of the canon.
 const { test, expect } = require("@playwright/test");
 const { config } = require("../support/env");

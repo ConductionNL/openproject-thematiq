@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // The style editor: the live preview follows typing, and a value the plugin cannot use blocks saving.
 const { test, expect } = require("@playwright/test");
 const { customIds, exported, snapshot, restore, activeSetId } = require("../support/thematiq");

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // The read endpoints: the catalogue, one design system, its style sheets, a contrast check, and thematiq's shell-tokens.
 const { test, expect } = require("@playwright/test");
 const { config } = require("../support/env");

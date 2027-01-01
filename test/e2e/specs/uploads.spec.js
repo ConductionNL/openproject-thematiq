@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // Uploads of a custom design system: each kind shows where it should, hostile files are cleaned or refused,
 // and the public file route serves without a session and refuses near-miss addresses.
 const path = require("path");

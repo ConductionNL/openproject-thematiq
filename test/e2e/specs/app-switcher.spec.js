@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // The list under the nine-dot button, as the OpHeader board draws it.
 const { test, expect } = require("@playwright/test");
 const { PICKER } = require("../support/thematiq");

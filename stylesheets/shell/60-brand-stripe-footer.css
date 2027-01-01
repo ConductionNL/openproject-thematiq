@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: EUPL-1.2 */
+/* SPDX-FileCopyrightText: 2026 Conduction B.V. */
 /* thematiq's brand stripe, when the design system has one. The gradient and its height come from the variable layer,
  * written from validated values. Without them nothing is drawn. The dossiq bar of the design has no stripe under it,
  * so the top bar does not draw one. */

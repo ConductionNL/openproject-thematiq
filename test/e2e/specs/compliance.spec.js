@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // The contrast report for an audit: every design system in use, light and dark, to read, print or download.
 const { test, expect } = require("@playwright/test");
 const { PICKER } = require("../support/thematiq");

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // Whole design systems above the colour sets (cat-design-system-choice): each set names its design system, and the
 // picker narrows to one of them.
 const { test, expect } = require("@playwright/test");

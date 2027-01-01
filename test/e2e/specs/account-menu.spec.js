@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // The account menu as Nextcloud draws it: a dropdown under the avatar, not a sheet from the right. It opens on click
 // and under the pointer, Escape closes it and puts the focus back, and its entries are core's.
 const { test, expect } = require("@playwright/test");

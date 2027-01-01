@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // The icon library: listed for a signed-in person, each icon a static file anyone loads.
 const { test, expect } = require("@playwright/test");
 const { config } = require("../support/env");

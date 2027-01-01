@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // Takes the screenshot the pixel check compares: the work package table of a project at 1440 x 1000.
 //
 // usage: node script/pixel/capture.mjs <out.png>

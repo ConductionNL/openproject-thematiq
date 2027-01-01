@@ -1,5 +1,7 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
+# SPDX-License-Identifier: EUPL-1.2
+# SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 
 # Writes docs/contrast-report.md and docs/token-reference.md from the code, without Rails:
 #   docker run --rm -v "$PWD":/plugin -w /plugin --entrypoint ruby openproject/openproject:17.9.12 -Ilib script/generate-docs.rb

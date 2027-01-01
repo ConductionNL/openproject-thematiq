@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // gov-federated-share: one instance serves its setup with a share key, another pulls it after a preview. Both off by default.
 // A pull needs an https address. Set THEMATIQ_E2E_SHARE_URL to an https address that reaches this instance's
 // /thematiq/api/v1/setup (a TLS proxy the instance trusts) to run the pull itself; without it that test is skipped.

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // Every create action of a project opens core's create dialog, as the OpCreateWorkPackage board draws it
 // (Shell::CreateDialog). The work packages a test creates are deleted again through the API.
 const { test, expect } = require("@playwright/test");

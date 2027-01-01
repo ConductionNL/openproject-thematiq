@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // The settings of a run, from the environment. No secret lives in the repository.
 const config = {
   baseURL: (process.env.THEMATIQ_E2E_URL || "http://localhost:8080").replace(/\/+$/, ""),

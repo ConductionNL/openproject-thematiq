@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // More surfaces: the brand stripe, the legal links in a footer, and a background behind the sign-in page.
 const { test, expect } = require("@playwright/test");
 const { PICKER, applySet, customIds, snapshot, restore, png, flash } = require("../support/thematiq");

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // cat-design-system-docs: the picker and the settings page link to a design system's own documentation, when it has one.
 const { test, expect } = require("@playwright/test");
 const { PICKER, flash, exported, createCustom, snapshot, restore } = require("../support/thematiq");

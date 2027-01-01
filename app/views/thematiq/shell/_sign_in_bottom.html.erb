@@ -1,3 +1,7 @@
+<%#
+  SPDX-License-Identifier: EUPL-1.2
+  SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+-%>
 <%# The line under the sign-in card, and the script that puts the lead under the card's heading. See Shell::SignIn. %>
 <% sign_in = OpenProject::Thematiq::Shell::SignIn.view(OpenProject::Thematiq.active_token_set) %>
 <% if sign_in[:organisation] %>

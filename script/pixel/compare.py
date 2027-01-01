@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: EUPL-1.2
+# SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 """Compare a screenshot of OpenProject with the reference images in the repository.
 
 usage: compare.py <screenshot.png> [--reference DIR] [--out DIR]
