@@ -877,3 +877,160 @@ nl:
         extends_not_supported: "Een groep die een andere groep uitbreidt. De eigen tokens zijn gelezen, de geërfde niet"
         name_not_allowed: "Een naam met een punt of een accolade, of een heel lange naam"
         other: "Een andere reden"
+    uploads:
+      title: "Logo, iconen en lettertypen"
+      description: "Upload je eigen bestanden voor dit ontwerpsysteem. Een geüpload bestand wordt direct gebruikt en vervangt het bestand van het ontwerpsysteem waarop het is gebaseerd."
+      export_note: "Geüploade bestanden blijven op deze OpenProject. Een export van dit ontwerpsysteem noemt ze en bevat ze niet."
+      save_first: "Sla dit ontwerpsysteem eerst op. Dan kun je er bestanden voor uploaden."
+      none: "Nog geen bestand. OpenProject toont zijn eigen."
+      none_fonts: "Nog geen lettertypebestanden."
+      choose: "Kies een bestand voor het %{kind}"
+      choose_replacement: "Kies een ander bestand voor het %{kind}"
+      choose_font: "Lettertypebestand"
+      upload: "Uploaden"
+      upload_font: "Lettertype uploaden"
+      replace: "Vervangen"
+      remove: "Verwijderen"
+      remove_label: "Het %{kind} verwijderen"
+      remove_font_label: "Het lettertype %{family}, %{weight}, %{style} verwijderen"
+      preview_alt: "Het geüploade %{kind}"
+      current: "%{type}, %{size}."
+      current_pixels: "%{width} bij %{height} px."
+      current_name: "Geüpload als %{name}."
+      limit_image: "%{types}. Hooguit %{size}. Een bestand dat geen SVG is, meet tussen %{min} px en %{width} bij %{height} px."
+      limit_raster: "%{types}. Hooguit %{size}. Tussen %{min} px en %{width} bij %{height} px."
+      limit_font: "%{types}. Hooguit %{size} per bestand en %{count} bestanden per ontwerpsysteem."
+      font_family: "Familienaam"
+      marianne_entitled: "Voor Marianne: mijn organisatie is een Franse staatsadministratie en mag het gebruiken"
+      font_family_hint: "Gebruik dezelfde familienaam in de waarde \"Lettertype\" hierboven. Een bestand met dezelfde familie, dikte en stijl vervangt het bestand dat er al is."
+      font_weight: "Dikte"
+      font_style: "Stijl"
+      font_face: "%{weight}, %{style}."
+      font_sample: "Sphinx of black quartz"
+      pdf_title: "Pdf-export"
+      pdf_description: "Het logo, de afbeeldingen en lettertypen van pdf-exports van werkpakketten, projecten en vergaderingen. Een leeg gelaten bestand houdt wat OpenProject gebruikt. De kleur van de omslagtekst is een waarde hierboven, in de groep Pdf-export."
+      limit_pdf_font: "%{types}. Hooguit %{size}."
+      notice_stored: "Het %{kind} is geüpload en in gebruik."
+      notice_stored_cleaned: "Het %{kind} is geüpload en in gebruik. Delen van het SVG-bestand die de plugin niet toestaat, zijn weggelaten. Controleer het voorbeeld."
+      notice_removed: "Het bestand is verwijderd."
+      confirm_remove:
+        title: "Een geüpload bestand verwijderen"
+        question: "Het %{file} van \"%{name}\" verwijderen?"
+        font: "lettertype %{family}, %{weight}, %{style}"
+        consequence: "Het bestand wordt verwijderd en zijn adres werkt niet meer. Dit kan niet ongedaan worden gemaakt."
+        confirm: "Het bestand verwijderen"
+      kinds:
+        logo: { label: "logo", hint: "bovenbalk" }
+        logo_inverse: { label: "logo voor de gekleurde bovenbalk", hint: "gebruikt in plaats van het logo als beide er zijn" }
+        logo_mobile: { label: "mobiel logo", hint: "schermen smaller dan 850 px" }
+        favicon: { label: "favicon", hint: "browsertabblad" }
+        touch_icon: { label: "aanraakicoon", hint: "beginscherm van een telefoon of tablet" }
+        login_background: { label: "achtergrond van de inlogpagina", hint: "een foto achter de inlogpagina" }
+        font: { label: "lettertype", hint: "tekst die zijn familie noemt" }
+        export_logo: { label: "pdf-logo", hint: "bovenaan elke pagina van een pdf-export" }
+        export_cover: { label: "omslagafbeelding van de pdf", hint: "de achtergrond van de omslag" }
+        export_footer: { label: "voetafbeelding van de pdf", hint: "onderaan elke pagina, naast de voettekst" }
+        export_font_regular: { label: "pdf-lettertype, normaal", hint: "alle tekst van een pdf-export; nodig voor de andere drie" }
+        export_font_bold: { label: "pdf-lettertype, vet", hint: "het normale lettertype als het leeg is" }
+        export_font_italic: { label: "pdf-lettertype, cursief", hint: "het normale lettertype als het leeg is" }
+        export_font_bold_italic: { label: "pdf-lettertype, vet cursief", hint: "het vette, dan het cursieve lettertype als het leeg is" }
+      weights:
+        w100: "Dun, 100"
+        w200: "Extra licht, 200"
+        w300: "Licht, 300"
+        w400: "Normaal, 400"
+        w500: "Medium, 500"
+        w600: "Halfvet, 600"
+        w700: "Vet, 700"
+        w800: "Extra vet, 800"
+        w900: "Zwart, 900"
+        w100_900: "Variabel, 100 tot 900"
+      styles:
+        normal: "rechtopstaand"
+        italic: "cursief"
+      errors:
+        empty: "Kies eerst een bestand."
+        too_large: "Het bestand is te groot. Dit soort neemt hooguit %{size}."
+        unknown_type: "De plugin kent dit soort bestand niet. Er is niets geüpload. Gebruik een van: %{types}."
+        wrong_type: "Dit soort bestand past hier niet. Er is niets geüpload. Gebruik een van: %{types}."
+        broken: "Het bestand is beschadigd of is niet wat zijn eerste bytes zeggen. Er is niets geüpload."
+        too_small: "De afbeelding is te klein. De kortste zijde moet minstens %{min} px zijn."
+        too_wide: "De afbeelding is te groot. Ze mag hooguit %{width} bij %{height} px zijn."
+        svg_declares: "Het SVG-bestand declareert eigen entiteiten of een eigen documenttype. De plugin accepteert dat niet. Sla het op als gewone SVG en probeer opnieuw."
+        svg_not_svg: "Het bestand is geen SVG-afbeelding. Het buitenste element moet svg zijn in de SVG-namespace."
+        svg_too_complex: "Het SVG-bestand is te complex. Het heeft te veel elementen of tekent zichzelf te vaak."
+        font_family_invalid: "Geef het lettertype een familienaam van letters, cijfers en spaties, hooguit 60 tekens."
+        font_not_entitled: "Marianne is gereserveerd voor Franse staatsadministraties. Vink aan dat je organisatie het mag gebruiken en upload opnieuw."
+        font_weight_invalid: "Kies een dikte uit de lijst."
+        font_style_invalid: "Kies een stijl uit de lijst."
+        too_many_fonts: "Dit ontwerpsysteem heeft %{count} lettertypebestanden, het meeste dat de plugin bewaart. Verwijder er eerst een."
+        not_stored: "Dat bestand is er niet meer."
+        not_ready: "De tabel voor geüploade bestanden ontbreekt. Voer eerst de databasemigratie van de plugin uit."
+        unknown_kind: "De plugin kent dat soort bestand niet. Er is niets geüpload."
+        interlaced: "Het PNG-bestand is interlaced, wat een pdf niet kan bevatten. Sla het op zonder interlacing en probeer opnieuw."
+    tokens:
+      primary: { label: "Primair", hint: "bovenbalk" }
+      primary-deep: { label: "Primair, diep", hint: "aanwijzen in de bovenbalk, geselecteerde tekst" }
+      primary-light: { label: "Primair, licht", hint: "geselecteerd menu-item" }
+      action: { label: "Actie", hint: "de ene hoofdknop" }
+      action-deep: { label: "Actie, diep", hint: "rand en aanwijzen van de hoofdknop" }
+      link: { label: "Link", hint: "links en nummers van werkpakketten" }
+      accent: { label: "Accent", hint: "nog niet gebruikt door de schermen van OpenProject" }
+      ink: { label: "Inkt", hint: "hoofdtekst" }
+      text: { label: "Tekst", hint: "nog niet gebruikt door de schermen van OpenProject" }
+      muted: { label: "Gedempt", hint: "labels en hints" }
+      line: { label: "Lijn", hint: "lijnen tussen onderdelen" }
+      soft: { label: "Zacht", hint: "achtergrond bij aanwijzen" }
+      ground: { label: "Ondergrond", hint: "paginaachtergrond" }
+      chip: { label: "Chip", hint: "nog niet gebruikt door de schermen van OpenProject" }
+      field: { label: "Veld", hint: "randen van invoervelden en knoppen" }
+      radius: { label: "Hoekstraal", hint: "knoppen en menu-items" }
+      radius-lg: { label: "Hoekstraal, groot", hint: "invoervelden en panelen" }
+      font-family: { label: "Lettertype", hint: "alle tekst" }
+      menu: { label: "Menu", hint: "achtergrond van het hoofdmenu, wit als het leeg is" }
+      pdf-cover-text: { label: "Omslagtekst", hint: "tekst op de omslag van een pdf-export, een hex- of rgb()-kleur; de kleur van OpenProject als het leeg is" }
+    scopes:
+      modules:
+        work_packages: "Werkpakketten"
+        gantt: "Gantt-diagrammen"
+        boards: "Borden"
+        calendars: "Agenda's"
+        team_planners: "Teamplanners"
+        meetings: "Vergaderingen"
+        news: "Nieuws"
+        documents: "Documenten"
+        wiki: "Wiki"
+        time_and_costs: "Tijd en kosten"
+        backlogs: "Backlogs"
+      source:
+        project: "Het is gekozen voor dit project."
+        parent: "Het komt van het bovenliggende project %{name}."
+        instance: "Het is het ontwerpsysteem van deze OpenProject."
+      admin:
+        title: "Projecten en modules"
+        description: "Een project kan een eigen ontwerpsysteem hebben: dan volgt elke pagina van het project het, de bovenbalk en het logo inbegrepen, en erven de subprojecten het. Een module kan een eigen ontwerpsysteem hebben: dan volgt de inhoud van zijn pagina's het. De meest specifieke keuze wint: een module in een project, het project, de module, een bovenliggend project, daarna deze pagina."
+        projects_may_choose: "Laat projecten hun eigen ontwerpsysteem kiezen"
+        projects_may_choose_hint: "Uit: alleen beheerders kiezen, onder Projectinstellingen, Ontwerp. Aan: projectleden met het recht \"Ontwerpsysteem kiezen\" kiezen ook. Geen rol heeft dat recht tot je het geeft."
+        choices: "Ontwerpsystemen die projecten mogen kiezen"
+        choices_all: "Alle"
+        choices_hint: "Vink aan welke projectleden mogen kiezen. Laat alles uitgevinkt om elk ontwerpsysteem toe te staan."
+        modules: "Modules"
+        modules_hint: "De inhoud van de pagina's van een module volgt zijn ontwerpsysteem, in elk project dat niet anders heeft gekozen. De bovenbalk en het menu blijven die van de pagina."
+        module_inherit: "Het eigen ontwerpsysteem van de pagina"
+        save: "Opslaan"
+        notice_saved: "Opgeslagen. Pagina's volgen de nieuwe keuzes bij hun volgende bezoek."
+        error_invalid: "Een van de keuzes noemt een ontwerpsysteem dat er niet is. Er is niets opgeslagen."
+        error_not_ready: "De tabel voor deze keuzes ontbreekt. Voer eerst de databasemigratie van de plugin uit."
+      project:
+        menu: "Ontwerp"
+        title: "Ontwerp"
+        description: "Het ontwerpsysteem van dit project en van zijn modules. Subprojecten erven wat je hier kiest."
+        now: "Dit project gebruikt %{name}."
+        whole_page: "Ontwerpsysteem van dit project"
+        whole_page_hint: "Elke pagina van het project volgt het, de bovenbalk en het logo inbegrepen. Overnemen gebruikt dat van het bovenliggende project, of anders dat van deze OpenProject."
+        inherit: "Overnemen"
+        modules: "Modules in dit project"
+        modules_hint: "De inhoud van de pagina's van een module in dit project volgt zijn ontwerpsysteem. De bovenbalk en het menu blijven die van het project."
+        save: "Opslaan"
+        notice_saved: "Opgeslagen. De pagina's van het project volgen het bij hun volgende bezoek."
+        error_invalid: "Een van de keuzes staat niet op de lijst waaruit je mag kiezen. Er is niets opgeslagen."
