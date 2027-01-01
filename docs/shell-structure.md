@@ -401,7 +401,7 @@ You notice it in one of three ways: `script/check-core.rb` exits 1, the log says
    - For `stylesheets/shell/30-nested-menu.css` and the script: a row with a submenu is still `li` with `div.main-item-wrapper` and `ul.main-menu--children`, the arrow button still toggles `open` on the row, and a module's frame still uses the `op-submenu--*` classes.
 3. If they hold, nothing in the plugin needs to change. Update the checksum and `CORE_VERSION` in `core_guard.rb`.
 4. If one moved, change the override to fit, then update the checksum.
-5. Start the instance and compare the top bar with the design, with `spike/pixdiff.py`.
+5. Start the instance and compare the top bar with the design, with the pixel comparison in `test/pixel/`.
 
 Until someone does this, OpenProject keeps working. Its own top bar and project menu render with the plugin's colours and sizes, and without what the overrides add.
 

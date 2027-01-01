@@ -1,4 +1,4 @@
-/* openproject-thematiq, geometry layer. Sizes from spike/OP-TWIN-canon.md.
+/* openproject-thematiq, geometry layer. Sizes from docs/geometry.md.
  * Selectors are OpenProject 17.9 class names. This layer is the same for every token set.
  * Colours come from the --thematiq-* aliases of the variable layer, never from literals,
  * so the dark and high contrast themes keep working. */

@@ -15,7 +15,7 @@ The geometry layer sets sizes and spacing. It is the same for every token set.
 | `50-controls.css` | Buttons, inputs and selects |
 | `60-table.css` | Work package table |
 
-Each rule has a comment with the value from `spike/OP-TWIN-canon.md` it stands for.
+Each rule has a comment with the value from the written canon it stands for. The canon came from the first spike and is in the git history of this repository.
 
 ## Rules for this layer
 

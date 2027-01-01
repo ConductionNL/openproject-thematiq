@@ -17,7 +17,7 @@ test.describe("quality", () => {
     for (const path of MAIN_PAGES) {
       const response = await page.goto(path);
       expect(response.status(), path).toBeLessThan(400);
-      await page.waitForLoadState("networkidle").catch(() => {});
+      await expect(page.locator(".op-app-header").first()).toBeVisible();
       const violations = await page.evaluate(() => window.__thematiqCsp || []);
       expect(violations, `content security policy on ${path}`).toEqual([]);
     }
@@ -41,7 +41,7 @@ test.describe("quality", () => {
     try {
       await applySet(page, "zuiddrecht");
       await page.goto(`${P}/work_packages`);
-      await page.waitForLoadState("networkidle").catch(() => {});
+      await expect(page.locator(".global-search--input").first()).toBeVisible();
       await page.locator(".global-search--input").first().evaluate((el) => { el.value = "zuid"; });
       const results = await new AxeBuilder({ page }).include(".op-app-header").withRules(["color-contrast"]).analyze();
       const lines = results.violations.flatMap((violation) => violation.nodes.map((node) => `${node.target.join(" ")}: ${node.any.map((check) => check.message).join(" ")}`));
@@ -66,7 +66,7 @@ test.describe("quality", () => {
       const context = await browser.newContext({ baseURL: config.baseURL, storageState: visitor ? { cookies: [], origins: [] } : ".auth/admin.json" });
       const page = await context.newPage();
       await page.goto(path);
-      await page.waitForLoadState("networkidle").catch(() => {});
+      await expect(visitor ? page.locator("#login-form") : page.locator(".op-app-header").first()).toBeVisible();
       // The small pictures of a design system are pictures: their text is incidental (WCAG 1.4.3) and hidden from assistive technology.
       const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
         .exclude('[data-test-selector="thematiq-shell-preview"]').exclude(".thematiq-thumb").analyze();
