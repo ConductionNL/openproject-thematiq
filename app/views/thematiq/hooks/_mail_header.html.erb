@@ -1,4 +1,5 @@
 <%# The band at the top of an e-mail in the house style. Inline styles only: mail clients drop style sheets. %>
+<%# @spec openspec/specs/email/spec.md#requirement-the-header-band-is-inline-and-escapes-what-it-shows %>
 <% store = (OpenProject::Thematiq::Store.new rescue nil) %>
 <% if store&.email_styled? %>
   <% token_set = store.active_token_set %>

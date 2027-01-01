@@ -8,6 +8,7 @@ module OpenProject
     # E-mail in the house style (sur-email, sur-email-footer). Mail clients drop style sheets, so everything is inline,
     # from validated token values. Text an administrator typed is escaped and keeps its lines. Off until an admin
     # turns it on: OpenProject's own e-mail stays as it is until then.
+    # @spec openspec/specs/email/spec.md#requirement-the-header-band-is-inline-and-escapes-what-it-shows
     module Email
       MAX_FOOTER = 1000
 
@@ -15,6 +16,7 @@ module OpenProject
 
       # The band at the top of every e-mail: the primary colour, the app's title and the logo when there is one.
       # logo_url: an absolute address, or nil.
+      # @spec openspec/specs/email/spec.md#requirement-the-header-band-is-inline-and-escapes-what-it-shows
       def header_html(token_set, title:, logo_url: nil)
         primary = token_set["primary"]
         text = Contrast.best_on(primary, ["#ffffff", token_set["ink"], "#1b1c1d"])
@@ -28,6 +30,7 @@ module OpenProject
       end
 
       # The block under the content: the organisation's own text, its lines kept, and the legal links.
+      # @spec openspec/specs/email/spec.md#requirement-the-footer-keeps-the-organisations-lines-and-lists-the-legal-links
       def footer_html(token_set, text:, links:, labels:)
         lines = text.to_s.strip.empty? ? "" : h(text.to_s.strip[0, MAX_FOOTER]).gsub(/\r?\n/, "<br>")
         link_html = links.map { |kind, address| %(<a href="#{h(address)}" style="color: #{token_set['link']};">#{h(labels.fetch(kind, kind))}</a>) }.join(" &middot; ")
@@ -40,6 +43,7 @@ module OpenProject
         HTML
       end
 
+      # @spec openspec/specs/email/spec.md#requirement-the-header-band-is-inline-and-escapes-what-it-shows
       def h(text)
         ERB::Util.html_escape(text.to_s)
       end

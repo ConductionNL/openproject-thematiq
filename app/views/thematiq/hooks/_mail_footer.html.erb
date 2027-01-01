@@ -1,4 +1,5 @@
 <%# The organisation's text and the legal links under an e-mail in the house style. %>
+<%# @spec openspec/specs/email/spec.md#requirement-the-footer-keeps-the-organisations-lines-and-lists-the-legal-links %>
 <% store = (OpenProject::Thematiq::Store.new rescue nil) %>
 <% if store&.email_styled? %>
   <% labels = OpenProject::Thematiq::Store::FOOTER_LINKS.to_h { |kind| [kind, t("thematiq.footer.links.#{kind}")] } %>

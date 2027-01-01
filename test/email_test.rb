@@ -10,6 +10,7 @@ class EmailTest < Minitest::Test
     OpenProject::Thematiq::Catalogue.bundled.find("zuiddrecht")
   end
 
+  # @spec openspec/specs/email/spec.md#scenario-the-header-is-inline-and-escapes-the-title
   def test_the_header_is_inline_and_escapes_the_title
     html = Email.header_html(set, title: "<b>Town</b> & co", logo_url: "https://op.example/thematiq/logos/z.svg?x=\"y\"")
 
@@ -19,6 +20,7 @@ class EmailTest < Minitest::Test
     refute_includes html, "<style"
   end
 
+  # @spec openspec/specs/email/spec.md#scenario-the-footer-keeps-lines-escapes-text-and-lists-links
   def test_the_footer_keeps_lines_escapes_text_and_lists_links
     html = Email.footer_html(set, text: "Gemeente Zuiddrecht\nPostbus 1 <script>", links: { "privacy" => "https://example.org/p" },
                                   labels: { "privacy" => "Privacy statement" })
@@ -28,6 +30,7 @@ class EmailTest < Minitest::Test
     assert_equal "", Email.footer_html(set, text: " ", links: {}, labels: {})
   end
 
+  # @spec openspec/specs/email/spec.md#scenario-the-store-keeps-plain-text-only
   def test_the_store_keeps_plain_text_only
     store = OpenProject::Thematiq::Store.new(backend: MemoryBackend.new, env: {})
     refute store.email_styled?

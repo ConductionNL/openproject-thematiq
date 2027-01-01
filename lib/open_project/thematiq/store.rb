@@ -311,17 +311,20 @@ module OpenProject
 
       # --- e-mail in the house style: off until an admin turns it on ---
 
+      # @spec openspec/specs/email/spec.md#requirement-e-mail-is-styled-only-when-an-administrator-turns-it-on
       def email_styled?
         data["email_styled"] == true
       end
 
       # The organisation's text under every e-mail: name, address, legal text. Plain text, lines kept.
+      # @spec openspec/specs/email/spec.md#requirement-e-mail-is-styled-only-when-an-administrator-turns-it-on
       def email_footer
         text = data["email_footer"]
         text.is_a?(String) && text.length <= Email::MAX_FOOTER && !text.match?(/[<>]/) ? text : ""
       end
 
       # false: the text is too long or holds markup characters.
+      # @spec openspec/specs/email/spec.md#requirement-e-mail-is-styled-only-when-an-administrator-turns-it-on
       def save_email_settings(styled:, footer:)
         footer = footer.to_s.gsub("\r\n", "\n").strip
         return false if footer.length > Email::MAX_FOOTER || footer.match?(/[<>]/)
