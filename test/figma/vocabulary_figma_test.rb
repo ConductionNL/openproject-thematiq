@@ -30,6 +30,7 @@ class VocabularyFigmaTest < Minitest::Test
     Reader.read([["file.json", document.is_a?(String) ? document : JSON.generate(document)]])
   end
 
+  # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
   def test_the_whole_vocabulary_comes_back_the_same_in_every_format
     original = full_set("primary" => "#3669a5", "ground" => "#ffffff")
 
@@ -44,6 +45,7 @@ class VocabularyFigmaTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/house-style-import/spec.md#requirement-a-design-system-downloads-as-a-figma-token-set-under-thematiqs-names
   def test_the_w3c_file_writes_thematiqs_names_and_types
     set = TokenSet.from_set({ "id" => "s", "name" => "S", "tokens" => {},
                               "vocabulary" => { "color-error" => "#d52b1e", "animation-quick" => "100ms", "website-button-font-weight" => "600",
@@ -62,6 +64,7 @@ class VocabularyFigmaTest < Minitest::Test
 
   # The ground role is written at --nldesign-color-background, and thematiq reads the ground from the content surface
   # first. In a file the plugin wrote, the plugin's own name wins, so neither value takes the other's place.
+  # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
   def test_a_content_surface_in_the_vocabulary_does_not_replace_the_ground_on_the_way_back
     original = TokenSet.from_set({ "id" => "s", "name" => "S", "tokens" => { "ground" => "#ffffff" },
                                    "vocabulary" => { "component-content-surface-background-color" => "#f5f6f8" } })
@@ -74,6 +77,7 @@ class VocabularyFigmaTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
   def test_a_file_from_thematiq_gives_its_vocabulary
     document = {
       "nldesign" => {
@@ -101,6 +105,7 @@ class VocabularyFigmaTest < Minitest::Test
     assert(result.imported.any? { |entry| entry["vocabulary"] && entry["role"] == "color-error" })
   end
 
+  # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
   def test_a_file_without_extensions_is_read_by_its_paths
     strip = ->(node) { node.is_a?(Hash) ? node.except("$extensions").transform_values(&strip) : node }
     original = full_set
@@ -113,6 +118,7 @@ class VocabularyFigmaTest < Minitest::Test
     assert_equal "#3669a580", result.vocabulary[original.vocabulary.key("rgba(54, 105, 165, 0.5)")]
   end
 
+  # @spec openspec/specs/house-style-import/spec.md#scenario-hostile-values-never-come-out
   def test_hostile_vocabulary_values_never_come_out
     css_only = { "--nldesign-header-icon-filter" => "url(https://evil.example/x)", "--nldesign-header-border-bottom" => "1px solid red; color: red",
                  "--nldesign-color-error" => "#fff}</style>", "--nldesign-website-date-month-text-transform" => "expression(alert(1))" }
@@ -129,6 +135,7 @@ class VocabularyFigmaTest < Minitest::Test
     assert(result.skipped.any? { |entry| entry["reason"] == "value_refused" })
   end
 
+  # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
   def test_the_dark_set_gives_no_vocabulary
     original = full_set
     document = JSON.parse(Figma.export(original, format: "tokens-studio"))

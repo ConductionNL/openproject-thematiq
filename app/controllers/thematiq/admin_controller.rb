@@ -407,11 +407,13 @@ module Thematiq
     end
 
     # The page with the Figma formats: the downloads of one design system, and the upload.
+    # @spec openspec/specs/house-style-import/spec.md#requirement-a-design-system-downloads-as-a-figma-token-set-under-thematiqs-names
     def figma
       @token_set = @store.custom_set(params[:id].to_s) || @store.catalogue.find(params[:id].to_s)
     end
 
     # Sends one design system as a Figma token set, in the chosen format.
+    # @spec openspec/specs/house-style-import/spec.md#requirement-a-design-system-downloads-as-a-figma-token-set-under-thematiqs-names
     def figma_download
       token_set = @store.custom_set(params[:id].to_s) || @store.catalogue.find(params[:id].to_s)
       format = OpenProject::Thematiq::Figma.format(params[:file_format])
@@ -469,6 +471,7 @@ module Thematiq
 
     # Reads an uploaded Figma token set as a new custom design system and shows what was read.
     # The files are hostile input: Figma::Reader checks all of it. It never replaces a design system.
+    # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
     def figma_upload
       result = OpenProject::Thematiq::Figma::Reader.read(figma_files)
       new_id = @store.next_custom_id

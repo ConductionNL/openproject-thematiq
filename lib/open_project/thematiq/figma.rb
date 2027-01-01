@@ -19,6 +19,7 @@ module OpenProject
     # $extensions["nl.conduction.thematiq"].cssVariable, which is what thematiq's import looks at first.
     #
     # docs/figma.md has the tables. Figma::Reader reads a file back.
+    # @spec openspec/specs/house-style-import/spec.md#requirement-a-design-system-downloads-as-a-figma-token-set-under-thematiqs-names
     module Figma
       EXTENSION = "nl.conduction.thematiq"
       PLUGIN_EXTENSION = "nl.conduction.openproject-thematiq"
@@ -90,27 +91,32 @@ module OpenProject
 
       module_function
 
+      # @spec openspec/specs/house-style-import/spec.md#requirement-a-design-system-downloads-as-a-figma-token-set-under-thematiqs-names
       def format(value)
         FORMATS.include?(value.to_s) ? value.to_s : nil
       end
 
+      # @spec openspec/specs/house-style-import/spec.md#requirement-a-design-system-downloads-as-a-figma-token-set-under-thematiqs-names
       def file_name(token_set, format)
         base = "thematiq-#{token_set.id.gsub(/[^A-Za-z0-9_-]/, '-')}"
         format == "dtcg" ? "#{base}.tokens.json" : "#{base}.tokens-studio.json"
       end
 
+      # @spec openspec/specs/house-style-import/spec.md#requirement-a-design-system-downloads-as-a-figma-token-set-under-thematiqs-names
       def export(token_set, format: "dtcg")
         document = format == "dtcg" ? dtcg(token_set) : studio(token_set, legacy: format == "tokens-studio-legacy")
         "#{JSON.pretty_generate(document)}\n"
       end
 
       # thematiq's DesignTokensWriter#pathOf.
+      # @spec openspec/specs/house-style-import/spec.md#requirement-a-design-system-downloads-as-a-figma-token-set-under-thematiqs-names
       def path_of(css_name)
         css_name.sub(/\A-+/, "").split("-", 3).reject(&:empty?)
       end
 
       # --- W3C Design Tokens ---
 
+      # @spec openspec/specs/house-style-import/spec.md#requirement-a-design-system-downloads-as-a-figma-token-set-under-thematiqs-names
       def dtcg(token_set)
         document = { "$description" => token_set.name }
         css_only = {}
@@ -129,6 +135,7 @@ module OpenProject
       end
 
       # [CSS name, kind, value] for every value of a set: the roles, then the vocabulary under thematiq's own names.
+      # @spec openspec/specs/house-style-import/spec.md#requirement-a-design-system-downloads-as-a-figma-token-set-under-thematiqs-names
       def named_values(token_set)
         token_set.tokens.map { |role, value| [WRITE_NAMES.fetch(role), Tokens::TokenSet::ALL_KINDS.fetch(role), value] } +
           token_set.vocabulary.map { |key, value| [Tokens::Vocabulary.css_name(key), Tokens::Vocabulary.kind(key), value] }
@@ -136,6 +143,7 @@ module OpenProject
 
       # One value as a typed token, or nil when the format has no type for the value. Such a value goes into
       # thematiq's "cssOnly" list, which both sides read back.
+      # @spec openspec/specs/house-style-import/spec.md#requirement-a-design-system-downloads-as-a-figma-token-set-under-thematiqs-names
       def dtcg_token(kind, value)
         case kind
         when :color then color_token(value)
@@ -148,6 +156,7 @@ module OpenProject
         end
       end
 
+      # @spec openspec/specs/house-style-import/spec.md#requirement-a-design-system-downloads-as-a-figma-token-set-under-thematiqs-names
       def duration_token(value)
         match = /\A(\d+(?:\.\d+)?)(ms|s)\z/.match(value)
         number = match && exact_number(match[1])
@@ -156,6 +165,7 @@ module OpenProject
 
       # A colour object. A value that is not a six or eight digit hex is also kept as written, in the plugin's
       # own extension, so a file that comes back unchanged gives the same text.
+      # @spec openspec/specs/house-style-import/spec.md#requirement-a-design-system-downloads-as-a-figma-token-set-under-thematiqs-names
       def color_token(value)
         object = color_object(value)
         return nil unless object
@@ -165,6 +175,7 @@ module OpenProject
         token
       end
 
+      # @spec openspec/specs/house-style-import/spec.md#requirement-a-design-system-downloads-as-a-figma-token-set-under-thematiqs-names
       def color_object(value)
         channels = Contrast.rgba(value) || eight_digit(value)
         return nil unless channels
@@ -176,6 +187,7 @@ module OpenProject
         object
       end
 
+      # @spec openspec/specs/house-style-import/spec.md#requirement-a-design-system-downloads-as-a-figma-token-set-under-thematiqs-names
       def eight_digit(value)
         case value
         when /\A#(\h\h)(\h\h)(\h\h)(\h\h)\z/ then [$1, $2, $3].map { |pair| pair.hex.to_f } + [$4.hex / 255.0]
@@ -184,6 +196,7 @@ module OpenProject
       end
 
       # thematiq types px and rem as a dimension, a bare 0 as a number, and leaves em and % as CSS only.
+      # @spec openspec/specs/house-style-import/spec.md#requirement-a-design-system-downloads-as-a-figma-token-set-under-thematiqs-names
       def length_token(value)
         return { "$type" => "number", "$value" => 0 } if value == "0"
 
@@ -192,6 +205,7 @@ module OpenProject
         number ? { "$type" => "dimension", "$value" => { "value" => number, "unit" => match[2] } } : nil
       end
 
+      # @spec openspec/specs/house-style-import/spec.md#requirement-a-design-system-downloads-as-a-figma-token-set-under-thematiqs-names
       def exact_number(text)
         return nil unless text.match?(/\A\d+(?:\.\d+)?\z/)
 
@@ -200,15 +214,18 @@ module OpenProject
       end
 
       # A list of families, when writing the list back gives the same text. Else CSS only, as in thematiq.
+      # @spec openspec/specs/house-style-import/spec.md#requirement-a-design-system-downloads-as-a-figma-token-set-under-thematiqs-names
       def font_token(value)
         families = value.split(",").map { |family| family.strip.delete_prefix("'").delete_suffix("'") }
         font_stack(families) == value ? { "$type" => "fontFamily", "$value" => families } : nil
       end
 
+      # @spec openspec/specs/house-style-import/spec.md#requirement-a-design-system-downloads-as-a-figma-token-set-under-thematiqs-names
       def font_stack(families)
         families.map { |family| family.include?(" ") ? "'#{family}'" : family }.join(", ")
       end
 
+      # @spec openspec/specs/house-style-import/spec.md#requirement-a-design-system-downloads-as-a-figma-token-set-under-thematiqs-names
       def place(node, path, token)
         *groups, leaf = path
         groups.each { |segment| node = (node[segment] ||= {}) }
@@ -219,6 +236,7 @@ module OpenProject
 
       # One file: a token set per theme, "$themes" and "$metadata". Values are CSS text, so every value fits.
       # The dark set holds only the colours the design system has for the dark theme.
+      # @spec openspec/specs/house-style-import/spec.md#requirement-a-design-system-downloads-as-a-figma-token-set-under-thematiqs-names
       def studio(token_set, legacy:)
         document = { LIGHT_SET => studio_set(token_set.tokens, legacy:, vocabulary: token_set.vocabulary) }
         themes = [{ "id" => "light", "name" => "Light", "group" => token_set.name, "selectedTokenSets" => { LIGHT_SET => "enabled" } }]
@@ -234,6 +252,7 @@ module OpenProject
         document
       end
 
+      # @spec openspec/specs/house-style-import/spec.md#requirement-a-design-system-downloads-as-a-figma-token-set-under-thematiqs-names
       def studio_set(tokens, legacy:, vocabulary: {})
         value_key, type_key, description_key = legacy ? %w[value type description] : %w[$value $type $description]
         tree = tokens.each_with_object({}) do |(role, value), result|

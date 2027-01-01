@@ -13,6 +13,7 @@ module OpenProject
       #
       # It does not refuse a file for one bad token. It reads what it can and reports the rest: what was
       # imported, what was skipped and why. A file with nothing usable is refused.
+      # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
       class Reader
         MAX_BYTES = 512 * 1024
         MAX_FILES = 40
@@ -28,7 +29,9 @@ module OpenProject
                      extends_not_supported name_not_allowed].freeze
 
         # code: a short word the admin page translates.
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-is-hostile-input-read-token-by-token
         class Refused < StandardError
+          # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
           def code = message
         end
 
@@ -55,10 +58,12 @@ module OpenProject
         TEXT_TYPES = %w[other].freeze
 
         # files: [[file name, text], ...]. One file, or the files of a Tokens Studio folder.
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
         def self.read(files)
           new(files).read
         end
 
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
         def initialize(files)
           @files = files.is_a?(Array) ? files : []
           @skipped = []
@@ -66,6 +71,7 @@ module OpenProject
           @count = 0
         end
 
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
         def read
           document = assemble
           studio = studio?(document)
@@ -101,6 +107,7 @@ module OpenProject
 
         # --- the files ---
 
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
         def assemble
           raise Refused, "empty" if @files.empty?
           raise Refused, "too_many_files" if @files.size > MAX_FILES
@@ -119,6 +126,7 @@ module OpenProject
           end
         end
 
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
         def parse(text)
           raise Refused, "empty" unless text.is_a?(String) && !text.strip.empty?
 
@@ -133,6 +141,7 @@ module OpenProject
         end
 
         # A Tokens Studio file says so with "$themes" or "$metadata". Its top level holds token sets.
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
         def studio?(document)
           raise Refused, "not_an_object" unless document.is_a?(Hash)
 
@@ -144,6 +153,7 @@ module OpenProject
         # Returns [light tree, dark tree or nil, the light paths that only resolve references, the same for dark].
         # The dark theme gives a role only where a token set of its own names it: a set it shares with the
         # light theme resolves references and gives nothing, so the dark block holds the dark colours alone.
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
         def studio_trees(document)
           sets = document.select { |key, value| !key.start_with?("$") && value.is_a?(Hash) }
           order = ordered(sets.keys, document.dig("$metadata", "tokenSetOrder"))
@@ -167,28 +177,33 @@ module OpenProject
           [light, dark, reference_only, leaf_paths(dark) - leaf_paths(own)]
         end
 
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
         def dark_name?(name)
           name.is_a?(String) && name.match?(/(?:\A|[^a-z])dark(?:\z|[^a-z])/i)
         end
 
         # The sets in the order of "$metadata.tokenSetOrder". Sets it does not list follow, by name.
         # A file from a folder upload has lost its folder, so an entry also matches by its last segment.
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
         def ordered(names, order)
           order = order.is_a?(Array) ? order.grep(String) : []
           listed = order.filter_map { |entry| names.find { |name| name == entry } || names.find { |name| name == entry.split("/").last } }
           listed.uniq + (names - listed).sort
         end
 
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
         def selected(theme, order, sets, statuses)
           chosen = theme["selectedTokenSets"].select { |_name, status| statuses.include?(status) }.keys
           order.select { |name| chosen.include?(name) || chosen.any? { |entry| entry.split("/").last == name } } & sets.keys
         end
 
         # Later sets replace earlier ones at the same path, as Tokens Studio does.
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
         def merge(sets, names)
           names.reduce({}) { |tree, name| replace_tree(tree, sets[name], 0) }
         end
 
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
         def replace_tree(base, over, depth)
           raise Refused, "too_deep" if depth > MAX_DEPTH
 
@@ -198,23 +213,27 @@ module OpenProject
           end
         end
 
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
         def group?(node)
           node.is_a?(Hash) && !token?(node)
         end
 
         # A token has "$value". In the older spelling of Tokens Studio it has "value" beside a "type",
         # or a "value" that is not itself a group.
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
         def token?(node)
           node.key?("$value") || (node.key?("value") && (node.key?("type") || !node["value"].is_a?(Hash)))
         end
 
         # --- from a tree to roles ---
 
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
         def leaf_paths(tree)
           leaves(tree, count: false).keys
         end
 
         # path => { value, type, css }. Walks with the depth cap and the count cap.
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
         def leaves(tree, count: true)
           result = {}
           walk = lambda do |node, path, inherited, depth|
@@ -250,6 +269,7 @@ module OpenProject
         # Returns [role => value, the list of what was imported, vocabulary key => value].
         # loose: a reference may leave out the first segment of a path. That reads a Tokens Studio file
         # that has no "$themes" and no "$metadata", where the first segment is the name of a token set.
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
         def roles(tree, reference_only:, loose:, theme:, css_only: {}, color_only: false)
           all = leaves(tree)
           by_css = {}
@@ -297,6 +317,7 @@ module OpenProject
 
         # A token under one of thematiq's vocabulary names becomes that key, through the validator of its kind.
         # A token can feed a role and a key at once: thematiq's error colour is also where the accent falls back to.
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
         def vocabulary_of(by_css, imported, used, theme)
           vocabulary = {}
           by_css.each do |css, entry|
@@ -319,11 +340,13 @@ module OpenProject
         # so only that name counts there. Without this a vocabulary token thematiq also reads a role from, such as
         # the content surface for the ground, would take the role's place on the way back, and a dark primary
         # would become a dark action colour the design system never had.
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
         def read_names(role)
           @own ? [WRITE_NAMES.fetch(role)] : READ_NAMES.fetch(role)
         end
 
         # The plugin's own W3C file has its extension at the root. Its own Tokens Studio file has its light token set.
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
         def own_file?(document, studio)
           return document.key?(LIGHT_SET) if studio
 
@@ -332,6 +355,7 @@ module OpenProject
 
         # The CSS name of a path that has no extension: the table of path ends first, then a path that
         # holds thematiq's own names, "nldesign.color.primary" or "thematiq.shell.text", joined by dashes.
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
         def css_from_path(path)
           lower = path.downcase
           ending = PATH_ENDS.keys.select { |candidate| lower.end_with?(candidate) }.max_by(&:length)
@@ -346,6 +370,7 @@ module OpenProject
         end
 
         # Follows references. Returns { value, type } or the reason as a String.
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
         def resolve(path, all, loose)
           seen = [path]
           leaf = all[path]
@@ -369,6 +394,7 @@ module OpenProject
         end
 
         # The value of one role or vocabulary key, through the validator of its kind. A Symbol is the reason it was skipped.
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
         def convert(kind, entry, vocabulary: false)
           type = entry[:type]
           return :missing_type if type.nil?
@@ -392,6 +418,7 @@ module OpenProject
 
         # A string as it is. A colour object in sRGB from its components. Any other colour space from its
         # "hex" member, when it has one. The text the plugin wrote beside it wins while it still means the same colour.
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
         def color_text(entry)
           value = entry[:value]
           return value if value.is_a?(String)
@@ -404,11 +431,13 @@ module OpenProject
           own && Figma.color_object(own) && same_colour?(Figma.color_object(own), value) ? own : hex
         end
 
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
         def same_colour?(written, given)
           written["colorSpace"] == given["colorSpace"] && written["components"] == given["components"] &&
             (written["alpha"] || 1) == (given["alpha"] || 1)
         end
 
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
         def srgb_hex(value)
           components = value["components"]
           return nil unless value["colorSpace"] == "srgb" && components.is_a?(Array) && components.size == 3
@@ -417,11 +446,13 @@ module OpenProject
           with_alpha("##{components.map { |component| Kernel.format('%02x', (component * 255).round) }.join}", value["alpha"])
         end
 
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
         def fallback_hex(value)
           hex = value["hex"]
           hex.is_a?(String) && hex.match?(/\A#\h{6}\z/) ? with_alpha(hex.downcase, value["alpha"]) : nil
         end
 
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
         def with_alpha(hex, alpha)
           return hex if alpha.nil? || alpha == 1
           return nil unless alpha.is_a?(Numeric) && alpha.between?(0, 1)
@@ -429,6 +460,7 @@ module OpenProject
           "#{hex}#{Kernel.format('%02x', (alpha * 255).round)}"
         end
 
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
         def length_text(value)
           case value
           when String then value
@@ -443,6 +475,7 @@ module OpenProject
         end
 
         # A number as JSON gives it, or the text. 600 and "600" are the same weight.
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
         def number_text(value)
           case value
           when String then value
@@ -452,6 +485,7 @@ module OpenProject
           end
         end
 
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
         def duration_text(value)
           case value
           when String then value
@@ -464,6 +498,7 @@ module OpenProject
           end
         end
 
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
         def font_text(value)
           case value
           when String then value
@@ -476,6 +511,7 @@ module OpenProject
         # --- what sits beside the tokens ---
 
         # thematiq's list of values the format has no type for: CSS name => text.
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
         def css_only(document)
           map = document.dig("$extensions", EXTENSION, "cssOnly") if document["$extensions"].is_a?(Hash) && document["$extensions"][EXTENSION].is_a?(Hash)
           return {} unless map.is_a?(Hash)
@@ -484,6 +520,7 @@ module OpenProject
         end
 
         # The dark vocabulary the plugin's own W3C file carries. Each value goes through the validator of its kind.
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
         def own_dark_vocabulary(document)
           extension = document["$extensions"].is_a?(Hash) ? document["$extensions"][PLUGIN_EXTENSION] : nil
           given = extension.is_a?(Hash) ? extension["darkVocabulary"] : nil
@@ -498,6 +535,7 @@ module OpenProject
         end
 
         # The dark colours the plugin's own W3C file carries. Each goes through the colour validator.
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
         def own_dark(document)
           dark = document.dig("$extensions", PLUGIN_EXTENSION, "dark") if document["$extensions"].is_a?(Hash) && document["$extensions"][PLUGIN_EXTENSION].is_a?(Hash)
           return {} unless dark.is_a?(Hash)
@@ -511,12 +549,14 @@ module OpenProject
         end
 
         # The name the file gives: its description, or the group of its first theme. nil when it gives none.
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
         def name_of(document)
           themes = document["$themes"]
           group = themes.first["group"] if themes.is_a?(Array) && themes.first.is_a?(Hash)
           Tokens::Validator.label(document["$description"], max: 80) || Tokens::Validator.label(group, max: 80)
         end
 
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-figma-token-set-reads-back-as-a-new-custom-design-system
         def skip(path, reason)
           @skipped_count += 1
           @skipped << { "path" => Tokens::Validator.label(path.to_s, max: 200) || "?", "reason" => reason } if @skipped.size < MAX_REPORTED
