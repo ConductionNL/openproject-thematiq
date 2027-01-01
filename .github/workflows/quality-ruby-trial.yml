@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   quality:
-    uses: ConductionNL/.github/.github/workflows/quality-ruby.yml@feature/1410/quality-ruby
+    uses: ConductionNL/.github/.github/workflows/quality-ruby.yml@dc84c511d8b473f8cc22a144e81a778fe0b734db # feature/1410/quality-ruby
     with:
       plugin-name: openproject-thematiq
       # bin/test starts its own container; inside the pinned image the leg runs the same Ruby command directly.
