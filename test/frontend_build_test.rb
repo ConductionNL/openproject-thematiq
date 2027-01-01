@@ -23,6 +23,7 @@ class FrontendBuildTest < Minitest::Test
     JSON.generate("plugin_version" => version, "module_digest" => FrontendBuild.module_digest(File.join(root, "frontend/module")))
   end
 
+  # @spec openspec/specs/icon-packs/spec.md#scenario-the-stamp-says-absent-current-or-stale
   def test_the_default_image_has_no_stamp
     with_plugin do |root|
       status = FrontendBuild.status(root:)
@@ -31,6 +32,7 @@ class FrontendBuildTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/icon-packs/spec.md#scenario-the-stamp-says-absent-current-or-stale
   def test_a_stamp_of_these_sources_is_current
     with_plugin(stamp: ->(root) { stamp_for(root) }) do |root|
       status = FrontendBuild.status(root:)
@@ -40,6 +42,7 @@ class FrontendBuildTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/icon-packs/spec.md#scenario-the-stamp-says-absent-current-or-stale
   def test_changed_sources_after_the_build_are_stale
     with_plugin(stamp: ->(root) { stamp_for(root) }) do |root|
       File.write(File.join(root, "frontend/module/main.ts"), "export class PluginModule { changed = true; }\n")
@@ -50,12 +53,14 @@ class FrontendBuildTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/icon-packs/spec.md#scenario-the-stamp-says-absent-current-or-stale
   def test_another_plugin_version_is_stale
     with_plugin(stamp: ->(root) { stamp_for(root, version: "0.0.1") }) do |root|
       assert_equal :stale, FrontendBuild.status(root:).state
     end
   end
 
+  # @spec openspec/specs/icon-packs/spec.md#scenario-the-stamp-says-absent-current-or-stale
   def test_a_broken_stamp_counts_as_absent
     ["{", "[]", "{\"plugin_version\": \"1\"}"].each do |text|
       with_plugin(stamp: text) do |root|
@@ -64,6 +69,7 @@ class FrontendBuildTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/icon-packs/spec.md#scenario-the-stamp-says-absent-current-or-stale
   def test_the_module_ships_with_the_gem_and_exports_the_plugin_module
     assert_match(/export class PluginModule\b/, File.read(File.join(ROOT, "frontend/module/main.ts")))
     spec = Gem::Specification.load(File.join(ROOT, "openproject-thematiq.gemspec"))

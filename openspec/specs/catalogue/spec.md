@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The plugin ships the design systems thematiq publishes, generated from thematiq, plus OpenProject's own colour themes written for the plugin, so an organisation can pick one without typing a value. The file in the gem is not trusted more than any other input. Reverse-specced from the shipped code (`OpenProject::Thematiq::Catalogue`, `data/catalogue/shell-catalogue.json`, the plugin's own catalogue file, `public/thematiq/logos/`) for story #228.
+The plugin ships the design systems thematiq publishes, generated from thematiq, plus OpenProject's own colour themes written for the plugin, so an organisation can pick one without typing a value. The file in the gem is not trusted more than any other input. Reverse-specced from the shipped code (`OpenProject::Thematiq::Catalogue`, `OpenProject::Thematiq::DesignSystems`, `data/catalogue/shell-catalogue.json`, the plugin's own catalogue file, `public/thematiq/logos/`) for story #228.
 
 ## Requirements
 
@@ -46,3 +46,17 @@ A search MUST match every word of the query in a set's name or id, ignoring case
 - GIVEN a catalogue with Gemeente Breda, Gemeente Zuiddrecht, Rijkshuisstijl and one more
 - WHEN `GEMEENTE`, `zuid gemeente`, `rijks` and `<script>` are searched
 - THEN they MUST give both gemeenten, Zuiddrecht, Rijkshuisstijl and nothing
+
+### Requirement: Colour sets belong to thematiq's whole design systems, which name their documentation
+
+The whole design systems above the colour sets MUST be thematiq's: NL Design System, La Suite, high contrast, a soft light theme, Cunningham, and none. Each set MUST belong to the one thematiq's token-sets list gives it, a thematiq set without one counting as NL Design System, a set thematiq does not know (such as OpenProject's own themes) belonging to none, and a custom design system following its base. A design system MUST name its documentation address where it has one, and a design system's own documentation address MUST come before that of its whole design system. An address MUST be an `http` or `https` address with a host, else dropped, refused on import and in a configuration file, and an error in the editor; it MUST travel in the export file, and a documentation link MUST open in a new tab without the opener.
+
+#### Scenario: Each set belongs to its design system
+- GIVEN the sets `frankendesk`, `hoog-contrast`, `utrecht`, `openproject-default` and a custom design system based on `lasuite`
+- WHEN their whole design system is asked
+- THEN they MUST be La Suite, high contrast, NL Design System, none and La Suite AND `../lasuite` MUST NOT be a known design system
+
+#### Scenario: A set links to the documentation of its design system, its own address first
+- GIVEN NL Design System, a set of it, and a custom design system with its own address `https://house.example.org/style`
+- WHEN their documentation is asked
+- THEN NL Design System MUST give `https://nldesignsystem.nl` AND the custom one its own address AND `javascript:alert(1)` MUST be dropped

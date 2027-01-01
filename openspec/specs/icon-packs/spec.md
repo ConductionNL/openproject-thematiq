@@ -2,7 +2,7 @@
 
 ## Purpose
 
-OpenProject's own icons can follow the icon pack of the active design system, as thematiq does it: the Dutch sets draw them with Den Haag's icons and La Suite with the DSFR's. An administrator can follow the design system, choose one pack for every design system, or turn packs off. Only the frontend route draws them. Reverse-specced from the shipped code (`OpenProject::Thematiq::IconPacks`, `Thematiq.icon_pack`, `Thematiq.icon_pack_payload`, `Store#icon_pack_choice`, `Store#save_icon_pack_choice`, `AdminController#update_icon_pack`, `data/icon-packs.json`) for story #228.
+OpenProject's own icons can follow the icon pack of the active design system, as thematiq does it: the Dutch sets draw them with Den Haag's icons and La Suite with the DSFR's. An administrator can follow the design system, choose one pack for every design system, or turn packs off. Only the frontend route draws them. Reverse-specced from the shipped code (`OpenProject::Thematiq::IconPacks`, `Thematiq.icon_pack`, `Thematiq.icon_pack_payload`, `Store#icon_pack_choice`, `Store#save_icon_pack_choice`, `AdminController#update_icon_pack`, `data/icon-packs.json`, `OpenProject::Thematiq::FrontendBuild`) for story #228.
 
 ## Requirements
 
@@ -57,3 +57,12 @@ The page MUST carry the drawing of the pack that draws, as JSON with the pack's 
 - GIVEN the pack `dsfr` and the pack `rvo`, which maps nothing
 - WHEN the payload is made
 - THEN `dsfr` MUST give JSON with every mapped icon AND `rvo` MUST give nothing AND the frontend targets MUST equal what the maps write
+
+### Requirement: The frontend route is known from a stamp of its sources
+
+Whether OpenProject runs its frontend rebuilt with the plugin's module MUST be read from the stamp the frontend build writes: no stamp, or a broken one, MUST count as absent, a stamp of the current sources and plugin version as current, and a stamp of other sources or another version as stale but linked. The module MUST ship with the gem and export the plugin's module.
+
+#### Scenario: The stamp says absent, current or stale
+- GIVEN the default image, a stamp of these sources, sources changed after the build, another plugin version and a broken stamp
+- WHEN the frontend route is asked
+- THEN they MUST be absent, current, stale, stale and absent
