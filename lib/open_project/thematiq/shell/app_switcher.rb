@@ -16,26 +16,31 @@ module OpenProject
       # Written against lib/redmine/menu_manager/top_menu/module_menu.rb of OpenProject 17.9.1, which CoreGuard
       # checks for the top bar. When it differs, this override is not installed and core's list renders. When
       # rendering fails, core's list renders and the log says why.
+      # @spec openspec/specs/shell/spec.md#requirement-the-app-switcher-lists-nextclouds-and-openprojects-apps-each-with-a-second-line
       module AppSwitcher
         DIALOG_ID = "thematiq-switcher"
         SCRIPT_PATH = File.expand_path("assets/app_switcher.js", __dir__)
         # The outline icon of the nine-dot button is drawn by the stylesheet. Core's icon name is kept for the fallback.
         CORE_ICON = "op-grid-menu"
 
+        # @spec openspec/specs/shell/spec.md#requirement-the-app-switcher-lists-nextclouds-and-openprojects-apps-each-with-a-second-line
         def self.install!
           helper = ::Redmine::MenuManager::TopMenuHelper
           helper.prepend(self) unless helper.ancestors.include?(self)
           @installed = true
         end
 
+        # @spec openspec/specs/shell/spec.md#requirement-the-app-switcher-lists-nextclouds-and-openprojects-apps-each-with-a-second-line
         def self.installed?
           @installed == true
         end
 
+        # @spec openspec/specs/shell/spec.md#requirement-the-app-switcher-lists-nextclouds-and-openprojects-apps-each-with-a-second-line
         def self.script
           @script ||= File.read(SCRIPT_PATH)
         end
 
+        # @spec openspec/specs/shell/spec.md#requirement-the-app-switcher-lists-nextclouds-and-openprojects-apps-each-with-a-second-line
         def render_module_top_menu_node(item_groups = module_top_menu_item_groups)
           items = item_groups.flat_map { |group| group[:items] }
           return super if items.empty?
@@ -48,6 +53,7 @@ module OpenProject
 
         private
 
+        # @spec openspec/specs/shell/spec.md#requirement-the-app-switcher-lists-nextclouds-and-openprojects-apps-each-with-a-second-line
         def thematiq_switcher_dialog(items)
           columns = thematiq_switcher_columns(items)
           dialog = Primer::Alpha::Dialog.new(id: DIALOG_ID, classes: "op-app-menu--item thematiq-switcher",
@@ -72,6 +78,7 @@ module OpenProject
         end
 
         # [{ id:, title:, entries: [{ key, label, line, href, path, octicon, external, current, upsell }] }]
+        # @spec openspec/specs/shell/spec.md#requirement-the-app-switcher-lists-nextclouds-and-openprojects-apps-each-with-a-second-line
         def thematiq_switcher_columns(items)
           current = AppRow.current_key(current_menu_item)
           columns = []
@@ -93,6 +100,7 @@ module OpenProject
         end
 
         # The second line of an entry. A module the plugin has no line for, from another plugin say, has none.
+        # @spec openspec/specs/shell/spec.md#requirement-the-app-switcher-lists-nextclouds-and-openprojects-apps-each-with-a-second-line
         def thematiq_switcher_line(key)
           t("thematiq.shell.app_switcher.lines.#{key}", default: "").presence
         end

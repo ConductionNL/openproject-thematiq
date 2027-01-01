@@ -18,27 +18,32 @@ module OpenProject
       # Signed out, core's own dialog with the sign-in form renders. When rendering fails, core's dialog renders and
       # the log says why. Written against lib/redmine/menu_manager/top_menu/user_menu.rb of OpenProject 17.9.1, which
       # CoreGuard checks for the top bar.
+      # @spec openspec/specs/shell/spec.md#requirement-the-account-menu-is-a-dropdown-under-the-avatar-with-cores-own-entries
       module AccountMenu
         BUTTON_ID = "thematiq-account-button"
         PANEL_ID = "thematiq-account-panel"
         SCRIPT_PATH = File.expand_path("assets/account_menu.js", __dir__)
 
+        # @spec openspec/specs/shell/spec.md#requirement-the-account-menu-is-a-dropdown-under-the-avatar-with-cores-own-entries
         def self.install!
           helper = ::Redmine::MenuManager::TopMenuHelper
           helper.prepend(self) unless helper.ancestors.include?(self)
           @installed = true
         end
 
+        # @spec openspec/specs/shell/spec.md#requirement-the-account-menu-is-a-dropdown-under-the-avatar-with-cores-own-entries
         def self.installed?
           @installed == true
         end
 
+        # @spec openspec/specs/shell/spec.md#requirement-the-account-menu-is-a-dropdown-under-the-avatar-with-cores-own-entries
         def self.script
           @script ||= File.read(SCRIPT_PATH)
         end
 
         private
 
+        # @spec openspec/specs/shell/spec.md#requirement-the-account-menu-is-a-dropdown-under-the-avatar-with-cores-own-entries
         def render_user_drop_down(items)
           return super unless User.current.logged?
 
@@ -50,6 +55,7 @@ module OpenProject
         end
 
         # { avatar:, name:, role:, partials: [partial names], links: [{ href:, label:, icon:, divider:, options: }] }
+        # @spec openspec/specs/shell/spec.md#requirement-the-account-menu-is-a-dropdown-under-the-avatar-with-cores-own-entries
         def thematiq_account_menu(items)
           partial_items, link_items = items.partition { |item| item.partial.present? }
           {

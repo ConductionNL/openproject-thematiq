@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The plugin draws OpenProject's top bar, project menu, app switcher, account menu, Gantt page and sign-in page the way the Nextcloud apps draw theirs, so the suite reads as one product. Where it has to override core, it does so only on the core files it was written against. This spec covers the core guard, the logo, the sign-in page and the Gantt page so far; the other parts of the shell follow in later slices of story #228. Reverse-specced from the shipped code (`OpenProject::Thematiq::Shell::CoreGuard`, `Shell::Logo`, `Shell::SignIn`, `Shell::Gantt`, stylesheets/shell/60-gantt.css and 70-sign-in.css, assets/gantt.js, docs/shell-structure.md).
+The plugin draws OpenProject's top bar, project menu, app switcher, account menu, Gantt page and sign-in page the way the Nextcloud apps draw theirs, so the suite reads as one product. Where it has to override core, it does so only on the core files it was written against. This spec covers the core guard, the logo, the sign-in page, the Gantt page, the account menu and the app switcher so far; the other parts of the shell follow in later slices of story #228. Reverse-specced from the shipped code (`OpenProject::Thematiq::Shell::CoreGuard`, `Shell::Logo`, `Shell::SignIn`, `Shell::Gantt`, `Shell::AccountMenu`, `Shell::AppSwitcher`, stylesheets/shell/60-gantt.css and 70-sign-in.css, assets/gantt.js, docs/shell-structure.md).
 
 ## Requirements
 
@@ -51,3 +51,21 @@ On a project's Gantt page only, a script MUST add what the board has and core do
 - GIVEN the Gantt page of a project, the Gantt page outside a project, a work package list and no controller
 - WHEN the page is asked whether it gets the script
 - THEN only the first MUST AND every selector of the stylesheet MUST start with `body.thematiq-gantt`
+
+### Requirement: The account menu is a dropdown under the avatar, with core's own entries
+
+For a signed-in person the account menu MUST be a disclosure under the avatar instead of core's sheet: a button that says whether it is open and names its region, in the top layer, with core's own entries, captions and partials as links in a list so Tab keeps working. It MUST open on click and under the pointer, and close on Escape, with the focus back on the button, and when the pointer or the focus leaves it. Its script MUST write no markup and make no request. Signed out, or on any failure, core's own menu MUST render. It MUST be installed only with the top bar, when the top bar's core files are the known ones.
+
+#### Scenario: The account menu is a disclosure that falls back to core
+- GIVEN the account menu's source, partial and script
+- WHEN they are read
+- THEN the button MUST carry `aria-expanded` and `aria-controls` and the panel MUST be a `nav` in the top layer without `role="menu"` AND the script MUST close on Escape and return the focus AND signed out core MUST render
+
+### Requirement: The app switcher lists Nextcloud's and OpenProject's apps, each with a second line
+
+The list under the nine-dot button MUST have a heading, a column for Nextcloud and one for OpenProject, a second line for every entry, the current entry marked, "Manage apps" for an administrator only, and a button named "All apps and modules" that says whether the list is open. Other plugins MUST still be able to add to it through core's hook. Its script MUST never be able to close its tag and MUST reach nowhere. It MUST be installed only with the top bar, when the core file it replaces a method of is the known one.
+
+#### Scenario: The app switcher says what it is and reaches nowhere
+- GIVEN the app switcher's source, translations and script
+- WHEN they are read
+- THEN every entry the setting offers MUST have a second line AND the button MUST be named "All apps and modules" with `aria-expanded` AND "Manage apps" MUST be for an administrator only AND the script MUST hold no `</script` and no request, `eval` or `innerHTML`

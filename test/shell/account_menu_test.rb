@@ -14,6 +14,7 @@ class AccountMenuTest < Minitest::Test
   SOURCE = File.read(File.join(ROOT, "lib/open_project/thematiq/shell/account_menu.rb"))
   PARTIAL = File.read(File.join(ROOT, "app/views/thematiq/shell/_account_menu.html.erb"))
 
+  # @spec openspec/specs/shell/spec.md#scenario-the-account-menu-is-a-disclosure-that-falls-back-to-core
   def test_installed_with_the_top_bar_only
     shell = File.read(File.join(ROOT, "lib/open_project/thematiq/shell.rb"))
 
@@ -21,18 +22,21 @@ class AccountMenuTest < Minitest::Test
     assert_includes Shell::CoreGuard::PARTS[:top_bar], "lib/redmine/menu_manager/top_menu/user_menu.rb"
   end
 
+  # @spec openspec/specs/shell/spec.md#scenario-the-account-menu-is-a-disclosure-that-falls-back-to-core
   def test_signed_out_and_on_failure_core_renders
     assert_includes SOURCE, "return super unless User.current.logged?"
     assert_match(/rescue StandardError => e\n.*\n\s+super/, SOURCE)
   end
 
   # The entries are core's: the items core passes in, with core's address for each.
+  # @spec openspec/specs/shell/spec.md#scenario-the-account-menu-is-a-disclosure-that-falls-back-to-core
   def test_the_entries_are_cores
     assert_includes SOURCE, "allowed_node_url(item, nil)"
     assert_includes SOURCE, "item.caption"
     assert_includes SOURCE, "item.partial"
   end
 
+  # @spec openspec/specs/shell/spec.md#scenario-the-account-menu-is-a-disclosure-that-falls-back-to-core
   def test_a_disclosure_with_its_state_and_a_named_region
     assert_includes PARTIAL, %(aria-expanded="false")
     assert_includes PARTIAL, %(aria-controls="<%= panel_id %>")
@@ -43,6 +47,7 @@ class AccountMenuTest < Minitest::Test
     assert_includes EN["button"], "%{name}"
   end
 
+  # @spec openspec/specs/shell/spec.md#scenario-the-account-menu-is-a-disclosure-that-falls-back-to-core
   def test_the_script_opens_on_click_and_hover_and_closes_on_escape
     assert_includes SCRIPT, "aria-expanded"
     assert_includes SCRIPT, %("Escape")
@@ -53,6 +58,7 @@ class AccountMenuTest < Minitest::Test
     refute_match(/innerHTML|fetch\(|XMLHttpRequest/, SCRIPT)
   end
 
+  # @spec openspec/specs/shell/spec.md#scenario-the-account-menu-is-a-disclosure-that-falls-back-to-core
   def test_the_script_is_on_the_page_when_installed
     body = File.read(File.join(ROOT, "app/views/thematiq/shell/_body_bottom.html.erb"))
 
