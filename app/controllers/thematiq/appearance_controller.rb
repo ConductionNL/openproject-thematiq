@@ -12,6 +12,9 @@ module Thematiq
 
     MODES = { "light" => "light", "dark" => "dark", "system" => "sync_with_os" }.freeze
 
+    # state-changing-get: another product links a signed-in person here to set their own light or dark choice, and a
+    # link cannot carry a POST. It changes nothing but that person's own theme, is off until an administrator turns it on,
+    # and only sends the person back to a path here or an address under the Nextcloud address.
     def show
       store = OpenProject::Thematiq::Store.new
       return render_404 unless store.appearance_link_enabled?

@@ -4,6 +4,7 @@ module Thematiq
   # thematiq's shell-tokens endpoint, in the same shape: the active house style as eighteen values and a logo.
   # No session, like thematiq's: the values are what every visitor of the sign-in page already gets as CSS.
   # A bare controller, like FilesController: it reads no session and sets no cookie.
+  # public-endpoint: it returns the values every visitor of the sign-in page already gets as CSS, so it needs no session.
   class ShellTokensController < ActionController::Metal
     def show
       store = OpenProject::Thematiq::Store.new

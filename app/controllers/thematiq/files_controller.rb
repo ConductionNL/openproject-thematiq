@@ -14,6 +14,7 @@ module Thematiq
   #   - The content type is the one decided at upload from the content, with "nosniff" and a content security
   #     policy that allows no script. See OpenProject::Thematiq::Uploads::Response.
   # Only an administrator can put a file there, through the admin page, after the content checks.
+  # public-endpoint: the sign-in page and the browser tab need the logo, icon and font files before anyone is signed in.
   class FilesController < ActionController::Metal
     Uploads = OpenProject::Thematiq::Uploads
 

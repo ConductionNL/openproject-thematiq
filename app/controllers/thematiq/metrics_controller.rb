@@ -3,6 +3,7 @@
 module Thematiq
   # GET /thematiq/metrics for a Prometheus scraper. Off by default: without THEMATIQ_METRICS_TOKEN it answers 404,
   # as if it were not there. With it, a request needs "Authorization: Bearer <token>". A bare controller: no session.
+  # public-endpoint: a scraper reads it without a session; the bearer token is the check, and it answers 404 until THEMATIQ_METRICS_TOKEN is set.
   class MetricsController < ActionController::Metal
     def show
       token = OpenProject::Thematiq::Metrics.token

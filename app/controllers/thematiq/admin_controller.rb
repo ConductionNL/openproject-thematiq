@@ -354,12 +354,6 @@ module Thematiq
       redirect_after_files(id)
     end
 
-    def redirect_after_files(id)
-      return redirect_to action: :show, anchor: "thematiq-font-library" if id == OpenProject::Thematiq::Assets::LIBRARY_ID
-
-      redirect_to action: :edit, id:
-    end
-
     # Sends one design system as a JSON file in the set shape. Uploaded files stay behind: the file names their kinds.
     def export
       token_set = @store.custom_set(params[:id].to_s) || @store.catalogue.find(params[:id].to_s)
@@ -645,6 +639,13 @@ module Thematiq
     end
 
     private
+
+    # Back to the page the upload came from: the font library, or the editor of the design system.
+    def redirect_after_files(id)
+      return redirect_to action: :show, anchor: "thematiq-font-library" if id == OpenProject::Thematiq::Assets::LIBRARY_ID
+
+      redirect_to action: :edit, id:
+    end
 
     # [[token set, where]] for the instance, every project and every module with a design system of its own.
     def design_systems_in_use
