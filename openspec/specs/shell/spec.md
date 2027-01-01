@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The plugin draws OpenProject's top bar, project menu, app switcher, account menu, Gantt page and sign-in page the way the Nextcloud apps draw theirs, so the suite reads as one product. Where it has to override core, it does so only on the core files it was written against. This spec covers the core guard, the logo, the sign-in page, the Gantt page, the account menu, the app switcher and the create dialog so far; the other parts of the shell follow in later slices of story #228. Reverse-specced from the shipped code (`OpenProject::Thematiq::Shell::CoreGuard`, `Shell::Logo`, `Shell::SignIn`, `Shell::Gantt`, `Shell::AccountMenu`, `Shell::AppSwitcher`, `Shell::CreateDialog`, `Shell::CreateDialogFields`, stylesheets/shell/60-gantt.css and 70-sign-in.css, assets/gantt.js, docs/shell-structure.md).
+The plugin draws OpenProject's top bar, project menu, app switcher, account menu, Gantt page and sign-in page the way the Nextcloud apps draw theirs, so the suite reads as one product. Where it has to override core, it does so only on the core files it was written against. This spec covers the core guard, the logo, the sign-in page, the Gantt page, the account menu, the app switcher, the create dialog, the app row of the top bar and the project menu; in story #228. Reverse-specced from the shipped code (`OpenProject::Thematiq::Shell::CoreGuard`, `Shell::Logo`, `Shell::SignIn`, `Shell::Gantt`, `Shell::AccountMenu`, `Shell::AppSwitcher`, `Shell::CreateDialog`, `Shell::CreateDialogFields`, `Shell::TopBar`, `Shell::AppRow`, `Shell::NextcloudApps`, `Shell::ProjectMenu`, `Shell::Home`, `Shell`, stylesheets/shell/60-gantt.css and 70-sign-in.css, assets/gantt.js, docs/shell-structure.md).
 
 ## Requirements
 
@@ -78,3 +78,21 @@ For a signed-in person, every create action of a project ("Create work package" 
 - GIVEN a signed-in person, a signed-out visitor, a core whose dialog file differs, and a contract that lets the person write the parent and the priority
 - WHEN the create dialog is asked
 - THEN only the signed-in person on the known core MUST get the script AND the fields MUST be the parent and the priority AND every selector MUST start with `body.thematiq-create-dialog`
+
+### Requirement: The top bar shows a row of apps and modules, the design's by default
+
+The top bar MUST show a row of icons for apps and modules: the design's row on a fresh install, an administrator's own row in its order without empties or repeats and at most twelve, or none. A value that cannot be read MUST fall back to the design's row, an unknown key MUST be refused and store nothing, and a key the setting already held MAY stay. The row MUST leave out what the person cannot open and fill up from the rest, give its last place to a current entry outside it, and know the global module of a project page. The Nextcloud address for the app links MUST be an `http` or `https` address, kept without a trailing slash; without one there MUST be no Nextcloud column.
+
+#### Scenario: The app row setting
+- GIVEN no setting, a blank one, `<script>`, `none`, `Files, gantt , files` and forty keys
+- WHEN the row is read
+- THEN the first three MUST give the design's row AND `none` no row AND the next `files` and `gantt` AND forty keys at most twelve
+
+### Requirement: The project menu follows the design's groups and Home holds My page
+
+The project menu MUST put core's items into the design's groups (plan, together, the bottom), leave an item of another plugin where core puts it, show a project's initials when it has no picture, and apply its nested layout only while the overrides are on; its script MUST never be able to close its tag. The tour MUST drop the steps at the return arrow the plugin's menu removes and keep the rest in order, and without the plugin's menu MUST be left as core wrote it. Home and My page MUST be one page that keeps every block but the welcome text.
+
+#### Scenario: Menu items fall into the groups of the design
+- GIVEN the items `work_packages`, `wiki-project-handbook`, `settings` and an item of another plugin, and the projects "Northwind rollout Lyon", "demo" and "(2026) audit"
+- WHEN their groups and initials are asked
+- THEN they MUST be plan, together, bottom and none AND the initials `NR`, `D` and `2A`

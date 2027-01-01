@@ -16,10 +16,12 @@ class TopBarAppsSettingTest < Minitest::Test
     store.instance_variable_get(:@backend).data["top_bar_apps"]
   end
 
+  # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
   def test_a_fresh_install_has_the_row_of_the_design
     assert_equal ["default", AppRow::DEFAULT], store.top_bar_apps
   end
 
+  # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
   def test_an_own_row_keeps_its_order_and_drops_empties_and_repeats
     s = store
 
@@ -29,6 +31,7 @@ class TopBarAppsSettingTest < Minitest::Test
     assert_equal %w[gantt files boards], AppRow.wanted(stored(s)), "the shell reads what the field wrote"
   end
 
+  # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
   def test_no_row_and_back_to_the_design
     s = store
 
@@ -40,6 +43,7 @@ class TopBarAppsSettingTest < Minitest::Test
     assert_equal ["default", AppRow::DEFAULT], s.top_bar_apps
   end
 
+  # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
   def test_refusals_store_nothing
     s = store("top_bar_apps" => "boards")
     refusals = [["custom", []], ["custom", ["", " "]], ["custom", AppRow::KNOWN.first(13)], ["custom", ["made_up"]],
@@ -50,6 +54,7 @@ class TopBarAppsSettingTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
   def test_a_key_the_setting_already_held_may_stay
     s = store("top_bar_apps" => "files, my_plugin_module")
 
@@ -58,6 +63,7 @@ class TopBarAppsSettingTest < Minitest::Test
     assert_equal "my_plugin_module, files", stored(s)
   end
 
+  # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
   def test_every_offered_key_is_a_valid_key_and_the_default_is_offered
     AppRow::KNOWN.each { |key| assert_match AppRow::KEY, key }
     assert_empty AppRow::DEFAULT - AppRow::KNOWN
@@ -65,6 +71,7 @@ class TopBarAppsSettingTest < Minitest::Test
     assert_equal AppRow::KNOWN.uniq, AppRow::KNOWN
   end
 
+  # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
   def test_every_offered_key_has_a_label
     labels = YAML.load_file(File.expand_path("../../config/locales/en.yml", __dir__)).dig("en", "thematiq", "shell", "top_bar", "tiles")
 

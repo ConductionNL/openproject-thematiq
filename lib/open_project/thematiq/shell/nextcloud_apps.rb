@@ -9,6 +9,7 @@ module OpenProject
       # the user may open. A later version reads the list from Nextcloud's navigation API.
       #
       # The address comes from Shell.nextcloud_url. Without one there is no column.
+      # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
       module NextcloudApps
         App = Struct.new(:key, :path, :icon)
 
@@ -31,11 +32,13 @@ module OpenProject
 
         # The address without a trailing slash, or nil when it is not an http or https address.
         # The value ends up in a link, so nothing else gets through.
+        # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
         def self.normalize(value)
           url = value.to_s.strip.sub(%r{/+\z}, "")
           url.match?(%r{\Ahttps?://[^\s"'<>]+\z}i) ? url : nil
         end
 
+        # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
         def self.url_for(app, base)
           "#{base}#{app.path}"
         end

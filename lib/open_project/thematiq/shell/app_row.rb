@@ -8,6 +8,7 @@ module OpenProject
       #
       # An entry has a key. A Nextcloud app has the key of Shell::NextcloudApps ("files", "mail").
       # An OpenProject module has the name of its item in core's top menu ("work_packages", "boards").
+      # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
       module AppRow
         # The row of the design. The top bar follows the dossiq bar of Nextcloud, which has no row of tiles: the
         # logo, then the app switcher. An administrator can still set an own row.
@@ -44,6 +45,7 @@ module OpenProject
 
         # The stored setting as a list of keys: "files, mail, gantt". Nothing stored gives the
         # default row, "none" gives no row.
+        # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
         def self.wanted(value)
           text = value.to_s.strip.downcase
           return [] if text == OFF
@@ -61,6 +63,7 @@ module OpenProject
         #
         # A wanted key the user cannot open is left out, and the row is filled up from `available`
         # so it keeps its length. A current entry that is not in the row takes the last place.
+        # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
         def self.pick(wanted, available, current = nil)
           return [] if wanted.empty?
 
@@ -71,6 +74,7 @@ module OpenProject
         end
 
         # The key of the global module the page belongs to, from core's current menu item.
+        # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
         def self.current_key(menu_item)
           name = menu_item.to_s
           ALIASES.fetch(name, name)

@@ -21,6 +21,7 @@ module OpenProject
     #   Shell::SignIn         the sign-in page as Nextcloud draws it, from two hooks and a stylesheet
     #
     # The view hooks are registered in OpenProject::Thematiq::Hooks.
+    # @spec openspec/specs/shell/spec.md#requirement-an-override-runs-only-on-the-core-files-it-was-written-against
     module Shell
       # The plugin setting that holds the Nextcloud address for the app switcher links.
       # It is one optional key in Setting.plugin_openproject_thematiq.
@@ -28,6 +29,7 @@ module OpenProject
 
       # The Nextcloud address for the app switcher links, or nil. When it is nil the app switcher
       # shows OpenProject's own modules and no Nextcloud column.
+      # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
       def self.nextcloud_url
         settings = Setting.plugin_openproject_thematiq
         value = settings.respond_to?(:to_h) ? settings.to_h.stringify_keys[NEXTCLOUD_URL_SETTING] : nil
@@ -40,6 +42,7 @@ module OpenProject
       TOP_BAR_APPS_SETTING = "top_bar_apps"
 
       # The wanted keys, see Shell::AppRow.
+      # @spec openspec/specs/shell/spec.md#requirement-an-override-runs-only-on-the-core-files-it-was-written-against
       def self.top_bar_apps
         settings = Setting.plugin_openproject_thematiq
         AppRow.wanted(settings.respond_to?(:to_h) ? settings.to_h.stringify_keys[TOP_BAR_APPS_SETTING] : nil)
@@ -51,6 +54,7 @@ module OpenProject
       # private core methods, so they are only installed when the core files are the ones
       # they were written against. On any other OpenProject version the core top bar renders
       # unchanged and the log names the files that moved.
+      # @spec openspec/specs/shell/spec.md#requirement-an-override-runs-only-on-the-core-files-it-was-written-against
       def self.install!
         require "open_project/thematiq/shell/create_dialog"
         require "open_project/thematiq/shell/create_dialog_fields"

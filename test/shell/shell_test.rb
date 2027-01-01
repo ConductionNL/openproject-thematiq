@@ -120,18 +120,21 @@ class ShellTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
   def test_nextcloud_address_loses_its_trailing_slash
     assert_equal "https://cloud.example.org", Shell::NextcloudApps.normalize("https://cloud.example.org/ ")
     assert_equal "https://cloud.example.org/apps/files/",
                  Shell::NextcloudApps.url_for(Shell::NextcloudApps::APPS.first, "https://cloud.example.org")
   end
 
+  # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
   def test_no_nextcloud_address_without_http
     [nil, "", "   ", "javascript:alert(1)", "cloud.example.org", 'https://cloud.example.org/"onclick="x'].each do |value|
       assert_nil Shell::NextcloudApps.normalize(value), value.inspect
     end
   end
 
+  # @spec openspec/specs/shell/spec.md#scenario-menu-items-fall-into-the-groups-of-the-design
   def test_menu_items_fall_into_the_groups_of_the_design
     menu = Shell::ProjectMenu
 
@@ -141,6 +144,7 @@ class ShellTest < Minitest::Test
     assert_nil menu.group_for(:an_item_of_another_plugin)
   end
 
+  # @spec openspec/specs/shell/spec.md#scenario-menu-items-fall-into-the-groups-of-the-design
   def test_project_initials
     assert_equal "NR", Shell::ProjectMenu.initials("Northwind rollout Lyon")
     assert_equal "D", Shell::ProjectMenu.initials("demo")
@@ -156,6 +160,7 @@ class ShellTest < Minitest::Test
     assert_equal Shell::CoreGuard::FILES.keys.sort, Shell::CoreGuard::PARTS.values.flatten.uniq.sort
   end
 
+  # @spec openspec/specs/shell/spec.md#scenario-the-app-row-setting
   def test_app_row_setting
     row = Shell::AppRow
 
@@ -167,6 +172,7 @@ class ShellTest < Minitest::Test
     assert_equal 12, row.wanted((1..40).map { |n| "m#{n}" }.join(",")).size
   end
 
+  # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
   def test_app_row_leaves_out_what_the_user_cannot_open_and_fills_up
     row = Shell::AppRow
     modules = %w[home my_page projects work_packages gantt boards meetings news]
@@ -179,6 +185,7 @@ class ShellTest < Minitest::Test
     assert_empty row.pick([], modules)
   end
 
+  # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
   def test_app_row_gives_the_last_place_to_a_current_entry_outside_it
     row = Shell::AppRow
     modules = %w[home my_page projects work_packages gantt boards meetings news]
@@ -188,12 +195,14 @@ class ShellTest < Minitest::Test
     assert_equal %w[work_packages boards gantt], row.pick(%w[work_packages boards gantt], modules, "members")
   end
 
+  # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
   def test_app_row_knows_the_global_module_of_a_project_page
     assert_equal "team_planners", Shell::AppRow.current_key(:team_planner_view)
     assert_equal "work_packages", Shell::AppRow.current_key(:work_packages)
     assert_equal "", Shell::AppRow.current_key(nil)
   end
 
+  # @spec openspec/specs/shell/spec.md#requirement-the-project-menu-follows-the-designs-groups-and-home-holds-my-page
   def test_home_keeps_every_block_but_the_welcome_text
     blocks = [{ name: "welcome", if: -> { true } }, { name: "news" }, { name: "administration", if: -> { false } }]
     home = Shell::Home
@@ -205,6 +214,7 @@ class ShellTest < Minitest::Test
     assert_empty home.other_blocks({}).fetch(:blocks)
   end
 
+  # @spec openspec/specs/shell/spec.md#requirement-the-project-menu-follows-the-designs-groups-and-home-holds-my-page
   def test_the_menu_script_cannot_close_its_script_tag
     script = Shell::ProjectMenu.script
 
@@ -213,6 +223,7 @@ class ShellTest < Minitest::Test
     refute_includes script, "<!--"
   end
 
+  # @spec openspec/specs/shell/spec.md#requirement-the-project-menu-follows-the-designs-groups-and-home-holds-my-page
   def test_the_nested_menu_only_applies_while_the_overrides_are_on
     css = File.read(File.expand_path("../../stylesheets/shell/30-nested-menu.css", __dir__)).gsub(%r{/\*.*?\*/}m, "")
     selectors = css.gsub(/@media[^{]*\{/, "").scan(/([^{}]+)\{/).flatten.flat_map { |list| split_selectors(list) }

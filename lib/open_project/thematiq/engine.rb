@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+# @spec exclude Rails wiring that registers the plugin, its routes and callbacks; each behaviour it wires is specced where it is implemented
 
 require "open_project/plugins"
 

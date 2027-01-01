@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+# @spec exclude view hook registration only; what each hook renders is specced with its part
 
 module OpenProject
   module Thematiq

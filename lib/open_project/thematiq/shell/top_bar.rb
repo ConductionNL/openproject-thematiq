@@ -14,7 +14,9 @@ module OpenProject
       #   lib/redmine/menu_manager/top_menu/module_menu.rb (more_top_menu_items, read only)
       #   lib/redmine/menu_manager/top_menu/user_menu.rb  (lateral_user_menu_button)
       # CoreGuard holds their checksums. Shell.install! skips this module when they differ.
+      # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
       module TopBar
+        # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
         def self.install!
           helper = ::Redmine::MenuManager::TopMenuHelper
           helper.prepend(self) unless helper.ancestors.include?(self)
@@ -24,6 +26,7 @@ module OpenProject
         # the app switcher, as the dossiq bar draws it. An administrator can add a row of apps and modules
         # between the two (Tiles in the top bar); the design has none.
         # Moving the elements, not just their CSS order, keeps the focus order equal to what you see.
+        # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
         def top_menu_left_menu_items
           switcher, *rest = super
           rest + [thematiq_app_row, switcher].compact
@@ -34,6 +37,7 @@ module OpenProject
         # OpenProject. Without a logo of its own the logo is OpenProject's, which already says the name, so the
         # name is kept for screen readers only. The logo itself is core's element with core's class, so the logo
         # rule of Shell::Logo and core's theme switcher keep working on it.
+        # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
         def render_logo
           token_set = OpenProject::Thematiq.active_token_set
           emblem = Logo.emblem_url(token_set).present?
@@ -59,6 +63,7 @@ module OpenProject
         # Core puts whatever it gets as `avatar` inside the account button. Passing the avatar
         # plus the name and role adds them to the button without copying the core method.
         # Core skips the content block when there is no avatar, and then nothing is added.
+        # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
         def lateral_user_menu_button(dialog, avatar)
           return super unless User.current.logged? && avatar.present?
 
@@ -67,6 +72,7 @@ module OpenProject
 
         # The row of apps and modules: links with an icon and a name. Everything in the row is also in
         # the app switcher, so nothing is lost when the row folds on a narrow screen.
+        # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
         def thematiq_app_row
           entries = thematiq_app_row_entries
           return if entries.empty?
@@ -80,6 +86,7 @@ module OpenProject
         # can open, and from the page. What a user can open is core's decision: the modules come from
         # core's own menu and permission helpers. A module the instance has no licence for stays in
         # the app switcher, where core marks it.
+        # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
         def thematiq_app_row_entries
           all = thematiq_app_row_candidates
           current = AppRow.current_key(current_menu_item)
@@ -88,6 +95,7 @@ module OpenProject
           AppRow.pick(Shell.top_bar_apps, all.keys, current).map { |key| all.fetch(key).merge(current: key == current) }
         end
 
+        # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
         def thematiq_app_row_candidates
           all = {}
           if (base = Shell.nextcloud_url)
@@ -107,6 +115,7 @@ module OpenProject
 
         # The name is real text in the link. The stylesheet shows it under the icon on the current
         # tile and on hover and focus, and keeps it for screen readers otherwise.
+        # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
         def thematiq_app_row_item(entry)
           options = { href: entry[:href], class: "thematiq-app-row--item" }
           options[:"aria-current"] = "page" if entry[:current]
@@ -119,6 +128,7 @@ module OpenProject
         end
 
         # An outline icon of the design where there is one. Otherwise the icon core gives the module.
+        # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
         def thematiq_app_row_icon(entry)
           if entry[:path]
             tag.svg(tag.path(d: entry[:path]), width: 22, height: 22, viewBox: "0 0 24 24", fill: "none",
@@ -132,6 +142,7 @@ module OpenProject
           end
         end
 
+        # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
         def thematiq_account_label
           role = thematiq_account_role
           tag.span(class: "thematiq-account") do
@@ -142,6 +153,7 @@ module OpenProject
 
         # An administrator has every role, so the line says "Administrator". Anyone else sees
         # their roles in the current project. Outside a project there is no role to show.
+        # @spec openspec/specs/shell/spec.md#requirement-the-top-bar-shows-a-row-of-apps-and-modules-the-designs-by-default
         def thematiq_account_role
           user = User.current
           return User.human_attribute_name(:admin) if user.admin?

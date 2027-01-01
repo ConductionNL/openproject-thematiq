@@ -21,6 +21,7 @@ module OpenProject
       # submenu already has its second level as a ul inside its li. stylesheets/shell/30-nested-menu.css
       # shows that list under the item instead of in a swapped sidebar. Its rules only apply when
       # these overrides are on: they are scoped to the initials the switcher override renders.
+      # @spec openspec/specs/shell/spec.md#requirement-the-project-menu-follows-the-designs-groups-and-home-holds-my-page
       module ProjectMenu
         # Which title an item goes under. This only decides where a title is drawn.
         # An item that is not listed stays in the group of the item before it.
@@ -37,6 +38,7 @@ module OpenProject
         # It is inlined at the end of the page, because the official image serves no plugin assets.
         SCRIPT_PATH = File.expand_path("assets/project_menu.js", __dir__)
 
+        # @spec openspec/specs/shell/spec.md#requirement-the-project-menu-follows-the-designs-groups-and-home-holds-my-page
         def self.script
           @script ||= File.read(SCRIPT_PATH)
         end
@@ -45,12 +47,14 @@ module OpenProject
         # project menu hides. See assets/tour.js.
         TOUR_SCRIPT_PATH = File.expand_path("assets/tour.js", __dir__)
 
+        # @spec openspec/specs/shell/spec.md#requirement-the-project-menu-follows-the-designs-groups-and-home-holds-my-page
         def self.tour_script
           @tour_script ||= File.read(TOUR_SCRIPT_PATH)
         end
 
         PLUS_ICON = "M12 5v14M5 12h14"
 
+        # @spec openspec/specs/shell/spec.md#requirement-the-project-menu-follows-the-designs-groups-and-home-holds-my-page
         def self.install!
           helper = ::Redmine::MenuManager::MenuHelper
           helper.prepend(Helper) unless helper.ancestors.include?(Helper)
@@ -60,6 +64,7 @@ module OpenProject
         end
 
         # :plan, :together, :bottom or nil. Wiki items are named after their page, "wiki-<slug>".
+        # @spec openspec/specs/shell/spec.md#requirement-the-project-menu-follows-the-designs-groups-and-home-holds-my-page
         def self.group_for(name)
           name = name.to_s
           return :bottom if BOTTOM.include?(name)
@@ -69,23 +74,27 @@ module OpenProject
         end
 
         # "Northwind rollout Lyon" gives "NR".
+        # @spec openspec/specs/shell/spec.md#requirement-the-project-menu-follows-the-designs-groups-and-home-holds-my-page
         def self.initials(name)
           name.to_s.split(/\s+/).first(2).filter_map { |word| word[/[[:alnum:]]/] }.join.upcase
         end
 
         module Helper
           # "Create work package" above the project switcher, for a user who may create one here.
+          # @spec openspec/specs/shell/spec.md#requirement-the-project-menu-follows-the-designs-groups-and-home-holds-my-page
           def render_projects_top_menu_node
             safe_join([thematiq_create_work_package_link, super].compact)
           end
 
           # Core renders the list. This only starts a fresh record of the titles drawn in it.
+          # @spec openspec/specs/shell/spec.md#requirement-the-project-menu-follows-the-designs-groups-and-home-holds-my-page
           def render_menu(menu, project = nil)
             @thematiq_nav_drawn = []
             super
           end
 
           # A group title, or the spacer above the bottom items, before the first item that needs one.
+          # @spec openspec/specs/shell/spec.md#requirement-the-project-menu-follows-the-designs-groups-and-home-holds-my-page
           def render_menu_node(node, project = nil)
             html = super
             return html unless @menu == :project_menu && html.present? && node.parent&.name == :root
@@ -100,6 +109,7 @@ module OpenProject
           # selected item. Core never shows the arrow there. In the two-layer menu it shows on every
           # item with a submenu, so it gets its name. On other items the label is not empty and
           # nothing is replaced.
+          # @spec openspec/specs/shell/spec.md#requirement-the-project-menu-follows-the-designs-groups-and-home-holds-my-page
           def render_menu_toggler(node)
             html = super
             return html unless @menu == :project_menu
@@ -110,6 +120,7 @@ module OpenProject
           end
 
           # The number of open work packages the user may see in this project, on the menu item.
+          # @spec openspec/specs/shell/spec.md#requirement-the-project-menu-follows-the-designs-groups-and-home-holds-my-page
           def badge_for(item)
             core = super
             return core unless @menu == :project_menu && item.name == :work_packages && @project&.persisted?
@@ -120,6 +131,7 @@ module OpenProject
             safe_join([core, thematiq_nav_count(count)].compact)
           end
 
+          # @spec openspec/specs/shell/spec.md#requirement-the-project-menu-follows-the-designs-groups-and-home-holds-my-page
           def thematiq_nav_count(count)
             tag.span(class: "thematiq-nav-count") do
               concat number_with_delimiter(count)
@@ -127,6 +139,7 @@ module OpenProject
             end
           end
 
+          # @spec openspec/specs/shell/spec.md#requirement-the-project-menu-follows-the-designs-groups-and-home-holds-my-page
           def thematiq_nav_lead(node)
             group = ProjectMenu.group_for(node.name)
             return if group.nil? || @thematiq_nav_drawn.include?(group)
@@ -139,6 +152,7 @@ module OpenProject
             end
           end
 
+          # @spec openspec/specs/shell/spec.md#requirement-the-project-menu-follows-the-designs-groups-and-home-holds-my-page
           def thematiq_create_work_package_link
             return unless @project&.persisted? && User.current.allowed_in_project?(:add_work_packages, @project)
 
@@ -150,6 +164,7 @@ module OpenProject
 
           # An outline icon as in the designs: 24 px grid, stroke 1.75, the colour of the text around it.
           # It is decoration, so it is hidden from screen readers. The text next to it is the name.
+          # @spec openspec/specs/shell/spec.md#requirement-the-project-menu-follows-the-designs-groups-and-home-holds-my-page
           def thematiq_outline_icon(path, size: 20)
             tag.svg(tag.path(d: path), width: size, height: size, viewBox: "0 0 24 24", fill: "none",
                                        stroke: "currentColor", "stroke-width": "1.75", "stroke-linecap": "round",
@@ -159,6 +174,7 @@ module OpenProject
 
         # The project switcher button: initials, a "Project" label and the name.
         module Switcher
+          # @spec openspec/specs/shell/spec.md#requirement-the-project-menu-follows-the-designs-groups-and-home-holds-my-page
           def trigger_label
             name = super
             return name if @current_project.nil?

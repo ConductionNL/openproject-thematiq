@@ -33,14 +33,17 @@ class TourTest < Minitest::Test
            { "next [data-tour-selector=\"main-menu--arrow-left_gantt\"]" => "Use the return arrow" },
            { "next #boards-wrapper>.boards-menu-item" => "Select boards" }].freeze
 
+  # @spec openspec/specs/shell/spec.md#requirement-the-project-menu-follows-the-designs-groups-and-home-holds-my-page
   def test_the_steps_at_the_return_arrow_are_dropped_and_the_rest_kept_in_order
     assert_equal ["next .work-packages-tabletimeline--timeline-side", "next #boards-wrapper>.boards-menu-item"], kept(STEPS)
   end
 
+  # @spec openspec/specs/shell/spec.md#requirement-the-project-menu-follows-the-designs-groups-and-home-holds-my-page
   def test_without_the_plugins_menu_the_tour_is_left_as_core_wrote_it
     assert_equal 3, kept(STEPS, nested_menu: false).size
   end
 
+  # @spec openspec/specs/shell/spec.md#requirement-the-project-menu-follows-the-designs-groups-and-home-holds-my-page
   def test_the_page_renders_the_script_with_the_menu_script
     partial = File.read(File.expand_path("../../app/views/thematiq/shell/_body_bottom.html.erb", __dir__))
 

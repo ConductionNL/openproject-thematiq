@@ -20,11 +20,13 @@ module OpenProject
       #   config/initializers/homescreen.rb                       (the block named "welcome")
       #   modules/my_page/app/controllers/my/page_controller.rb   (show)
       # CoreGuard holds their checksums. Shell.install! skips this module when they differ.
+      # @spec openspec/specs/shell/spec.md#requirement-the-project-menu-follows-the-designs-groups-and-home-holds-my-page
       module Home
         # The menus that list My page next to Home.
         MENUS = %i[top_menu global_menu account_menu].freeze
         WELCOME_BLOCK = "welcome"
 
+        # @spec openspec/specs/shell/spec.md#requirement-the-project-menu-follows-the-designs-groups-and-home-holds-my-page
         def self.install!
           controller = ::HomescreenController
           controller.prepend(HomePage) unless controller.ancestors.include?(HomePage)
@@ -42,17 +44,21 @@ module OpenProject
 
         # The Home blocks without the welcome text, which the merged page shows above the grid.
         # The answer has the one method Homescreen::BlocksGridComponent asks for.
+        # @spec openspec/specs/shell/spec.md#requirement-the-project-menu-follows-the-designs-groups-and-home-holds-my-page
         def self.other_blocks(homescreen)
           { blocks: Array(homescreen[:blocks]).reject { |block| block[:name].to_s == WELCOME_BLOCK } }
         end
 
         # Whether the administrator's welcome text is on, from the block's own condition.
+        # @spec openspec/specs/shell/spec.md#requirement-the-project-menu-follows-the-designs-groups-and-home-holds-my-page
         def self.welcome?(homescreen)
           block = Array(homescreen[:blocks]).find { |candidate| candidate[:name].to_s == WELCOME_BLOCK }
           !block.nil? && (block[:if].nil? || block[:if].call)
         end
 
+        # @spec openspec/specs/shell/spec.md#requirement-the-project-menu-follows-the-designs-groups-and-home-holds-my-page
         module HomePage
+          # @spec openspec/specs/shell/spec.md#requirement-the-project-menu-follows-the-designs-groups-and-home-holds-my-page
           def index
             super
             return if performed? || !User.current.logged?
@@ -62,6 +68,7 @@ module OpenProject
         end
 
         module MyPage
+          # @spec openspec/specs/shell/spec.md#requirement-the-project-menu-follows-the-designs-groups-and-home-holds-my-page
           def show
             redirect_to home_path
           end
