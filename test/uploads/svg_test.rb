@@ -35,6 +35,7 @@ class UploadsSvgTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/uploads/spec.md#scenario-a-clean-logo-keeps-its-drawing
   def test_a_clean_logo_keeps_its_drawing
     result = clean("clean-logo")
 
@@ -49,12 +50,14 @@ class UploadsSvgTest < Minitest::Test
     assert_only_listed(result.text)
   end
 
+  # @spec openspec/specs/uploads/spec.md#scenario-a-clean-logo-keeps-its-drawing
   def test_rebuilding_a_rebuilt_file_changes_nothing
     once = clean("clean-logo").text
 
     assert_equal once, Svg.sanitise(once).text
   end
 
+  # @spec openspec/specs/uploads/spec.md#scenario-a-clean-logo-keeps-its-drawing
   def test_a_plain_document_type_is_taken_out_and_the_file_is_kept
     result = clean("doctype-export")
 
@@ -62,11 +65,13 @@ class UploadsSvgTest < Minitest::Test
     assert_includes result.text, %(d="M0 0h10v10H0z")
   end
 
+  # @spec openspec/specs/uploads/spec.md#scenario-a-hostile-file-loses-its-payload-or-is-refused
   def test_no_allowed_name_is_an_event_handler_or_runs_anything
     assert_empty Svg::ATTRIBUTES.grep(/\Aon/i)
     assert_empty Svg::ELEMENTS & %w[script foreignObject a animate animateTransform animateMotion set iframe object embed audio video feImage metadata switch]
   end
 
+  # @spec openspec/specs/uploads/spec.md#scenario-a-hostile-file-loses-its-payload-or-is-refused
   def test_every_hostile_sample_is_refused_or_comes_out_without_its_payload
     names = UploadSamples.hostile_svg_names
 
@@ -82,6 +87,7 @@ class UploadsSvgTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/uploads/spec.md#scenario-a-hostile-file-loses-its-payload-or-is-refused
   def test_scripts_are_removed
     result = clean("hostile-script")
 
@@ -89,6 +95,7 @@ class UploadsSvgTest < Minitest::Test
     assert_includes result.text, "<rect"
   end
 
+  # @spec openspec/specs/uploads/spec.md#scenario-a-hostile-file-loses-its-payload-or-is-refused
   def test_event_handlers_are_removed
     result = clean("hostile-event-handler")
 
@@ -96,6 +103,7 @@ class UploadsSvgTest < Minitest::Test
     assert_includes result.text, %(<rect width="10" height="10"/>)
   end
 
+  # @spec openspec/specs/uploads/spec.md#scenario-a-hostile-file-loses-its-payload-or-is-refused
   def test_foreign_object_is_removed_with_all_it_holds
     result = clean("hostile-foreign-object")
 
@@ -103,6 +111,7 @@ class UploadsSvgTest < Minitest::Test
     refute_includes result.text, "body"
   end
 
+  # @spec openspec/specs/uploads/spec.md#scenario-a-hostile-file-loses-its-payload-or-is-refused
   def test_references_that_leave_the_file_are_removed
     text = clean("hostile-external-reference").text
 
@@ -111,6 +120,7 @@ class UploadsSvgTest < Minitest::Test
     refute_includes text, "href"
   end
 
+  # @spec openspec/specs/uploads/spec.md#scenario-a-hostile-file-loses-its-payload-or-is-refused
   def test_javascript_references_are_removed_however_they_are_spelled
     text = clean("hostile-javascript-href").text
 
@@ -118,12 +128,14 @@ class UploadsSvgTest < Minitest::Test
     refute_includes text, "href"
   end
 
+  # @spec openspec/specs/uploads/spec.md#scenario-a-hostile-file-loses-its-payload-or-is-refused
   def test_animation_cannot_bring_a_reference_back
     text = clean("hostile-animation").text
 
     assert_includes text, %(<use id="u" href="#kept"/>)
   end
 
+  # @spec openspec/specs/uploads/spec.md#scenario-a-hostile-file-loses-its-payload-or-is-refused
   def test_embedded_data_must_be_a_picture_by_its_own_bytes
     text = clean("hostile-data-not-image").text
 
@@ -131,6 +143,7 @@ class UploadsSvgTest < Minitest::Test
     assert_includes clean("embedded-png").text, "data:image/png;base64,iVBOR"
   end
 
+  # @spec openspec/specs/uploads/spec.md#scenario-a-hostile-file-loses-its-payload-or-is-refused
   def test_css_that_reaches_outside_is_removed_and_plain_css_stays
     result = clean("hostile-css")
 
@@ -139,22 +152,26 @@ class UploadsSvgTest < Minitest::Test
     assert_equal 7, result.removed
   end
 
+  # @spec openspec/specs/uploads/spec.md#scenario-a-hostile-file-loses-its-payload-or-is-refused
   def test_a_file_that_declares_entities_is_refused_whole
     assert_equal "svg_declares", refused(UploadSamples.svg("hostile-entity-bomb"))
     assert_equal "svg_declares", refused(UploadSamples.svg("hostile-external-entity"))
   end
 
+  # @spec openspec/specs/uploads/spec.md#scenario-a-hostile-file-loses-its-payload-or-is-refused
   def test_a_file_that_draws_itself_many_times_over_is_refused
     assert_equal "svg_too_complex", refused(UploadSamples.svg("hostile-use-bomb"))
     assert_includes clean("hostile-use-loop").text, %(id="kept")
   end
 
+  # @spec openspec/specs/uploads/spec.md#scenario-a-hostile-file-loses-its-payload-or-is-refused
   def test_a_deeply_nested_file_is_refused
     assert_equal "svg_too_complex", refused(%(<svg xmlns="http://www.w3.org/2000/svg">#{'<g>' * 60}#{'</g>' * 60}</svg>))
     assert_equal "svg_too_complex", refused(%(<svg xmlns="http://www.w3.org/2000/svg">#{'<g>' * 30_000}#{'</g>' * 30_000}</svg>))
     assert_equal "svg_too_complex", refused(%(<svg xmlns="http://www.w3.org/2000/svg">#{'<g/>' * 6000}</svg>))
   end
 
+  # @spec openspec/specs/uploads/spec.md#scenario-a-hostile-file-loses-its-payload-or-is-refused
   def test_elements_of_another_namespace_are_removed
     result = clean("hostile-namespace")
 
@@ -162,6 +179,7 @@ class UploadsSvgTest < Minitest::Test
     assert_equal 1, result.text.scan("<rect").size
   end
 
+  # @spec openspec/specs/uploads/spec.md#scenario-a-hostile-file-loses-its-payload-or-is-refused
   def test_processing_instructions_are_left_out
     text = clean("hostile-processing-instruction").text
 
@@ -170,11 +188,13 @@ class UploadsSvgTest < Minitest::Test
   end
 
   # First full test, finding 15: the instructions were left out without a word, so the upload said nothing about it.
+  # @spec openspec/specs/uploads/spec.md#scenario-a-hostile-file-loses-its-payload-or-is-refused
   def test_processing_instructions_count_as_removed_and_comments_do_not
     assert_equal 2, clean("hostile-processing-instruction").removed, "the xml-stylesheet before the root and the one inside"
     assert_equal 0, clean("clean-logo").removed, "a comment and the XML declaration are not removals"
   end
 
+  # @spec openspec/specs/uploads/spec.md#scenario-a-hostile-file-loses-its-payload-or-is-refused
   def test_text_cannot_close_its_element
     text = clean("hostile-breakout").text
 
@@ -184,6 +204,7 @@ class UploadsSvgTest < Minitest::Test
     assert_only_listed(text)
   end
 
+  # @spec openspec/specs/uploads/spec.md#scenario-a-hostile-file-loses-its-payload-or-is-refused
   def test_files_that_are_not_svg_are_refused
     assert_equal "svg_not_svg", refused(UploadSamples.svg("no-namespace"))
     assert_equal "svg_not_svg", refused(%(<html xmlns="http://www.w3.org/2000/svg"><svg/></html>))

@@ -12,10 +12,14 @@ module OpenProject
       # first bytes, and then the structure of that type is read far enough to find the size of the picture
       # and to see that the file is whole. A picture is never decoded here, so a file that unpacks to
       # something huge costs nothing: its declared size is over the limit and it is refused.
+      # @spec openspec/specs/uploads/spec.md#requirement-each-kind-takes-only-what-it-can-use-judged-by-the-content
       module Inspector
         Result = Struct.new(:kind, :format, :bytes, :width, :height, :cleaned, keyword_init: true) do
+          # @spec openspec/specs/uploads/spec.md#requirement-each-kind-takes-only-what-it-can-use-judged-by-the-content
           def byte_size = bytes.bytesize
+          # @spec openspec/specs/uploads/spec.md#requirement-each-kind-takes-only-what-it-can-use-judged-by-the-content
           def sha256 = Digest::SHA256.hexdigest(bytes)
+          # @spec openspec/specs/uploads/spec.md#requirement-each-kind-takes-only-what-it-can-use-judged-by-the-content
           def content_type = FORMATS.fetch(format)[:content_type]
         end
 
@@ -27,6 +31,7 @@ module OpenProject
 
         # Returns a Result, or raises Refused with a code the admin page translates.
         # For an SVG file the bytes in the result are the rebuilt file, not what was uploaded.
+        # @spec openspec/specs/uploads/spec.md#requirement-each-kind-takes-only-what-it-can-use-judged-by-the-content
         def inspect_upload(kind_name, data)
           kind = Uploads.kind(kind_name)
           raise Refused, "unknown_kind" unless kind
@@ -46,11 +51,13 @@ module OpenProject
         end
 
         # The interlace byte of the header. Prawn cannot embed an interlaced PNG file in a PDF.
+        # @spec openspec/specs/uploads/spec.md#requirement-each-kind-takes-only-what-it-can-use-judged-by-the-content
         def png_interlaced?(bytes)
           bytes.getbyte(PNG_SIGNATURE.bytesize + 8 + 12) != 0
         end
 
         # The type of a file by its first bytes. nil when it is none the plugin knows.
+        # @spec openspec/specs/uploads/spec.md#requirement-each-kind-takes-only-what-it-can-use-judged-by-the-content
         def sniff(bytes)
           return "png" if bytes.start_with?(PNG_SIGNATURE)
           return "jpeg" if bytes.start_with?("\xFF\xD8\xFF".b)
@@ -65,6 +72,7 @@ module OpenProject
           nil
         end
 
+        # @spec openspec/specs/uploads/spec.md#requirement-each-kind-takes-only-what-it-can-use-judged-by-the-content
         def read(kind, format, bytes)
           case format
           when "svg"
@@ -82,6 +90,7 @@ module OpenProject
           end
         end
 
+        # @spec openspec/specs/uploads/spec.md#requirement-each-kind-takes-only-what-it-can-use-judged-by-the-content
         def check_dimensions(kind, result)
           return unless result.width
 
@@ -92,6 +101,7 @@ module OpenProject
         # --- raster images: [width, height], or nil when the file is not whole ---
 
         # Walks every chunk. The first must be IHDR, the last IEND, each checksum must fit and nothing may follow.
+        # @spec openspec/specs/uploads/spec.md#requirement-each-kind-takes-only-what-it-can-use-judged-by-the-content
         def png_size(bytes)
           position = PNG_SIGNATURE.bytesize
           size = nil
@@ -114,6 +124,7 @@ module OpenProject
         end
 
         # Walks the segments up to the frame header, which holds the size.
+        # @spec openspec/specs/uploads/spec.md#requirement-each-kind-takes-only-what-it-can-use-judged-by-the-content
         def jpeg_size(bytes)
           position = 2
           while position + 4 <= bytes.bytesize
@@ -142,6 +153,7 @@ module OpenProject
           nil
         end
 
+        # @spec openspec/specs/uploads/spec.md#requirement-each-kind-takes-only-what-it-can-use-judged-by-the-content
         def webp_size(bytes)
           return nil if bytes.bytesize < 30
 
@@ -165,6 +177,7 @@ module OpenProject
 
         # An icon file is a list of pictures. Each one must lie inside the file and be a PNG or a bitmap.
         # The size is that of the largest picture.
+        # @spec openspec/specs/uploads/spec.md#requirement-each-kind-takes-only-what-it-can-use-judged-by-the-content
         def ico_size(bytes)
           return nil if bytes.bytesize < 22
 
@@ -190,6 +203,7 @@ module OpenProject
 
         # --- fonts: true when the file holds together ---
 
+        # @spec openspec/specs/uploads/spec.md#requirement-each-kind-takes-only-what-it-can-use-judged-by-the-content
         def woff_whole?(bytes)
           return false if bytes.bytesize < 44
 
@@ -198,11 +212,13 @@ module OpenProject
           known && bytes[8, 4].unpack1("N") == bytes.bytesize && bytes[12, 2].unpack1("n").positive?
         end
 
+        # @spec openspec/specs/uploads/spec.md#requirement-each-kind-takes-only-what-it-can-use-judged-by-the-content
         def woff2_whole?(bytes)
           bytes.bytesize >= 48 && bytes[8, 4].unpack1("N") == bytes.bytesize && bytes[12, 2].unpack1("n").positive?
         end
 
         # The table directory must fit, and every table it names must lie inside the file.
+        # @spec openspec/specs/uploads/spec.md#requirement-each-kind-takes-only-what-it-can-use-judged-by-the-content
         def ttf_whole?(bytes)
           return false if bytes.bytesize < 12
 
@@ -216,6 +232,7 @@ module OpenProject
           end
         end
 
+        # @spec openspec/specs/uploads/spec.md#requirement-each-kind-takes-only-what-it-can-use-judged-by-the-content
         def otf_whole?(bytes)
           ttf_whole?(bytes)
         end

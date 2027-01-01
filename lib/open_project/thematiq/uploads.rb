@@ -12,9 +12,12 @@ module OpenProject
     #   Uploads::Response   the status and headers the public endpoint answers with
     #
     # Nothing in this namespace needs Rails. The table and its model are in app/models/thematiq/upload.rb.
+    # @spec openspec/specs/uploads/spec.md#requirement-each-kind-takes-only-what-it-can-use-judged-by-the-content
     module Uploads
       # code: a short word the admin page translates.
+      # @spec openspec/specs/uploads/spec.md#requirement-each-kind-takes-only-what-it-can-use-judged-by-the-content
       class Refused < StandardError
+        # @spec openspec/specs/uploads/spec.md#requirement-each-kind-takes-only-what-it-can-use-judged-by-the-content
         def code = message
       end
 
@@ -22,8 +25,11 @@ module OpenProject
 
       # formats: what the content may be. single: one file per design system, an upload replaces it.
       # pdf: the file goes into PDF exports, see PDFExport. Prawn embeds PNG without interlacing and JPEG, and TrueType fonts.
+      # @spec openspec/specs/uploads/spec.md#requirement-each-kind-takes-only-what-it-can-use-judged-by-the-content
       Kind = Struct.new(:name, :formats, :max_bytes, :min_side, :max_width, :max_height, :single, :pdf, keyword_init: true) do
+        # @spec openspec/specs/uploads/spec.md#requirement-each-kind-takes-only-what-it-can-use-judged-by-the-content
         def image? = !formats.intersect?(FONT_FORMATS)
+        # @spec openspec/specs/uploads/spec.md#requirement-each-kind-takes-only-what-it-can-use-judged-by-the-content
         def pdf? = pdf == true
       end
 
@@ -70,12 +76,14 @@ module OpenProject
       TOKEN = /\A[0-9a-f]{64}\z/
       URL_PREFIX = "/thematiq/files"
 
+      # @spec openspec/specs/uploads/spec.md#requirement-each-kind-takes-only-what-it-can-use-judged-by-the-content
       def self.kind(name)
         KINDS[name.to_s]
       end
 
       # A size as the page states it: 1 KB is 1024 bytes, as the limits above count.
       # OpenProject's own helper counts in thousands and rounds 512 KB to "500 kB", which is not the limit.
+      # @spec openspec/specs/uploads/spec.md#requirement-each-kind-takes-only-what-it-can-use-judged-by-the-content
       def self.human_size(bytes)
         bytes = bytes.to_i
         return "#{bytes} bytes" if bytes < KILOBYTE

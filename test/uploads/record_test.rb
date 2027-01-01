@@ -18,11 +18,13 @@ class UploadsRecordTest < Minitest::Test
 
   # --- the address ---
 
+  # @spec openspec/specs/uploads/spec.md#scenario-only-a-token-reaches-a-file
   def test_the_address_is_the_token_and_nothing_else
     assert_equal "/thematiq/files/#{TOKEN}", record.url
     assert_equal "/op/thematiq/files/#{TOKEN}", record.url(root: "/op")
   end
 
+  # @spec openspec/specs/uploads/spec.md#scenario-only-a-token-reaches-a-file
   def test_only_64_hex_characters_are_a_token
     ["", "abc", "../../etc/passwd", "#{'ab' * 31}..", "#{TOKEN}/x", "#{TOKEN}\n", TOKEN.upcase, "#{'ab' * 31}g0", nil, 7,
      "%2e%2e%2f#{'a' * 58}", "#{'a' * 63}/"].each do |token|
@@ -31,6 +33,7 @@ class UploadsRecordTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/uploads/spec.md#requirement-a-file-is-served-from-one-address-that-reaches-nothing-else
   def test_a_record_that_does_not_hold_together_is_not_built
     assert_nil record(kind: "export_banner")
     assert_nil record(kind: "logo", format: "woff2")
@@ -42,6 +45,7 @@ class UploadsRecordTest < Minitest::Test
     assert_nil font(font_style: "oblique")
   end
 
+  # @spec openspec/specs/uploads/spec.md#requirement-a-file-is-served-from-one-address-that-reaches-nothing-else
   def test_the_download_name_is_fixed_by_kind_and_type
     assert_equal "logo.svg", record.file_name
     assert_equal "logo-inverse.jpg", record(kind: "logo_inverse", format: "jpeg").file_name
@@ -52,6 +56,7 @@ class UploadsRecordTest < Minitest::Test
 
   # --- font faces ---
 
+  # @spec openspec/specs/uploads/spec.md#scenario-a-font-gives-one-rule-with-swap-and-hostile-names-are-refused
   def test_a_font_gives_one_font_face_rule_with_swap
     assert_equal "@font-face { font-family: 'House Sans'; font-style: normal; font-weight: 400; font-display: swap; " \
                  "src: url(/thematiq/files/#{TOKEN}) format('woff2'); }", Uploads::FontFace.css(font)
@@ -60,6 +65,7 @@ class UploadsRecordTest < Minitest::Test
     assert_equal "", Uploads::FontFace.css(record)
   end
 
+  # @spec openspec/specs/uploads/spec.md#scenario-a-font-gives-one-rule-with-swap-and-hostile-names-are-refused
   def test_hostile_font_names_are_refused
     ["", " ", "x'; } body { display:none", "a\\62", "a\nb", "</style>", "a,b", "a\"b", "a" * 61, "url(x)", nil, 7].each do |family|
       error = assert_raises(Uploads::Refused) { Uploads::FontFace.clean(family:, weight: "400", style: "normal") }
@@ -72,6 +78,7 @@ class UploadsRecordTest < Minitest::Test
 
   # --- the answer of the public endpoint ---
 
+  # @spec openspec/specs/uploads/spec.md#scenario-every-answer-carries-the-locks
   def test_every_answer_carries_the_locks
     headers = Uploads::Response.headers(record)
 
@@ -86,6 +93,7 @@ class UploadsRecordTest < Minitest::Test
     assert_equal headers.keys, Uploads::Response.headers(font).keys
   end
 
+  # @spec openspec/specs/uploads/spec.md#scenario-every-answer-carries-the-locks
   def test_a_browser_that_holds_the_file_is_told_so
     assert Uploads::Response.fresh?(record, %("#{SHA}"))
     assert Uploads::Response.fresh?(record, %(W/"#{SHA}", "other"))

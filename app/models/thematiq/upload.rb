@@ -5,6 +5,7 @@ module Thematiq
   #
   # Only what OpenProject::Thematiq::Uploads::Inspector has passed is ever stored: the controller hands
   # its result to Upload.store!. The rest of the plugin reads records without the bytes.
+  # @spec openspec/specs/uploads/spec.md#requirement-a-file-is-served-from-one-address-that-reaches-nothing-else
   class Upload < ApplicationRecord
     self.table_name = "thematiq_uploads"
 
@@ -26,6 +27,7 @@ module Thematiq
     # Asked of the database each time, not of the schema cache: right after the migration is rolled back
     # on a running instance the cache still says the table is there, and the editor answered 500
     # (first full test, finding 19). It is one small query.
+    # @spec openspec/specs/uploads/spec.md#requirement-a-file-is-served-from-one-address-that-reaches-nothing-else
     def self.ready?
       connection.data_source_exists?(table_name)
     rescue StandardError
@@ -33,6 +35,7 @@ module Thematiq
     end
 
     # The files of one custom design system, without their bytes, oldest first.
+    # @spec openspec/specs/uploads/spec.md#requirement-a-file-is-served-from-one-address-that-reaches-nothing-else
     def self.records_for(set_id)
       return [] unless set_id.is_a?(String) && ready?
 
@@ -40,6 +43,7 @@ module Thematiq
     end
 
     # One file by its public id, without its bytes. nil for anything that is not such an id.
+    # @spec openspec/specs/uploads/spec.md#requirement-a-file-is-served-from-one-address-that-reaches-nothing-else
     def self.find_record(token)
       return nil unless token.is_a?(String) && Uploads::TOKEN.match?(token) && ready?
 
@@ -47,6 +51,7 @@ module Thematiq
     end
 
     # The bytes of one file. Asked for separately, so a request the browser already holds never loads them.
+    # @spec openspec/specs/uploads/spec.md#requirement-a-file-is-served-from-one-address-that-reaches-nothing-else
     def self.bytes_for(token)
       return nil unless token.is_a?(String) && Uploads::TOKEN.match?(token)
 
@@ -56,6 +61,7 @@ module Thematiq
     # Stores what the Inspector passed. For a kind with one file per design system it replaces that file.
     # For a font it replaces the file with the same family, weight and style. The new file gets a new id,
     # so the old address stops answering.
+    # @spec openspec/specs/uploads/spec.md#requirement-a-file-is-served-from-one-address-that-reaches-nothing-else
     def self.store!(set_id:, result:, label: nil, face: nil)
       kind = Uploads.kind(result.kind)
       transaction do
@@ -76,6 +82,7 @@ module Thematiq
     end
 
     # Removes one file of a design system. Returns how many rows went.
+    # @spec openspec/specs/uploads/spec.md#requirement-a-file-is-served-from-one-address-that-reaches-nothing-else
     def self.remove(set_id:, token:)
       return 0 unless token.is_a?(String) && Uploads::TOKEN.match?(token)
 
@@ -83,12 +90,14 @@ module Thematiq
     end
 
     # Removes every file of a design system: when it is deleted, and before its id is given out again.
+    # @spec openspec/specs/uploads/spec.md#requirement-a-file-is-served-from-one-address-that-reaches-nothing-else
     def self.remove_set(set_id)
       return 0 unless ready?
 
       where(set_id:).delete_all
     end
 
+    # @spec openspec/specs/uploads/spec.md#requirement-a-file-is-served-from-one-address-that-reaches-nothing-else
     def to_record
       Uploads::Record.build(token:, set_id:, kind:, format: file_format, byte_size:, width:, height:, sha256:,
                             font_family:, font_weight:, font_style:, label:)
@@ -96,6 +105,7 @@ module Thematiq
 
     private
 
+    # @spec openspec/specs/uploads/spec.md#requirement-a-file-is-served-from-one-address-that-reaches-nothing-else
     def format_fits_kind_and_size
       rules = Uploads.kind(kind)
       return if rules.nil?

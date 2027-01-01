@@ -5,6 +5,7 @@ module OpenProject
     module Uploads
       # The family, weight and style an uploaded font is served under. An administrator types them,
       # and they end up in an @font-face rule, so each one is matched against a fixed shape.
+      # @spec openspec/specs/uploads/spec.md#requirement-an-uploaded-font-is-served-under-a-clean-family-weight-and-style
       module FontFace
         FAMILY = /\A[A-Za-z0-9][A-Za-z0-9 _.-]{0,59}\z/
         WEIGHTS = (%w[100 200 300 400 500 600 700 800 900] + ["100 900"]).freeze
@@ -17,12 +18,14 @@ module OpenProject
 
         module_function
 
+        # @spec openspec/specs/uploads/spec.md#requirement-an-uploaded-font-is-served-under-a-clean-family-weight-and-style
         def gated?(family)
           GATED.include?(family.to_s.strip.downcase)
         end
 
 
         # Returns a Face, or raises Refused.
+        # @spec openspec/specs/uploads/spec.md#requirement-an-uploaded-font-is-served-under-a-clean-family-weight-and-style
         def clean(family:, weight:, style:)
           name = family.is_a?(String) && !family.match?(/[[:cntrl:]]/) ? family.strip.squeeze(" ") : ""
           raise Refused, "font_family_invalid" unless FAMILY.match?(name)
@@ -33,6 +36,7 @@ module OpenProject
         end
 
         # One @font-face rule for a stored font. Empty when the record is not a usable font.
+        # @spec openspec/specs/uploads/spec.md#requirement-an-uploaded-font-is-served-under-a-clean-family-weight-and-style
         def css(record, root: "")
           face = record.kind == "font" ? record.face : nil
           hint = FORMATS.dig(record.format, :css)

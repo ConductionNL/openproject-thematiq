@@ -321,6 +321,7 @@ module Thematiq
     # The uploaded files of a stored custom design system. One action with two named buttons per form:
     # "upload" stores the chosen file, and for a kind with one file that replaces it. "remove" carries the id
     # of the file to remove. Every upload is hostile input: the Inspector decides what it is by its content.
+    # @spec openspec/specs/uploads/spec.md#requirement-each-kind-takes-only-what-it-can-use-judged-by-the-content
     def update_files
       id = params[:id].to_s
       library = id == OpenProject::Thematiq::Assets::LIBRARY_ID
@@ -844,6 +845,7 @@ module Thematiq
 
     # At most one byte over the limit of the kind is read. The name the browser sent is kept as a label
     # for the page only. It is never used as a path, a type or a header.
+    # @spec openspec/specs/uploads/spec.md#requirement-each-kind-takes-only-what-it-can-use-judged-by-the-content
     def store_upload(set_id, kind)
       file = params[:file]
       bytes = file.respond_to?(:read) ? file.read(kind.max_bytes + 1) : nil
@@ -865,11 +867,13 @@ module Thematiq
                        font_family_invalid font_weight_invalid font_style_invalid too_many_fonts not_stored not_ready unknown_kind
                        font_not_entitled interlaced].freeze
 
+    # @spec openspec/specs/uploads/spec.md#requirement-each-kind-takes-only-what-it-can-use-judged-by-the-content
     def upload_error_key(code)
       UPLOAD_ERRORS.include?(code) ? code : "broken"
     end
 
     # The numbers an error message may name.
+    # @spec openspec/specs/uploads/spec.md#requirement-each-kind-takes-only-what-it-can-use-judged-by-the-content
     def upload_limits(kind)
       return {} unless kind
 

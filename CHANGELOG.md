@@ -6,7 +6,7 @@ All notable changes to the plugin. The numbers follow [semantic versioning](http
 
 ### Specs and traceability
 
-- Living specs under `openspec/specs/`, reverse-specced from the shipped code, and `# @spec` tags on the classes and public methods that implement them; a unit test fails on a tag that names no spec file or heading (#228). Capabilities so far: monitoring, the read API, the icon library, e-mail and icon packs.
+- Living specs under `openspec/specs/`, reverse-specced from the shipped code, and `# @spec` tags on the classes and public methods that implement them; a unit test fails on a tag that names no spec file or heading (#228). Capabilities so far: monitoring, the read API, the icon library, e-mail, icon packs and uploads.
 
 ### Editor and switching
 

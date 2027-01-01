@@ -11,16 +11,19 @@ module OpenProject
       #     keeps an SVG file from running anything when somebody opens its address directly
       #   - a fixed file name, never the name the uploader gave
       # A replaced file gets a new address, so an address can be cached for a year.
+      # @spec openspec/specs/uploads/spec.md#requirement-a-file-is-served-from-one-address-that-reaches-nothing-else
       module Response
         POLICY = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox"
         CACHE = "public, max-age=31536000, immutable"
 
         module_function
 
+        # @spec openspec/specs/uploads/spec.md#requirement-a-file-is-served-from-one-address-that-reaches-nothing-else
         def etag(record)
           %("#{record.sha256}")
         end
 
+        # @spec openspec/specs/uploads/spec.md#requirement-a-file-is-served-from-one-address-that-reaches-nothing-else
         def headers(record)
           {
             "Content-Type" => record.content_type,
@@ -34,6 +37,7 @@ module OpenProject
         end
 
         # True when the browser already holds this file.
+        # @spec openspec/specs/uploads/spec.md#requirement-a-file-is-served-from-one-address-that-reaches-nothing-else
         def fresh?(record, if_none_match)
           return false unless if_none_match.is_a?(String)
 

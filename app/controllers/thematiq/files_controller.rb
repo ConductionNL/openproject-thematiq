@@ -14,9 +14,11 @@ module Thematiq
   #   - The content type is the one decided at upload from the content, with "nosniff" and a content security
   #     policy that allows no script. See OpenProject::Thematiq::Uploads::Response.
   # Only an administrator can put a file there, through the admin page, after the content checks.
+  # @spec openspec/specs/uploads/spec.md#requirement-a-file-is-served-from-one-address-that-reaches-nothing-else
   class FilesController < ActionController::Metal
     Uploads = OpenProject::Thematiq::Uploads
 
+    # @spec openspec/specs/uploads/spec.md#requirement-a-file-is-served-from-one-address-that-reaches-nothing-else
     def show
       # The router also matches the id with a slash after it. One file has one address, so that is refused here.
       record = request.original_fullpath.to_s.split("?").first.to_s.end_with?("/#{params[:token]}") ? Thematiq::Upload.find_record(params[:token].to_s) : nil
@@ -41,6 +43,7 @@ module Thematiq
 
     private
 
+    # @spec openspec/specs/uploads/spec.md#requirement-a-file-is-served-from-one-address-that-reaches-nothing-else
     def refuse(code)
       headers.clear
       headers["Content-Type"] = "text/plain; charset=utf-8"

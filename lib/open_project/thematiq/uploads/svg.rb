@@ -15,6 +15,7 @@ module OpenProject
       # Not on the lists, and so removed: script, foreignObject, a, every animation element, every attribute
       # that starts with "on", every reference that leaves the file, and embedded data that is not a picture.
       # A file with a document type that declares anything, or with an entity declaration, is refused whole.
+      # @spec openspec/specs/uploads/spec.md#requirement-an-svg-upload-is-rebuilt-from-an-allow-list
       module Svg
         Sanitised = Struct.new(:text, :removed, keyword_init: true)
 
@@ -62,6 +63,7 @@ module OpenProject
         module_function
 
         # True when the bytes are text that starts like an SVG file. The sanitiser decides the rest.
+        # @spec openspec/specs/uploads/spec.md#requirement-an-svg-upload-is-rebuilt-from-an-allow-list
         def looks_like_svg?(bytes)
           text = bytes.dup.force_encoding(Encoding::UTF_8)
           return false unless text.valid_encoding? && !text.include?("\x00")
@@ -71,6 +73,7 @@ module OpenProject
         end
 
         # Returns the rebuilt file and how many parts were left out. Raises Refused for a file it cannot rebuild.
+        # @spec openspec/specs/uploads/spec.md#requirement-an-svg-upload-is-rebuilt-from-an-allow-list
         def sanitise(bytes)
           text = bytes.dup.force_encoding(Encoding::UTF_8)
           raise Refused, "broken" unless text.valid_encoding? && !text.include?("\x00")
@@ -106,6 +109,7 @@ module OpenProject
           Sanitised.new(text: %(<?xml version="1.0" encoding="UTF-8"?>\n#{body}\n), removed: state[:removed])
         end
 
+        # @spec openspec/specs/uploads/spec.md#requirement-an-svg-upload-is-rebuilt-from-an-allow-list
         def parse(text)
           REXML::Document.new(text).root
         rescue REXML::ParseException, RuntimeError, ArgumentError
@@ -113,6 +117,7 @@ module OpenProject
         end
 
         # One element, rebuilt. nil when the element is not on the list: it is left out with all it holds.
+        # @spec openspec/specs/uploads/spec.md#requirement-an-svg-upload-is-rebuilt-from-an-allow-list
         def element(node, depth, state)
           state[:nodes] += 1
           raise Refused, "svg_too_complex" if state[:nodes] > MAX_NODES || depth > MAX_DEPTH
@@ -134,6 +139,7 @@ module OpenProject
           children.empty? ? "<#{opening}/>" : "<#{opening}>#{children.join}</#{node.name}>"
         end
 
+        # @spec openspec/specs/uploads/spec.md#requirement-an-svg-upload-is-rebuilt-from-an-allow-list
         def child_markup(parent, child, depth, state)
           case child
           when REXML::Element
@@ -151,6 +157,7 @@ module OpenProject
           end
         end
 
+        # @spec openspec/specs/uploads/spec.md#requirement-an-svg-upload-is-rebuilt-from-an-allow-list
         def attributes_of(node, state)
           node.attributes.each_attribute.filter_map do |attribute|
             next nil if attribute.prefix == "xmlns" || attribute.expanded_name == "xmlns"
@@ -161,6 +168,7 @@ module OpenProject
           end
         end
 
+        # @spec openspec/specs/uploads/spec.md#requirement-an-svg-upload-is-rebuilt-from-an-allow-list
         def attribute_markup(node, attribute)
           name = attribute.name
           value = attribute.value.to_s
@@ -180,6 +188,7 @@ module OpenProject
 
         # A reference may point into the file itself. An image may also hold a PNG, JPEG or WebP picture as data,
         # and then the data must be that kind of picture by its own first bytes.
+        # @spec openspec/specs/uploads/spec.md#requirement-an-svg-upload-is-rebuilt-from-an-allow-list
         def safe_reference?(node, value)
           return true if FRAGMENT.match?(value)
           return false unless node.name == "image"
@@ -190,18 +199,21 @@ module OpenProject
           Inspector.sniff(Base64.decode64(match[2]).b) == match[1]
         end
 
+        # @spec openspec/specs/uploads/spec.md#requirement-an-svg-upload-is-rebuilt-from-an-allow-list
         def safe_value?(value)
           !UNSAFE_VALUE.match?(value.gsub(LOCAL_URL, ""))
         end
 
         # CSS gets the same check as any value, on the text as it is. Comments are not taken out first:
         # a comment mark inside a quoted string would then hide what follows it from the check.
+        # @spec openspec/specs/uploads/spec.md#requirement-an-svg-upload-is-rebuilt-from-an-allow-list
         def safe_css?(css)
           safe_value?(css)
         end
 
         # How many elements the file draws once every "use" is followed. A handful of elements that each use
         # the one before twice draw millions, so the count is taken before anything is rebuilt.
+        # @spec openspec/specs/uploads/spec.md#requirement-an-svg-upload-is-rebuilt-from-an-allow-list
         def drawn_size(node, ids, memo, path)
           return 0 if path.include?(node)
           return memo[node] if memo.key?(node)
@@ -215,10 +227,12 @@ module OpenProject
           memo[node] = size
         end
 
+        # @spec openspec/specs/uploads/spec.md#requirement-an-svg-upload-is-rebuilt-from-an-allow-list
         def escape(text)
           text.gsub(/[&<>"']/, "&" => "&amp;", "<" => "&lt;", ">" => "&gt;", '"' => "&quot;", "'" => "&#39;")
         end
 
+        # @spec openspec/specs/uploads/spec.md#requirement-an-svg-upload-is-rebuilt-from-an-allow-list
         def unescape(text)
           text.gsub(/&(amp|lt|gt|quot|#39);/) { { "amp" => "&", "lt" => "<", "gt" => ">", "quot" => '"', "#39" => "'" }[Regexp.last_match(1)] }
         end
