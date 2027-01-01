@@ -1,0 +1,33 @@
+/* openproject-thematiq, shell layer: Account settings as the OpAccount board draws them. See Pages::Account.
+ * A head with the title and Save, then a small menu beside the section cards; one column on a phone.
+ * Colours and borders come from core's Primer variables, so the design system follows. */
+
+.thematiq-account { display: grid; gap: 24px; max-width: 1120px; }
+.thematiq-account__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.thematiq-account__title { margin: 0; font-size: 1.5rem; font-weight: 600; }
+.thematiq-account__intro,
+.thematiq-account__note { margin: 4px 0 0; color: var(--fgColor-muted); }
+.thematiq-account__columns { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; align-items: start; }
+.thematiq-account__nav { display: grid; gap: 2px; position: sticky; top: 16px; }
+.thematiq-account__nav a { padding: 6px 10px; border-radius: var(--borderRadius-medium); color: var(--fgColor-default); }
+.thematiq-account__nav a[aria-current="true"],
+.thematiq-account__nav a:hover { background: var(--bgColor-muted); }
+.thematiq-account__sections { display: grid; gap: 16px; }
+.thematiq-account__card {
+  padding: 20px 22px;
+  border: 1px solid var(--borderColor-default);
+  border-radius: var(--borderRadius-large);
+  background: var(--bgColor-default);
+}
+.thematiq-account__card h2 { margin: 0 0 12px; font-size: 1rem; font-weight: 600; }
+.thematiq-account__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+.thematiq-account__grid label { display: grid; gap: 4px; }
+.thematiq-account__alerts { display: grid; gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; }
+.thematiq-account__alerts li { display: flex; justify-content: space-between; gap: 8px; color: var(--fgColor-muted); }
+.thematiq-account__alerts li.is-on { color: var(--fgColor-default); }
+
+@media (max-width: 767px) {
+  .thematiq-account__columns,
+  .thematiq-account__grid { grid-template-columns: minmax(0, 1fr); }
+  .thematiq-account__nav { position: static; }
+}

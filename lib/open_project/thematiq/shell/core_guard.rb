@@ -147,7 +147,30 @@ module OpenProject
             "5a0bd8e5bd9e1c179e3b3608c4d718174d6bb1e0807e8d06378d1b47ca305ec1",
           # and View.valid_custom_font? and View#custom_font_files, which register the font family "CustomFont".
           "app/models/exports/pdf/common/view.rb" =>
-            "9b9d51c3fed100f6cfa090f73f638796cf621b4cec05eba56c32596741efae91"
+            "9b9d51c3fed100f6cfa090f73f638796cf621b4cec05eba56c32596741efae91",
+          # The pages Thematiq draws again (OpenProject::Thematiq::Pages): each prepends one action of a core
+          # controller and falls back to core's view. Checksums of 17.9.12, the release in .github/openproject-image;
+          # the three controllers differ from 17.9.1, the views do not.
+          "app/controllers/my_controller.rb" =>
+            "e4c950ab5ff15ff2c4ee2a66c77b21c3d7ec43f4e9fdd13fc82f75eafe2df02c",
+          "app/views/my/account.html.erb" =>
+            "1957b5e45b0b99cded69ece5fcea1dfc19ae74d07373262e9477efb3f12d495e",
+          "app/controllers/activities_controller.rb" =>
+            "c1132568d41330ac8f7f39d078b2d6a34f09a9284fdaee5dc07bc8d73e64290f",
+          "app/views/activities/index.html.erb" =>
+            "31071128e9e1dbcf84ff58ab03bd5ccf3953e150e2bbe54ede0ffca0a392b0d1",
+          "app/controllers/members_controller.rb" =>
+            "1e78448cae92108bd27c2fbef50ec776d4e33c4d6a01dca38bc21bd2893e46bf",
+          "app/views/members/index.html.erb" =>
+            "bbe68876eca5869bc511543cadf79d05ad6cdc5ac01b447f01b48286ca3f7e43",
+          "app/controllers/notifications_controller.rb" =>
+            "9f8febcb1a764aee899d48f511a1709fd05446da8c282c8e3ef55f06ce1b4144",
+          "app/views/notifications/index.html.erb" =>
+            "d4c9e356ee55ddebc3ea9b83ca959c09c8341e4ba366e7d99d244dd85ce1e5bd",
+          "app/controllers/admin_controller.rb" =>
+            "9c9e948dd9b0edf785936050ffde4ab3837fc3dfaabaaaff29b97734f21e6a36",
+          "app/views/admin/index.html.erb" =>
+            "c96ba15e7d135c616b0bbce96c3b8b16f8d432e8050f33ef55f24945018fd6c4"
         }.freeze
 
         # The files each set of overrides leans on. One set can stay on while the other is off.
@@ -212,7 +235,13 @@ module OpenProject
             "app/models/exports/pdf/components/cover.rb",
             "app/models/exports/pdf/components/page.rb",
             "app/models/exports/pdf/common/view.rb"
-          ]
+          ],
+          # One part per drawn page, so a changed core file switches off only its own page.
+          page_account: ["app/controllers/my_controller.rb", "app/views/my/account.html.erb"],
+          page_activity: ["app/controllers/activities_controller.rb", "app/views/activities/index.html.erb"],
+          page_members: ["app/controllers/members_controller.rb", "app/views/members/index.html.erb"],
+          page_notifications: ["app/controllers/notifications_controller.rb", "app/views/notifications/index.html.erb"],
+          page_admin_overview: ["app/controllers/admin_controller.rb", "app/views/admin/index.html.erb"]
         }.freeze
 
         # Relative paths of the files that are missing or differ from the recorded checksum.

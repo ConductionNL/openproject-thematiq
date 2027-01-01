@@ -1,9 +1,9 @@
 ## 1. Guarded pages
-- [ ] 1.1 `Shell::CoreGuard` part `pages` with the five core controllers and views; `install!` per page as a prepend, with the fallback to `super` (guard, switch, `classic=1`, non-HTML); a test that a changed checksum installs nothing
-- [ ] 1.2 Store settings `page_takeovers` (one switch per page) and `profile_attributes` (mapped user attributes) on the plugin's settings page
+- [x] 1.1 `Shell::CoreGuard` part `pages` with the five core controllers and views; `install!` per page as a prepend, with the fallback to `super` (guard, switch, `classic=1`, non-HTML); a test that a changed checksum installs nothing
+- [x] 1.2 Store settings `page_takeovers` (one switch per page) and `profile_attributes` (mapped user attributes) on the plugin's settings page
 
 ## 2. Account and Activity
-- [ ] 2.1 Account settings page saving through core's form; mapped attributes; cards linking core's pages; read-only e-mail for identity provider users
+- [x] 2.1 Account settings page saving through core's form; mapped attributes; cards linking core's pages; read-only e-mail for identity provider users
 - [ ] 2.2 Activity page on core's fetcher: pills, day cards, changes as sentences, #id and subject
 
 ## 3. Members

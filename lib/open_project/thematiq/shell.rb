@@ -78,6 +78,11 @@ module OpenProject
             "See docs/shell-structure.md, \"When an OpenProject upgrade breaks this\"."
           )
         end
+
+        # The pages Thematiq draws again: each behind its own guard part, and only once its controller can draw it.
+        require "open_project/thematiq/pages"
+        require "open_project/thematiq/pages/account"
+        Pages.install!(Pages.installable(log: ->(line) { Rails.logger.error(line) }))
       end
     end
   end

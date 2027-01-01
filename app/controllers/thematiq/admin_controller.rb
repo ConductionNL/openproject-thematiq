@@ -186,6 +186,27 @@ module Thematiq
       redirect_to action: :show, anchor: "thematiq-top-bar"
     end
 
+    # Pages drawn by Thematiq: one switch per page. A page switched off is core's own page again.
+    def update_pages
+      @store.save_pages_on(Array(params[:pages]).first(OpenProject::Thematiq::Pages::KEYS.size))
+      record_change("pages")
+      flash[:notice] = t("thematiq.pages.settings.notice_saved")
+      redirect_to action: :show, anchor: "thematiq-pages"
+    end
+
+    # Profile attributes: which of core's user attributes holds the job title, the organisation, ... Only an
+    # attribute core has can be picked; the plugin never creates one.
+    def update_profile_attributes
+      mapping = params.fetch(:profile_attributes, {}).permit(*OpenProject::Thematiq::Store::PROFILE_ROLES).to_h
+      if @store.save_profile_attributes(mapping, ::UserCustomField.pluck(:id))
+        record_change("pages")
+        flash[:notice] = t("thematiq.pages.profile.notice_saved")
+      else
+        flash[:error] = t("thematiq.pages.profile.error_invalid")
+      end
+      redirect_to action: :show, anchor: "thematiq-profile-attributes"
+    end
+
     # The icon pack: follow the design system, none, or one pack for every design system.
     def update_icon_pack
       if @store.save_icon_pack_choice(params[:icon_pack])

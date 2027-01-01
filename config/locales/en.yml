@@ -424,6 +424,7 @@ en:
         remove_upload: "Removed an uploaded file"
         shell: "Changed the Nextcloud address"
         top_bar: "Changed the tiles of the top bar"
+        pages: "Changed the pages drawn by Thematiq"
         scopes: "Changed the design systems per project and module"
         project_design: "Changed the design system of a project"
         trial_publish: "Published a design system after a trial"
@@ -1464,6 +1465,51 @@ en:
       website-step-marker-size: "Website step marker size"
       website-tab-current-color: "Website tab current"
       website-tab-line-color: "Website tab line"
+    pages:
+      settings:
+        title: "Pages drawn by Thematiq"
+        rules: "Thematiq draws these OpenProject pages again in the house style. A page you switch off is OpenProject's own page again. After an OpenProject update that changes a page's core files, that page is OpenProject's own until the plugin is updated, whatever is switched on here."
+        save: "Save pages"
+        notice_saved: "Saved. The pages follow the new choice on the next request."
+        names:
+          account: "Account settings"
+          activity: "A project's activity"
+          members: "A project's members"
+          notifications: "Notifications"
+          admin_overview: "Administration overview"
+      account:
+        title: "Account settings"
+        intro: "Your profile in one place, and where to change notifications, appearance, security and language."
+        save: "Save"
+        change: "Change"
+        "on": "on"
+        "off": "off"
+        mail_from_provider: "Your e-mail address comes from your sign-in provider and is changed there."
+        sections:
+          profile: "Profile"
+          notifications: "Notifications"
+          appearance: "Appearance"
+          security: "Security"
+          language: "Language"
+        alerts:
+          mentioned: "Mentions"
+          assigned: "Assigned to me"
+          dates: "Date alerts"
+          news: "News"
+          comments: "Comments"
+      profile:
+        title: "Profile attributes"
+        rules: "Account settings and Members show these user attributes. Pick the attribute OpenProject already has for each; Thematiq never creates one. A row left empty is not shown: with no Organisation, Members shows no organisation pills and no organisation column."
+        none: "Not shown"
+        save: "Save profile attributes"
+        notice_saved: "Saved."
+        error_invalid: "That user attribute does not exist. Nothing was saved."
+        roles:
+          job_title: "Job title"
+          organisation: "Organisation"
+          location: "Location"
+          working_time: "Working time"
+          skills: "Skills"
     shell:
       sign_in:
         lead: "For the staff of %{organisation}."
