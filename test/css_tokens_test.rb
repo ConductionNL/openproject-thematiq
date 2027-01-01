@@ -28,6 +28,7 @@ class CssTokensTest < Minitest::Test
     [data-theme-dark] { --nldesign-color-text: #f5f5f5; }
   CSS
 
+  # @spec openspec/specs/house-style-import/spec.md#scenario-roles-and-vocabulary-light-and-dark-with-references-followed
   def test_roles_and_vocabulary_light_and_dark_with_references_followed
     result = CssTokens.read(FILE)
 
@@ -41,6 +42,7 @@ class CssTokensTest < Minitest::Test
     assert_equal({ "color-error" => "#ff7a70" }, result.dark_vocabulary)
   end
 
+  # @spec openspec/specs/house-style-import/spec.md#scenario-what-cannot-be-used-is-skipped-and-named
   def test_what_cannot_be_used_is_skipped_and_named_and_never_reaches_a_value
     result = CssTokens.read(FILE)
 
@@ -51,6 +53,7 @@ class CssTokensTest < Minitest::Test
     refute(result.vocabulary.values.any? { |value| value.include?("display") || value.include?("}") })
   end
 
+  # @spec openspec/specs/house-style-import/spec.md#scenario-refusals
   def test_refusals
     { "" => "empty", "x" * (CssTokens::MAX_BYTES + 1) => "too_large", ":root { color: red; }" => "nothing_usable",
       ":root { --nldesign-color-error: #fff" => "not_css", "\xff\xfe".b => "not_css" }.each do |text, code|
@@ -59,6 +62,7 @@ class CssTokensTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/house-style-import/spec.md#scenario-refusals
   def test_hostile_values_never_pass
     HOSTILE_VALUES.grep(String).each do |value|
       # A semicolon or a brace ends the declaration, and a comment is no part of a value, as in CSS.

@@ -424,6 +424,7 @@ module Thematiq
 
     # Reads a CSS file of design tokens, the way thematiq writes a token set, as a new custom design system, and shows
     # what was read. Hostile input: CssTokens reads declarations only and checks every value. It never replaces one.
+    # @spec openspec/specs/house-style-import/spec.md#requirement-a-css-file-of-design-tokens-becomes-a-new-custom-design-system-light-and-dark
     def css_upload
       file = params[:file]
       text = file.respond_to?(:read) ? file.read(OpenProject::Thematiq::CssTokens::MAX_BYTES + 1).to_s : nil

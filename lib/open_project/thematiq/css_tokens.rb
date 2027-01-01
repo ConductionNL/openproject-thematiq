@@ -11,6 +11,7 @@ module OpenProject
     #
     # References between tokens, var(--a) or var(--a, fallback), are followed to their value (at most 16 steps),
     # so a file written with aliases works. The stored design system holds the values.
+    # @spec openspec/specs/house-style-import/spec.md#requirement-a-css-file-of-design-tokens-becomes-a-new-custom-design-system-light-and-dark
     module CssTokens
       MAX_BYTES = 512 * 1024
       MAX_DECLARATIONS = 5000
@@ -18,9 +19,11 @@ module OpenProject
       NAME = /\A--[A-Za-z0-9_-]{1,120}\z/
       VAR = /\Avar\(\s*(--[A-Za-z0-9_-]{1,120})\s*(?:,\s*(.{1,200}))?\)\z/m
 
+      # @spec openspec/specs/house-style-import/spec.md#requirement-a-css-file-that-cannot-be-read-is-refused-with-a-reason
       class Refused < StandardError
         attr_reader :code
 
+        # @spec openspec/specs/house-style-import/spec.md#requirement-a-css-file-that-cannot-be-read-is-refused-with-a-reason
         def initialize(code)
           @code = code
           super(code)
@@ -32,6 +35,7 @@ module OpenProject
       module_function
 
       # The custom properties of a file: [light, dark], each name => raw value, the last declaration winning.
+      # @spec openspec/specs/house-style-import/spec.md#requirement-a-css-file-of-design-tokens-becomes-a-new-custom-design-system-light-and-dark
       def declarations(text)
         raise Refused, "empty" if text.nil? || text.strip.empty?
         raise Refused, "too_large" if text.bytesize > MAX_BYTES
@@ -54,6 +58,7 @@ module OpenProject
       end
 
       # Walks blocks: selector { body }. A block whose selector or enclosing media query names dark gives dark values.
+      # @spec openspec/specs/house-style-import/spec.md#requirement-a-css-file-of-design-tokens-becomes-a-new-custom-design-system-light-and-dark
       def walk(css, dark_context, &block)
         position = 0
         while (open = css.index("{", position))
@@ -75,6 +80,7 @@ module OpenProject
         end
       end
 
+      # @spec openspec/specs/house-style-import/spec.md#requirement-a-css-file-of-design-tokens-becomes-a-new-custom-design-system-light-and-dark
       def matching_close(css, open)
         depth = 0
         (open...css.length).each do |index|
@@ -88,11 +94,13 @@ module OpenProject
         nil
       end
 
+      # @spec openspec/specs/house-style-import/spec.md#requirement-a-css-file-of-design-tokens-becomes-a-new-custom-design-system-light-and-dark
       def dark_prelude?(prelude)
         prelude.match?(/dark/i)
       end
 
       # Follows var() references to a value. nil for a cycle, a missing name without fallback, or too many steps.
+      # @spec openspec/specs/house-style-import/spec.md#requirement-a-css-file-of-design-tokens-becomes-a-new-custom-design-system-light-and-dark
       def resolve(value, map, hops = 0)
         return nil if hops > MAX_HOPS
 
@@ -108,12 +116,14 @@ module OpenProject
 
       # The design system a thematiq token file describes: roles by thematiq's names (Figma::READ_NAMES, first match
       # wins), the vocabulary by its --nldesign- names. A value that fails its kind is skipped and named.
+      # @spec openspec/specs/house-style-import/spec.md#requirement-a-css-file-of-design-tokens-becomes-a-new-custom-design-system-light-and-dark
       def read(text)
         light, dark = declarations(text)
         from_maps(light, dark)
       end
 
       # The same, from maps of names to values. The NL Design System converter hands its output in here.
+      # @spec openspec/specs/house-style-import/spec.md#requirement-a-css-file-of-design-tokens-becomes-a-new-custom-design-system-light-and-dark
       def from_maps(light, dark)
         skipped = []
         imported = 0
