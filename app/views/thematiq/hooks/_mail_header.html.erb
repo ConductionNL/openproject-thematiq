@@ -1,3 +1,7 @@
+<%#
+  SPDX-License-Identifier: EUPL-1.2
+  SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+-%>
 <%# The band at the top of an e-mail in the house style. Inline styles only: mail clients drop style sheets. %>
 <% store = (OpenProject::Thematiq::Store.new rescue nil) %>
 <% if store&.email_styled? %>

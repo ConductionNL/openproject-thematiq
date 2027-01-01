@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: EUPL-1.2
+# SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 # Development image: OpenProject with this plugin installed.
 # Build from the repository root: docker build -f docker/Dockerfile -t openproject-thematiq:dev .
 # See https://www.openproject.org/docs/installation-and-operations/installation/docker/ ("Using this container with custom plugins").

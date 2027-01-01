@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // Your own component in a design system: pasted HTML and CSS in a frame that runs no script.
 const { test, expect } = require("@playwright/test");
 const { rgb, exported } = require("../support/thematiq");

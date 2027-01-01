@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // /thematiq/metrics for a Prometheus scraper: off (404) unless the operator sets THEMATIQ_METRICS_TOKEN.
 // Set THEMATIQ_E2E_METRICS_TOKEN to the same token to check the on state.
 const { test, expect } = require("@playwright/test");

@@ -1,4 +1,6 @@
 # frozen_string_literal: true
+# SPDX-License-Identifier: EUPL-1.2
+# SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 
 # Run by the frontend target of docker/Dockerfile after OpenProject's frontend was rebuilt with the plugin's module.
 # Writes frontend-build.json next to the plugin, so the plugin can tell at runtime that its module is in the bundle,

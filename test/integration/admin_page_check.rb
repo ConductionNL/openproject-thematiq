@@ -1,4 +1,6 @@
 # frozen_string_literal: true
+# SPDX-License-Identifier: EUPL-1.2
+# SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 
 # A request level check of the admin page against a running development instance.
 # The OpenProject image ships without the test gems, so this is a script for `rails runner`

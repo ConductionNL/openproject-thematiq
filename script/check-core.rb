@@ -1,5 +1,7 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
+# SPDX-License-Identifier: EUPL-1.2
+# SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 
 # Fails when a core file the shell depends on differs from the recorded checksum.
 # Run it inside an OpenProject image on every OpenProject release:

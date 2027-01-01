@@ -49,6 +49,10 @@ All notable changes to the plugin. The numbers follow [semantic versioning](http
 - The icon library serves real SVG files again: the vendoring script wrote the sanitiser's result object instead of its text, so all 2,526 icons were unreadable.
 - The picker says how much of thematiq's vocabulary each shipped design system fills; the contrast report measures the status colours; selected text takes the brand colour; an upload of the Marianne typeface asks for the entitlement first (#98).
 
+### Licences
+
+- Every Ruby, ERB, YAML, JavaScript, TypeScript, CSS and shell file carries an SPDX header for EUPL-1.2, and `REUSE.toml` with `LICENSES/` gives the fonts, icon sets and other files their own licence; `reuse lint` passes (#221).
+
 ### The shell follows Nextcloud
 
 - Where OpenProject's canon and Nextcloud (Zuiddrecht) differ, OpenProject follows Nextcloud: the primary button is 48 px high (was 40), a table row 44 px (was 48) and body text 15 px (was 14).

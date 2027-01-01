@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // Your own CSS: off by default, checked part by part, served last on every page.
 const { test, expect } = require("@playwright/test");
 const { PICKER, flash } = require("../support/thematiq");

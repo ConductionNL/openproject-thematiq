@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // Shared steps of the specs. Every spec that changes the installation puts it back with these.
 const path = require("path");
 const zlib = require("zlib");

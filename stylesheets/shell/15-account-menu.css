@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: EUPL-1.2 */
+/* SPDX-FileCopyrightText: 2026 Conduction B.V. */
 /* openproject-thematiq, shell layer: the account menu under the avatar (Shell::AccountMenu).
  * The button is the dossiq bar's (werkplek/DqKop): 48 px high and round, a 38 px avatar, the name and the role,
  * then a chevron. The menu is Nextcloud's: a panel under the avatar, aligned to its right edge, with the person

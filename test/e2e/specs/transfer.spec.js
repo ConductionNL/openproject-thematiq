@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // A custom design system: create, export, delete and import again. Download for Figma and upload again.
 const fs = require("fs");
 const { test, expect } = require("@playwright/test");

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // A design system per project and per module: the whole page follows a project, Turbo swaps it when you leave,
 // and a module's design system reaches the content area only.
 const { test, expect } = require("@playwright/test");

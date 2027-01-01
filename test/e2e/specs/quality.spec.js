@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // No console errors or content security policy violations on the main pages, and one accessibility pass.
 // The accessibility pass fails only on the plugin's own markup. Findings in OpenProject's markup are attached
 // to the report, not failed on.

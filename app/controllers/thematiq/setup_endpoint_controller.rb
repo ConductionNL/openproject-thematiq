@@ -1,4 +1,6 @@
 # frozen_string_literal: true
+# SPDX-License-Identifier: EUPL-1.2
+# SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 
 module Thematiq
   # The setup for one other instance to pull (gov-federated-share): the configuration file, as "The whole setup"

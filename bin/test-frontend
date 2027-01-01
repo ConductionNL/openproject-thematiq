@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-License-Identifier: EUPL-1.2
+# SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 # Runs the unit tests of the frontend module (test/frontend) with the Node of the OpenProject image. They need no
 # Angular and no build: the logic they test is kept free of imports.
 set -e

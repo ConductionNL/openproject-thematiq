@@ -1,4 +1,6 @@
 # frozen_string_literal: true
+# SPDX-License-Identifier: EUPL-1.2
+# SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 
 module Thematiq
   # thematiq's shell-tokens endpoint, in the same shape: the active house style as eighteen values and a logo.

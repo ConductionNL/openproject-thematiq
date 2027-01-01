@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // The gallery and the shared light or dark choice: both off by default, both turned on and off here.
 // The gallery's fetch itself needs the internet; it is not part of this suite.
 const { test, expect } = require("@playwright/test");

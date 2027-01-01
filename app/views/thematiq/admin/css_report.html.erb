@@ -1,3 +1,7 @@
+<%#
+  SPDX-License-Identifier: EUPL-1.2
+  SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+-%>
 <% title = t("thematiq.css_upload.report_title") %>
 <% html_title t(:label_administration), t("thematiq.admin.title"), title %>
 <% label = ->(key) { OpenProject::Thematiq::Tokens::TokenSet::ALL_KINDS.key?(key) ? t("thematiq.tokens.#{key}.label") : key } %>

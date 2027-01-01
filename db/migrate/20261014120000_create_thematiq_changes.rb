@@ -1,4 +1,6 @@
 # frozen_string_literal: true
+# SPDX-License-Identifier: EUPL-1.2
+# SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 
 # The history of the plugin's setup: one row per change, who made it and when, and the whole setup after it
 # (a bundle, see OpenProject::Thematiq::Bundle). The row is the audit entry and the version in one.

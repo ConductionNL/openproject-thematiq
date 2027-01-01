@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: EUPL-1.2
+# SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 # Try the plugin on your own machine: OpenProject 17 with this plugin, on localhost only.
 # From the repository root: docker compose -f docker/compose.yml up -d --build
 # This is for trying it out. It is not a production setup: it runs without HTTPS.

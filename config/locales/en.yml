@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: EUPL-1.2
+# SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 en:
   permission_manage_design: "Manage the design"
   permission_choose_design_system: "Choose design system"

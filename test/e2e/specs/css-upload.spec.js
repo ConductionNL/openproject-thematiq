@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // A CSS file of design tokens, as thematiq writes a token set, becomes a custom design system.
 const { test, expect } = require("@playwright/test");
 const { PICKER, customIds, exported, snapshot, restore, flash } = require("../support/thematiq");

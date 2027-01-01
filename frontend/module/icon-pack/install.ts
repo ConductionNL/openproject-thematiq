@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 import { ICON_TARGETS } from './targets';
 import {
   DRAWN_ATTRIBUTE, fillRuleCss, readPack, redrawIconData, redrawServerIcons,

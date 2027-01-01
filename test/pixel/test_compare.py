@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: EUPL-1.2
+# SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 """Unit tests for script/pixel/compare.py. Run: python3 -m unittest discover -s test/pixel"""
 import os
 import sys

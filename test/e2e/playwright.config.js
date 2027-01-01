@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // End-to-end tests of the plugin against a running OpenProject. See docs/testing/e2e.md.
 //
 // Environment:

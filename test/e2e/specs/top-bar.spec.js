@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // The field for the tiles of the top bar: an administrator picks and orders them, or turns the row off.
 const { test, expect } = require("@playwright/test");
 const { PICKER } = require("../support/thematiq");

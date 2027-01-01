@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // Removes the member the global setup created, so the installation is left as it was found.
 const fs = require("fs");
 const path = require("path");

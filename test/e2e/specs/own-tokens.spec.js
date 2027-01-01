@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // Your own tokens: --thematiq-org-<name> on every page, light and dark, and listed for other apps.
 const { test, expect } = require("@playwright/test");
 const { PICKER, flash } = require("../support/thematiq");

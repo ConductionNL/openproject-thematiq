@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // The fields of the OpCreateWorkPackage board in core's create dialog (Shell::CreateDialogFields): Parent, Assignee,
 // Priority, Start date and Finish date, saved by core; the Nextcloud line only with a Nextcloud address, disabled.
 // The work packages a test creates are deleted again through the API.

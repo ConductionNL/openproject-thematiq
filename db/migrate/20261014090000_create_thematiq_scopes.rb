@@ -1,4 +1,6 @@
 # frozen_string_literal: true
+# SPDX-License-Identifier: EUPL-1.2
+# SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 
 # A design system per project and per module. One row per scope: a project or none (a module for the whole
 # instance), and a module or "" (every module). The instance's own choice stays in the plugin's settings.

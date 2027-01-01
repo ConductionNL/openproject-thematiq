@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // The history: every change leaves a row with who made it, and an earlier version can be restored after a dry run.
 const { test, expect } = require("@playwright/test");
 const { activeSetId, applySet, snapshot, restore, flash } = require("../support/thematiq");

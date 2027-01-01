@@ -1,4 +1,6 @@
 # frozen_string_literal: true
+# SPDX-License-Identifier: EUPL-1.2
+# SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 
 require "json"
 require "rexml/document"
@@ -129,6 +131,8 @@ module OpenProject
         imports = names.map { |name| "  #{data_constant(name)}," }
         entries = names.map { |name| "  '#{name}': #{data_constant(name)}," }
         <<~TS
+          // SPDX-License-Identifier: EUPL-1.2
+          // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
           // Written by script/build-icon-packs.rb from data/icon-packs.json. Do not edit.
           import {
           #{imports.join("\n")}

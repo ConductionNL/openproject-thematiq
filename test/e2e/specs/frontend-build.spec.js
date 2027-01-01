@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // Which route the instance runs: the default image keeps OpenProject's prebuilt frontend, the frontend route
 // rebuilds it with the plugin's Angular module. Set THEMATIQ_E2E_FRONTEND=1 against a frontend route instance.
 const { test, expect } = require("@playwright/test");

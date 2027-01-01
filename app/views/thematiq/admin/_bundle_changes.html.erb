@@ -1,3 +1,7 @@
+<%#
+  SPDX-License-Identifier: EUPL-1.2
+  SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+-%>
 <%# What a bundle changes on top of the setup now: from a version of the history or a configuration file. %>
 <% name = ->(id) { id.nil? ? t("thematiq.bundle.changes.default") : (names[id] || id) } %>
 <ul class="thematiq-bundle-changes" data-test-selector="thematiq-bundle-changes">

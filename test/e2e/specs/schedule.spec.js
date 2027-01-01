@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // A planned switch: planned, listed, cancelled. That the switch is made when its time comes is checked in the
 // request check, which can plan a second ahead; the form takes minutes.
 const { test, expect } = require("@playwright/test");

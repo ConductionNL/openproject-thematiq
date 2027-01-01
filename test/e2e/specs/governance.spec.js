@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // The environment marker on every page, and deprecated tokens: shown in the editor, read by other apps, no value changed.
 const { test, expect } = require("@playwright/test");
 const { PICKER, flash } = require("../support/thematiq");

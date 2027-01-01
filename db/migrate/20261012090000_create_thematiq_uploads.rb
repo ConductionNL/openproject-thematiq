@@ -1,4 +1,6 @@
 # frozen_string_literal: true
+# SPDX-License-Identifier: EUPL-1.2
+# SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 
 # The files an administrator uploads for a custom design system: logos, icons and fonts.
 # The bytes are in the table. See docs/uploads.md for why, and for what stays behind when the plugin is removed.

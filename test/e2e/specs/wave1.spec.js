@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // Small rows: how complete a design system is, and the confirmation Marianne asks for.
 const path = require("path");
 const { test, expect } = require("@playwright/test");

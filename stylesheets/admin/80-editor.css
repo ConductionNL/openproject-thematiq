@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: EUPL-1.2 */
+/* SPDX-FileCopyrightText: 2026 Conduction B.V. */
 /* The editor on the "Thematiq design" admin page. Layout only.
  * The colours of the preview are custom properties in one style attribute, built from validated tokens.
  * The script of the editor writes the same properties while an administrator types. */

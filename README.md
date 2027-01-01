@@ -405,4 +405,4 @@ To build and run it, follow [docs/development.md](docs/development.md). To choos
 
 ## Licence
 
-EUPL-1.2
+EUPL-1.2. The bundled fonts and icon sets keep their own licences (SIL Open Font License 1.1, Apache 2.0, CC0 1.0, Etalab 2.0), declared per file in `REUSE.toml` with the texts in `LICENSES/`. `reuse lint` checks that every file has one.
