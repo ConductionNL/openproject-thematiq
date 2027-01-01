@@ -61,14 +61,15 @@ test.describe("account settings", () => {
         response.request().method() === "POST" && new URL(response.url()).pathname.endsWith("/my/account"));
       await page.locator(".thematiq-account__head").getByRole("button", { name: "Save" }).click();
       // Where the instance asks for the password before saving account settings, core opens its dialog first.
-      const confirm = page.locator('[data-test-selector="op-my--password-confirmation-dialog"]');
+      // Production builds of OpenProject render no test selectors, so the dialog is found by its id.
+      const confirm = page.locator("#password-confirmation-dialog");
       const asked = await Promise.race([
         saved.then(() => false),
         confirm.locator('input[name="password_confirmation"]').waitFor({ state: "visible" }).then(() => true, () => false)
       ]);
       if (asked) {
         await confirm.locator('input[name="password_confirmation"]').fill(config.password);
-        await confirm.locator('[data-test-selector="op-my--password-confirmation-dialog--submit-button"]').click();
+        await confirm.getByRole("button", { name: "Confirm" }).click();
       }
       expect((await saved).status(), "core saves the account").toBeLessThan(400);
 
