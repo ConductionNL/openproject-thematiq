@@ -103,6 +103,7 @@ module Thematiq
 
     # The editor: the custom set, or a new one that starts from a design system of the catalogue.
     # id names a stored custom design system to edit. from names a design system to start a new one from.
+    # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
     def edit
       start = @store.catalogue.find(params[:from].to_s)
       @draft = start ? nil : @store.custom_draft(params[:id].to_s)
@@ -130,6 +131,7 @@ module Thematiq
 
     # One form posts here with several named buttons. Rails binds a CSRF token to one form action,
     # so preview, reset and delete are buttons on the same action and not URLs of their own.
+    # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
     def update_custom
       id = custom_id_from_params
       return refuse_new_custom unless id
@@ -875,6 +877,7 @@ module Thematiq
 
     # Stores a draft. A new design system starts without files: whatever a deleted one with the same id
     # may have left in the table is removed first.
+    # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
     def save_draft(draft, new:)
       Thematiq::Upload.remove_set(draft.id) if new && draft.valid?
       @store.save_custom(draft)

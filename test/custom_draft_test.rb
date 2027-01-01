@@ -17,6 +17,7 @@ class CustomDraftTest < Minitest::Test
     CustomDraft.new(base:, name:, overrides:)
   end
 
+  # @spec openspec/specs/editor/spec.md#scenario-valid-overrides-win-over-the-base-and-invalid-ones-never-reach-it
   def test_valid_overrides_win_over_the_base
     d = draft("primary" => "#AA0055", "radius" => "12px", "font-family" => %("Fira Sans", sans-serif))
 
@@ -28,6 +29,7 @@ class CustomDraftTest < Minitest::Test
     assert_equal "House style", d.token_set.name
   end
 
+  # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
   def test_empty_fields_are_not_overrides
     d = draft("primary" => "", "radius" => "   ", "link" => nil)
 
@@ -36,6 +38,7 @@ class CustomDraftTest < Minitest::Test
     assert_equal base.tokens, d.token_set.tokens
   end
 
+  # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
   def test_a_value_equal_to_the_base_is_not_an_override
     d = draft("primary" => "#3669A5", "radius" => "8px")
 
@@ -43,6 +46,7 @@ class CustomDraftTest < Minitest::Test
     refute d.overridden?("primary")
   end
 
+  # @spec openspec/specs/editor/spec.md#scenario-valid-overrides-win-over-the-base-and-invalid-ones-never-reach-it
   def test_an_invalid_value_is_an_error_and_never_reaches_the_token_set
     d = draft("primary" => "red; } body { display:none", "radius" => "12px")
 
@@ -56,6 +60,7 @@ class CustomDraftTest < Minitest::Test
     assert_equal "", d.field_value("link")
   end
 
+  # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
   def test_every_hostile_value_in_every_token
     TokenSet::KINDS.each_key do |key|
       HOSTILE_VALUES.each do |value|
@@ -69,6 +74,7 @@ class CustomDraftTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
   def test_unknown_keys_and_wrong_shapes_are_ignored
     assert_empty draft("shadow" => "#fff", "evil } body {" => "#fff").overrides
     assert_empty CustomDraft.new(base:, name: "x", overrides: "primary=#fff").overrides
@@ -76,6 +82,7 @@ class CustomDraftTest < Minitest::Test
     assert_empty CustomDraft.new(base:, name: "x", overrides: [["primary", "#fff"]]).overrides
   end
 
+  # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
   def test_a_value_over_the_length_limit_is_an_error
     d = draft("font-family" => "Arial, " * 100)
 
@@ -83,6 +90,7 @@ class CustomDraftTest < Minitest::Test
     assert_operator d.field_value("font-family").length, :<=, CustomDraft::MAX_INPUT
   end
 
+  # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
   def test_the_name_is_required_and_cleaned
     assert_equal %w[name], draft({}, "").errors
     assert_equal %w[name], draft({}, nil).errors
@@ -91,6 +99,7 @@ class CustomDraftTest < Minitest::Test
     assert_equal base.name, draft({}, "").token_set.name
   end
 
+  # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
   def test_definition_is_what_the_store_keeps
     assert_equal({ "name" => "House style", "based_on" => "zuiddrecht", "overrides" => { "radius" => "12px" } },
                  draft("radius" => "12px").definition)
@@ -111,11 +120,13 @@ class CustomDraftTest < Minitest::Test
     Store.new(backend: @backend, catalogue:)
   end
 
+  # @spec openspec/specs/editor/spec.md#requirement-an-organisation-keeps-up-to-fifty-custom-design-systems-each-under-its-own-id
   def test_the_catalogue_cannot_take_the_custom_id
     assert_nil catalogue.find("custom")
     assert_equal 1, catalogue.skipped
   end
 
+  # @spec openspec/specs/editor/spec.md#scenario-each-new-custom-design-system-gets-its-own-id
   def test_save_and_activate_the_custom_set
     s = store
     assert s.save_custom(CustomDraft.new(base: catalogue.find("zuiddrecht"), name: "House style", overrides: { "primary" => "#aa0055" }))
@@ -128,6 +139,7 @@ class CustomDraftTest < Minitest::Test
     assert_equal "House style", s.active_token_set.name
   end
 
+  # @spec openspec/specs/editor/spec.md#requirement-an-organisation-keeps-up-to-fifty-custom-design-systems-each-under-its-own-id
   def test_an_invalid_draft_is_not_stored
     s = store
 
@@ -137,6 +149,7 @@ class CustomDraftTest < Minitest::Test
     assert_empty @backend.data
   end
 
+  # @spec openspec/specs/editor/spec.md#requirement-an-organisation-keeps-up-to-fifty-custom-design-systems-each-under-its-own-id
   def test_activate_custom_without_a_custom_set_does_nothing
     s = store("active_id" => "zuiddrecht")
 
@@ -144,6 +157,7 @@ class CustomDraftTest < Minitest::Test
     assert_equal "zuiddrecht", s.active_token_set.id
   end
 
+  # @spec openspec/specs/editor/spec.md#scenario-each-new-custom-design-system-gets-its-own-id
   def test_picking_a_catalogue_set_turns_the_custom_set_off_but_keeps_it
     s = store
     s.save_custom(CustomDraft.new(base: catalogue.default, name: "Mine", overrides: { "primary" => "#aa0055" }))
@@ -155,6 +169,7 @@ class CustomDraftTest < Minitest::Test
     assert_equal "Mine", s.custom_draft.name
   end
 
+  # @spec openspec/specs/editor/spec.md#scenario-each-new-custom-design-system-gets-its-own-id
   def test_delete_custom_falls_back_to_the_chosen_set
     s = store("active_id" => "zuiddrecht")
     s.save_custom(CustomDraft.new(base: catalogue.default, name: "Mine", overrides: {}))
@@ -165,6 +180,7 @@ class CustomDraftTest < Minitest::Test
     assert_equal "zuiddrecht", s.active_token_set.id
   end
 
+  # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
   def test_stored_overrides_are_checked_again_on_the_way_out
     s = store("use_custom" => true,
               "custom" => { "name" => "Tampered", "based_on" => "zuiddrecht",
@@ -174,6 +190,7 @@ class CustomDraftTest < Minitest::Test
     assert_equal "12px", s.active_token_set["radius"]
   end
 
+  # @spec openspec/specs/editor/spec.md#requirement-an-organisation-keeps-up-to-fifty-custom-design-systems-each-under-its-own-id
   def test_broken_stored_custom_sets_are_ignored
     [nil, "x", [], {}, { "name" => "x" }, { "name" => "x", "overrides" => "y" }, { "name" => "", "overrides" => {} },
      { "name" => 7, "overrides" => {} }].each do |custom|
@@ -184,6 +201,7 @@ class CustomDraftTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
   def test_a_custom_set_whose_base_left_the_catalogue_uses_the_default_as_base
     s = store("use_custom" => true, "custom" => { "name" => "Old", "based_on" => "gone", "overrides" => { "radius" => "12px" } })
 
@@ -197,6 +215,7 @@ class CustomDraftTest < Minitest::Test
     CustomDraft.new(base: catalogue.find("zuiddrecht"), name:, overrides:, id: s.next_custom_id)
   end
 
+  # @spec openspec/specs/editor/spec.md#scenario-each-new-custom-design-system-gets-its-own-id
   def test_each_new_custom_design_system_gets_its_own_id_and_none_replaces_another
     s = store
     first = new_draft(s, "First", { "primary" => "#aa0055" })
@@ -212,6 +231,7 @@ class CustomDraftTest < Minitest::Test
   end
 
   # First full test, finding 10: the picker's search never looked at custom design systems.
+  # @spec openspec/specs/editor/spec.md#requirement-an-organisation-keeps-up-to-fifty-custom-design-systems-each-under-its-own-id
   def test_a_search_finds_custom_design_systems_by_name_and_id_like_the_catalogue
     s = store
     assert s.save_custom(new_draft(s, "E2E House style"))
@@ -226,6 +246,7 @@ class CustomDraftTest < Minitest::Test
     assert_empty s.custom_drafts("<script>")
   end
 
+  # @spec openspec/specs/editor/spec.md#requirement-an-organisation-keeps-up-to-fifty-custom-design-systems-each-under-its-own-id
   def test_saving_under_an_existing_id_changes_that_one_only
     s = store
     s.save_custom(new_draft(s, "First", { "primary" => "#aa0055" }))
@@ -236,6 +257,7 @@ class CustomDraftTest < Minitest::Test
     assert_equal "#aa0055", s.custom_set("custom")["primary"]
   end
 
+  # @spec openspec/specs/editor/spec.md#requirement-an-organisation-keeps-up-to-fifty-custom-design-systems-each-under-its-own-id
   def test_activate_one_of_several_and_delete_it
     s = store("active_id" => "zuiddrecht")
     s.save_custom(new_draft(s, "First", { "primary" => "#aa0055" }))
@@ -253,6 +275,7 @@ class CustomDraftTest < Minitest::Test
     assert_equal "custom", s.next_custom_id, "a freed id is used again"
   end
 
+  # @spec openspec/specs/editor/spec.md#requirement-an-organisation-keeps-up-to-fifty-custom-design-systems-each-under-its-own-id
   def test_the_limit
     s = store
     Store::MAX_CUSTOMS.times { |i| assert s.save_custom(new_draft(s, "Set #{i}")) }
@@ -263,6 +286,7 @@ class CustomDraftTest < Minitest::Test
     assert_equal Store::MAX_CUSTOMS, s.custom_drafts.size
   end
 
+  # @spec openspec/specs/editor/spec.md#requirement-an-organisation-keeps-up-to-fifty-custom-design-systems-each-under-its-own-id
   def test_the_shape_of_the_version_with_one_custom_set_still_reads_and_moves_on_the_first_write
     s = store("use_custom" => true, "custom" => { "name" => "Old one", "based_on" => "zuiddrecht", "overrides" => { "radius" => "12px" } })
 
@@ -277,6 +301,7 @@ class CustomDraftTest < Minitest::Test
     assert_equal "custom", s.active_custom_id, "the old one stays active"
   end
 
+  # @spec openspec/specs/editor/spec.md#requirement-an-organisation-keeps-up-to-fifty-custom-design-systems-each-under-its-own-id
   def test_ids_from_outside_are_not_taken_as_they_are
     assert_equal "custom", CustomDraft.new(base:, name: "x", overrides: {}, id: "../../etc").id
     assert_equal "custom", CustomDraft.new(base:, name: "x", overrides: {}, id: "cunningham").id
@@ -290,6 +315,7 @@ class CustomDraftTest < Minitest::Test
     assert_nil s.activate(["custom-2"])
   end
 
+  # @spec openspec/specs/editor/spec.md#requirement-an-organisation-keeps-up-to-fifty-custom-design-systems-each-under-its-own-id
   def test_the_catalogue_cannot_take_any_custom_id
     c = Catalogue.from_document({ "version" => 1, "sets" => [{ "id" => "custom-2", "name" => "x", "tokens" => {} }, { "id" => "customer", "name" => "ok", "tokens" => {} }] })
 
@@ -298,6 +324,7 @@ class CustomDraftTest < Minitest::Test
 
   # --- an imported set keeps the logo of the set it came from ---
 
+  # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
   def test_a_draft_with_a_logo_reference_shows_that_logo_and_stores_it
     draft = CustomDraft.new(base: catalogue.default, name: "Moved", overrides: {}, logo: { "file" => "zuiddrecht.svg", "inverse_file" => "zuiddrecht-dark.svg" })
 
@@ -310,6 +337,7 @@ class CustomDraftTest < Minitest::Test
     assert_equal "zuiddrecht-dark.svg", s.custom_set("custom").logo_inverse_file
   end
 
+  # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
   def test_a_hostile_logo_reference_is_dropped_and_the_base_logo_stays
     draft = CustomDraft.new(base:, name: "Moved", overrides: {}, logo: { "file" => "../../etc/passwd", "inverse_file" => "https://evil.example/x.svg" })
 
@@ -318,6 +346,7 @@ class CustomDraftTest < Minitest::Test
     assert_nil CustomDraft.new(base:, name: "x", overrides: {}, logo: "zuiddrecht.svg").definition["logo"]
   end
 
+  # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
   def test_export_then_import_keeps_the_logo_reference
     require "open_project/thematiq/transfer"
     zuiddrecht = OpenProject::Thematiq::Catalogue.bundled.find("zuiddrecht")
@@ -335,6 +364,7 @@ class CustomDraftTest < Minitest::Test
                                        "dark" => { "tokens" => { "primary" => "#8fb8e6" } } })
   end
 
+  # @spec openspec/specs/editor/spec.md#scenario-a-dark-value-from-the-editor-is-kept-or-is-an-error-of-its-own
   def test_a_dark_value_from_the_editor_is_kept_and_reaches_the_dark_block
     d = CustomDraft.new(base: dark_base, name: "x", overrides: {}, dark: { "primary" => "#123456", "link" => "" },
                         dark_vocabulary: { "color-error" => "#ff8080" })
@@ -350,6 +380,7 @@ class CustomDraftTest < Minitest::Test
     assert_equal 2, d.changed_count, "a dark value counts as a value that differs"
   end
 
+  # @spec openspec/specs/editor/spec.md#scenario-a-dark-value-from-the-editor-is-kept-or-is-an-error-of-its-own
   def test_an_empty_dark_field_keeps_the_dark_value_of_the_base_and_nothing_is_derived
     d = CustomDraft.new(base: dark_base, name: "x", overrides: { "primary" => "#aa0000" }, dark: { "primary" => " " })
 
@@ -361,10 +392,12 @@ class CustomDraftTest < Minitest::Test
     assert_nil d.token_set.dark_tokens["link"]
   end
 
+  # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
   def test_a_dark_value_equal_to_the_base_is_not_an_override
     assert_empty CustomDraft.new(base: dark_base, name: "x", overrides: {}, dark: { "primary" => "#8FB8E6" }).dark
   end
 
+  # @spec openspec/specs/editor/spec.md#scenario-a-dark-value-from-the-editor-is-kept-or-is-an-error-of-its-own
   def test_a_bad_dark_value_is_an_error_of_its_own_and_comes_back_into_its_field
     HOSTILE_VALUES.grep(String).reject { |value| value.strip.empty? }.each do |value|
       d = CustomDraft.new(base: dark_base, name: "x", overrides: {}, dark: { "primary" => value }, dark_errors: true)
@@ -378,6 +411,7 @@ class CustomDraftTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
   def test_without_the_editor_a_bad_dark_value_is_left_out_as_before
     d = CustomDraft.new(base: dark_base, name: "x", overrides: {}, dark: { "primary" => "red; } body {" })
 
@@ -385,6 +419,7 @@ class CustomDraftTest < Minitest::Test
     assert_empty d.dark
   end
 
+  # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
   def test_the_dark_field_value
     d = CustomDraft.new(base: dark_base, name: "x", overrides: {}, dark: { "primary" => "#123456" })
 
@@ -393,6 +428,7 @@ class CustomDraftTest < Minitest::Test
   end
   # --- the primary lock ---
 
+  # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
   def test_the_lock_puts_the_main_button_on_the_primary_colour_and_keeps_the_typed_action
     d = CustomDraft.new(base:, name: "x", overrides: { "primary" => "#aa0055", "action" => "#00aa55" }, lock_primary: true)
 
@@ -404,6 +440,7 @@ class CustomDraftTest < Minitest::Test
     assert_equal "#00aa55", CustomDraft.new(base:, name: "x", overrides: { "action" => "#00aa55" }).token_set["action"]
   end
 
+  # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
   def test_the_lock_survives_the_store_and_only_true_turns_it_on
     s = store
     assert s.save_custom(CustomDraft.new(base: s.catalogue.default, name: "Locked", overrides: { "primary" => "#aa0055" }, lock_primary: true))

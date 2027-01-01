@@ -11,11 +11,13 @@ module OpenProject
     class Preview
       NEUTRAL = Tokens::Defaults::TOKENS
 
+      # @spec openspec/specs/editor/spec.md#requirement-the-preview-draws-every-design-system-from-validated-values-only
       def initialize(token_set)
         @token_set = token_set
       end
 
       # The small picture in the list of design systems.
+      # @spec openspec/specs/editor/spec.md#requirement-the-preview-draws-every-design-system-from-validated-values-only
       def thumbnail
         {
           frame: css("background" => "#ffffff", "border" => "1px solid #{value('line')}", "border-radius" => value("radius-lg")),
@@ -37,12 +39,14 @@ module OpenProject
       # The larger picture of the shared shell in the editor: one custom property per token, and the
       # colours the plugin works out itself. The static CSS of the picture reads them, and the script of
       # the editor writes the same properties while an administrator types. One style attribute, no rules.
+      # @spec openspec/specs/editor/spec.md#requirement-the-preview-draws-every-design-system-from-validated-values-only
       def shell_variables
         css(shell_variable_map)
       end
 
       # The same properties as a hash, for the script: it writes the instance's values on the top bar and the menu
       # of the picture when the editor shows a module's design system, which reaches the content area only.
+      # @spec openspec/specs/editor/spec.md#requirement-the-preview-draws-every-design-system-from-validated-values-only
       def shell_variable_map
         values = Tokens::TokenSet::ALL_KINDS.each_key.to_h { |key| ["#{PREFIX}#{key}", value(key)] }
         derived.each { |name, colour| values["#{PREFIX}#{name}"] = colour }
@@ -54,6 +58,7 @@ module OpenProject
       #   on-action    the text on the main button
       #   on-menu      the text on the main menu: the ink on a white menu
       #   on-selected  the text on the selected menu item
+      # @spec openspec/specs/editor/spec.md#requirement-the-preview-draws-every-design-system-from-validated-values-only
       def derived
         { "on-primary" => on("primary"),
           "on-action" => on("action"),
@@ -65,15 +70,18 @@ module OpenProject
       CHECKERBOARD = "repeating-conic-gradient(#c8c8c8 0% 25%, #ffffff 0% 50%) 0 0 / 10px 10px"
 
       # A square in one colour over a checkerboard, next to a colour field.
+      # @spec openspec/specs/editor/spec.md#requirement-the-preview-draws-every-design-system-from-validated-values-only
       def swatch(key)
         swatch_of(value(key))
       end
 
       # The square next to a dark field: the set's dark value, or the bare checkerboard when it has none.
+      # @spec openspec/specs/editor/spec.md#requirement-the-preview-draws-every-design-system-from-validated-values-only
       def dark_swatch(key)
         swatch_of(@token_set.dark_tokens[key] || @token_set.dark_vocabulary[key])
       end
 
+      # @spec openspec/specs/editor/spec.md#requirement-the-preview-draws-every-design-system-from-validated-values-only
       def swatch_of(colour)
         layers = colour ? "linear-gradient(#{colour}, #{colour}), #{CHECKERBOARD}" : CHECKERBOARD
         css("background" => layers, "border" => "1px solid #{value('field')}")
@@ -82,16 +90,19 @@ module OpenProject
       private
 
       # The text colour on one of the set's colours, as the page will have it.
+      # @spec openspec/specs/editor/spec.md#requirement-the-preview-draws-every-design-system-from-validated-values-only
       def on(role)
         Contrast.best_on(value(role), ["#ffffff", value("ink"), "#1b1c1d"])
       end
 
       # An optional role, such as "menu", has no last resort value. A set without it shows white,
       # which is what the page does. Without this the editor failed for every set that has no menu role.
+      # @spec openspec/specs/editor/spec.md#requirement-the-preview-draws-every-design-system-from-validated-values-only
       def value(key)
         @token_set[key] || NEUTRAL.fetch(key, "#ffffff")
       end
 
+      # @spec openspec/specs/editor/spec.md#requirement-the-preview-draws-every-design-system-from-validated-values-only
       def css(declarations)
         declarations.map { |property, value| "#{property}: #{value}" }.join("; ")
       end

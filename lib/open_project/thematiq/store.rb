@@ -457,6 +457,7 @@ module OpenProject
       MAX_CUSTOMS = 50
 
       # The id of the custom design system in use, or nil.
+      # @spec openspec/specs/editor/spec.md#requirement-an-organisation-keeps-up-to-fifty-custom-design-systems-each-under-its-own-id
       def active_custom_id
         id = data["active_custom"]
         id = CustomDraft::ID if id.nil? && data["use_custom"] == true # the shape of the version with one custom set
@@ -469,6 +470,7 @@ module OpenProject
 
       # Every stored custom design system as a draft, by name. Each is checked again on the way out.
       # With a query, only those whose name or id matches it, the way the catalogue is searched.
+      # @spec openspec/specs/editor/spec.md#requirement-an-organisation-keeps-up-to-fifty-custom-design-systems-each-under-its-own-id
       def custom_drafts(query = nil)
         custom_definitions.keys.filter_map { |id| custom_draft(id) }
                           .select { |draft| Catalogue.match?(query, draft.name, draft.id) }
@@ -476,6 +478,7 @@ module OpenProject
       end
 
       # One stored custom design system as a draft. nil when there is none with that id.
+      # @spec openspec/specs/editor/spec.md#requirement-an-organisation-keeps-up-to-fifty-custom-design-systems-each-under-its-own-id
       def custom_draft(id = CustomDraft::ID)
         stored = custom_definitions[id]
         return nil unless stored.is_a?(Hash) && stored["overrides"].is_a?(Hash)
@@ -487,11 +490,13 @@ module OpenProject
         draft.name ? draft : nil
       end
 
+      # @spec openspec/specs/editor/spec.md#requirement-an-organisation-keeps-up-to-fifty-custom-design-systems-each-under-its-own-id
       def custom_set(id = CustomDraft::ID)
         id.is_a?(String) ? custom_draft(id)&.token_set : nil
       end
 
       # The id a new custom design system gets: the first one that is free.
+      # @spec openspec/specs/editor/spec.md#requirement-an-organisation-keeps-up-to-fifty-custom-design-systems-each-under-its-own-id
       def next_custom_id
         taken = custom_definitions.keys
         ([CustomDraft::ID] + (2..MAX_CUSTOMS).map { |number| "#{CustomDraft::ID}-#{number}" }).find { |id| !taken.include?(id) }
@@ -499,6 +504,7 @@ module OpenProject
 
       # Stores a valid draft under its id. Returns false and stores nothing when the draft has errors,
       # or when it is a new one and the limit is reached.
+      # @spec openspec/specs/editor/spec.md#requirement-an-organisation-keeps-up-to-fifty-custom-design-systems-each-under-its-own-id
       def save_custom(draft)
         definitions = custom_definitions
         return false unless draft.valid?
@@ -508,6 +514,7 @@ module OpenProject
         true
       end
 
+      # @spec openspec/specs/editor/spec.md#requirement-an-organisation-keeps-up-to-fifty-custom-design-systems-each-under-its-own-id
       def delete_custom(id = CustomDraft::ID)
         changes = { "customs" => custom_definitions.except(id), "custom" => nil }
         changes.merge!("active_custom" => nil, "use_custom" => false) if active_custom_id == id
@@ -827,6 +834,7 @@ module OpenProject
 
       # id => stored definition. Reads the shape of the version with one custom set as well:
       # that one set becomes "custom". Ids that do not look like a custom id are left out.
+      # @spec openspec/specs/editor/spec.md#requirement-an-organisation-keeps-up-to-fifty-custom-design-systems-each-under-its-own-id
       def custom_definitions
         stored = data["customs"].is_a?(Hash) ? data["customs"] : {}
         stored = { CustomDraft::ID => data["custom"] }.merge(stored) if data["custom"].is_a?(Hash)

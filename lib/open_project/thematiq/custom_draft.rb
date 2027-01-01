@@ -7,6 +7,7 @@ module OpenProject
     # What an admin typed in the editor: a name, a base design system and some overrides.
     # It sorts the typed values into valid overrides and errors, and builds the token set they give.
     # Nothing is stored here. The preview and the save both go through this class.
+    # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
     class CustomDraft
       # The id of the first custom design system. Later ones are custom-2, custom-3 and so on.
       ID = "custom"
@@ -34,6 +35,7 @@ module OpenProject
       # take primary and primary-deep, whatever they hold, and the stored overrides of the two are kept for when it is off.
       # documentation_url: the address of the design system's own documentation, http or https. Empty is none; anything
       # else that is not such an address is an error under "documentation_url".
+      # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
       def initialize(base:, name:, overrides:, id: ID, logo: nil, dark: nil, vocabulary: nil, dark_vocabulary: nil, dark_errors: false,
                      lock_primary: false, documentation_url: nil)
         @base = base
@@ -57,10 +59,12 @@ module OpenProject
         @errors.freeze
       end
 
+      # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
       def name
         Tokens::Validator.label(@raw_name, max: 80)
       end
 
+      # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
       def lock_primary?
         @lock_primary
       end
@@ -69,6 +73,7 @@ module OpenProject
       attr_reader :documentation_url
 
       # What goes back into the documentation field: the address, or the refused text so it can be corrected.
+      # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
       def documentation_field_value
         documentation_url || (error?("documentation_url") ? @raw_documentation_url.to_s[0, 500] : "")
       end
@@ -82,20 +87,24 @@ module OpenProject
       attr_reader :vocabulary
 
       # How many values differ from the base, roles and vocabulary together, light and dark.
+      # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
       def changed_count
         overrides.size + vocabulary.size + dark.size + dark_vocabulary.size
       end
 
+      # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
       def valid?
         errors.empty?
       end
 
+      # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
       def error?(key)
         errors.include?(key)
       end
 
       # What goes back into the field: the cleaned override, or the refused text so it can be corrected.
       # A refused value is only ever shown as escaped text in an input. It never reaches CSS.
+      # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
       def field_value(key)
         return overrides[key] if overrides.key?(key)
         return vocabulary[key] if vocabulary.key?(key)
@@ -103,16 +112,19 @@ module OpenProject
         error?(key) ? @raw[key].to_s[0, MAX_INPUT] : ""
       end
 
+      # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
       def overridden?(key)
         overrides.key?(key) || vocabulary.key?(key)
       end
 
       # True when the key has a dark value of its own in this draft.
+      # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
       def dark_overridden?(key)
         dark.key?(key) || dark_vocabulary.key?(key)
       end
 
       # What goes back into a dark field, like #field_value.
+      # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
       def dark_field_value(key)
         return dark[key] if dark.key?(key)
         return dark_vocabulary[key] if dark_vocabulary.key?(key)
@@ -121,17 +133,20 @@ module OpenProject
       end
 
       # The dark value of the base for a key, or nil when the base has none and OpenProject's own stays.
+      # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
       def base_dark(key)
         base.dark_tokens[key] || base.dark_vocabulary[key]
       end
 
       # The error name of a dark value.
+      # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
       def self.dark_error(key)
         "dark.#{key}"
       end
 
       # The design system these overrides give. Invalid values are left out, so this is always safe to draw.
       # It keeps the logo of its base.
+      # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
       def token_set
         Tokens::TokenSet.new(id:, name: name || base.name, tokens: locked(resolved(overrides)), base: base.tokens,
                              dark: { "tokens" => base.dark_tokens.merge(dark), "vocabulary" => base.dark_vocabulary.merge(dark_vocabulary) },
@@ -143,6 +158,7 @@ module OpenProject
       end
 
       # The shape the store keeps.
+      # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
       def definition
         definition = { "name" => name, "based_on" => base.id, "overrides" => overrides.dup }
         definition["logo"] = { "file" => logo_file, "inverse_file" => logo_inverse_file } if logo_file
@@ -155,10 +171,12 @@ module OpenProject
       end
 
       # The file names of the logo this draft brought along, checked like any other file reference.
+      # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
       def logo_file
         Tokens::Validator.file_name(@logo["file"])
       end
 
+      # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
       def logo_inverse_file
         Tokens::Validator.file_name(@logo["inverse_file"])
       end
@@ -173,10 +191,12 @@ module OpenProject
 
       # The values with every reference followed to a value, through this draft's own values and its base's.
       # A reference that leads nowhere or in a circle was refused in #clean, so this always ends.
+      # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
       def resolved(values)
         values.transform_values { |value| follow(value) }.compact
       end
 
+      # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
       def follow(value, hops = 0)
         match = REFERENCE.match(value.to_s)
         return value unless match
@@ -187,6 +207,7 @@ module OpenProject
       end
 
       # The overrides with the main button on the primary colour, when the lock is on.
+      # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
       def locked(values)
         return values unless lock_primary?
 
@@ -194,6 +215,7 @@ module OpenProject
       end
 
       # Every value this draft gives, cleaned or a reference, by key: what a reference is followed through.
+      # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
       def reference_targets
         all = Tokens::TokenSet::ALL_KINDS.merge(Tokens::Vocabulary::KINDS)
         all.each_with_object({}) do |(key, kind), result|
@@ -205,6 +227,7 @@ module OpenProject
       end
 
       # A reference names another key of the same kind, and following it ends in a value within MAX_HOPS steps.
+      # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
       def reference_ok?(key, kind, reference)
         all = Tokens::TokenSet::ALL_KINDS.merge(Tokens::Vocabulary::KINDS)
         seen = [key]
@@ -221,6 +244,7 @@ module OpenProject
         false
       end
 
+      # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
       def clean_dark(raw)
         return {}.freeze unless raw.is_a?(Hash)
 
@@ -230,6 +254,7 @@ module OpenProject
         end.freeze
       end
 
+      # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
       def clean_dark_vocabulary(raw)
         return {}.freeze unless raw.is_a?(Hash)
 
@@ -240,6 +265,7 @@ module OpenProject
       end
 
       # A dark value: nil for an empty one, the cleaned value, or nil with an error for one that fails.
+      # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
       def clean_dark_value(given, key, kind)
         return nil if given.nil? || (given.is_a?(String) && given.strip.empty?)
 
@@ -251,6 +277,7 @@ module OpenProject
         value
       end
 
+      # @spec openspec/specs/editor/spec.md#requirement-a-custom-design-system-is-a-base-with-checked-overrides
       def clean(kinds)
         @raw_values ||= reference_targets
         kinds.each_with_object({}) do |(key, kind), result|

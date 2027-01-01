@@ -11,6 +11,7 @@ module OpenProject
     # The groups follow the four tabs of thematiq's token editor: branding, content area, buttons and
     # typography. A new group is one more entry in GROUPS with its text in en.yml. Nothing else changes.
     # The vocabulary adds a group per part of thematiq's full vocabulary, by VOCABULARY_RULES.
+    # @spec openspec/specs/editor/spec.md#requirement-the-editor-groups-every-token-once-and-shows-the-checks-next-to-their-colours
     module Editor
       # vocabulary: true for a group of thematiq's full vocabulary. Those start closed, under "More values".
       Group = Struct.new(:id, :keys, :vocabulary, keyword_init: true)
@@ -33,6 +34,7 @@ module OpenProject
         ["website", /\A(?:login-|component-login-|hero-|website-)/]
       ].freeze
 
+      # @spec openspec/specs/editor/spec.md#requirement-the-editor-groups-every-token-once-and-shows-the-checks-next-to-their-colours
       def self.vocabulary_group_of(key)
         VOCABULARY_RULES.find { |_id, pattern| pattern.match?(key) }&.first
       end
@@ -76,25 +78,30 @@ module OpenProject
 
       module_function
 
+      # @spec openspec/specs/editor/spec.md#requirement-the-editor-groups-every-token-once-and-shows-the-checks-next-to-their-colours
       def groups
         GROUPS
       end
 
+      # @spec openspec/specs/editor/spec.md#requirement-the-editor-groups-every-token-once-and-shows-the-checks-next-to-their-colours
       def group(id)
         GROUPS.find { |group| group.id == id }
       end
 
       # The keys of one group, or none for an id that is not a group. Never a key from outside.
+      # @spec openspec/specs/editor/spec.md#requirement-the-editor-groups-every-token-once-and-shows-the-checks-next-to-their-colours
       def keys_of(id)
         group(id.to_s)&.keys || []
       end
 
+      # @spec openspec/specs/editor/spec.md#requirement-the-editor-groups-every-token-once-and-shows-the-checks-next-to-their-colours
       def checks_for(key)
         CHECKS.select { |check| check.tokens.include?(key) }
       end
 
       # The ratio of one check for a token set. nil when it cannot be measured, or does not apply:
       # the menu check only counts for a set that has a menu colour.
+      # @spec openspec/specs/editor/spec.md#requirement-the-editor-groups-every-token-once-and-shows-the-checks-next-to-their-colours
       def ratio(check, token_set)
         return nil if check.id == "text-on-menu" && token_set["menu"].nil?
 
@@ -102,6 +109,7 @@ module OpenProject
       end
 
       # "pass", "fail" or "unknown". Unknown is never shown as fine.
+      # @spec openspec/specs/editor/spec.md#requirement-the-editor-groups-every-token-once-and-shows-the-checks-next-to-their-colours
       def verdict(ratio)
         return "unknown" if ratio.nil?
 
@@ -110,6 +118,7 @@ module OpenProject
 
       # What the script needs: the kinds, the checks and the named colours the validator accepts.
       # All of it is the plugin's own data. Nothing an administrator typed is in here.
+      # @spec openspec/specs/editor/spec.md#requirement-the-editor-groups-every-token-once-and-shows-the-checks-next-to-their-colours
       def script_data
         { "kinds" => KINDS.transform_values(&:to_s),
           "preview" => Tokens::TokenSet::ALL_KINDS.keys,
@@ -119,11 +128,13 @@ module OpenProject
       end
 
       # The script of the live preview. It is inlined with OpenProject's nonce, like the project menu's.
+      # @spec openspec/specs/editor/spec.md#requirement-the-editor-groups-every-token-once-and-shows-the-checks-next-to-their-colours
       def script
         @script ||= File.read(SCRIPT_PATH)
       end
 
       # The script of the apply dialog: the boxes repaint the picture, and Apply repaints the page without a reload.
+      # @spec openspec/specs/editor/spec.md#requirement-the-editor-groups-every-token-once-and-shows-the-checks-next-to-their-colours
       def compare_script
         @compare_script ||= File.read(COMPARE_SCRIPT_PATH)
       end
