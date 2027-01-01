@@ -306,6 +306,7 @@ module Thematiq
     end
 
     # Design systems per project and module: whether projects may choose, from which, and one per module.
+    # @spec openspec/specs/scopes/spec.md#requirement-projects-choose-only-when-allowed-from-the-allowed-list
     def update_scopes
       return refuse_scopes("not_ready") unless Thematiq::Scope.ready?
 
@@ -563,6 +564,7 @@ module Thematiq
     end
 
     # A design system per group, in priority order: the rows of the form, top first.
+    # @spec openspec/specs/scopes/spec.md#requirement-a-groups-design-system-takes-the-instances-place-for-its-members
     def update_groups
       rows = Array(params[:groups]).first(OpenProject::Thematiq::Store::MAX_GROUP_CHOICES + 1).map do |row|
         row.respond_to?(:permit) ? row.permit(:group_id, :design_system_id).to_h.values_at("group_id", "design_system_id") : []

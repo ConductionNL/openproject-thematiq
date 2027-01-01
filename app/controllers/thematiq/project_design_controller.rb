@@ -6,6 +6,7 @@ module Thematiq
   # An instance admin may always open it and choose any design system. A project admin needs the permission
   # "Choose design system" in the project, and the instance admin must have let projects choose. A project admin
   # picks from the list the instance admin allows; a project admin never authors a design system.
+  # @spec openspec/specs/scopes/spec.md#requirement-projects-choose-only-when-allowed-from-the-allowed-list
   class ProjectDesignController < ApplicationController
     before_action :find_project_by_project_id
     before_action :authorize
@@ -14,9 +15,11 @@ module Thematiq
 
     menu_item :settings_thematiq_design
 
+    # @spec openspec/specs/scopes/spec.md#requirement-projects-choose-only-when-allowed-from-the-allowed-list
     def show; end
 
     # One form: the project's own choice and one per module. An empty value inherits.
+    # @spec openspec/specs/scopes/spec.md#requirement-projects-choose-only-when-allowed-from-the-allowed-list
     def update
       # A locked project: only an instance admin changes it, and only an instance admin locks or unlocks.
       return render_403 if @store.locked?(@project.identifier) && !User.current.admin?
@@ -41,6 +44,7 @@ module Thematiq
 
     private
 
+    # @spec openspec/specs/scopes/spec.md#requirement-projects-choose-only-when-allowed-from-the-allowed-list
     def save(chosen)
       Scope.transaction do
         chosen.each do |module_name, id|
@@ -50,10 +54,12 @@ module Thematiq
       end
     end
 
+    # @spec openspec/specs/scopes/spec.md#requirement-projects-choose-only-when-allowed-from-the-allowed-list
     def require_projects_may_choose
       render_403 unless User.current.admin? || OpenProject::Thematiq::Store.new.projects_may_choose?
     end
 
+    # @spec openspec/specs/scopes/spec.md#requirement-projects-choose-only-when-allowed-from-the-allowed-list
     def load_state
       @store = OpenProject::Thematiq::Store.new
       @sets = User.current.admin? ? @store.all_sets : @store.sets_for_projects

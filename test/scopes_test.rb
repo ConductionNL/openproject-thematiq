@@ -24,6 +24,7 @@ class ScopesTest < Minitest::Test
     Row.new(project_id: 1, module_name: "", design_system_id: "grandparent")
   ].freeze
 
+  # @spec openspec/specs/scopes/spec.md#scenario-the-order-of-winning-for-the-content
   def test_the_order_of_winning_for_the_content
     chain = [3, 2, 1]
 
@@ -36,6 +37,7 @@ class ScopesTest < Minitest::Test
     assert_equal :instance, resolve([], chain, "meetings").content.last.kind
   end
 
+  # @spec openspec/specs/scopes/spec.md#scenario-a-module-choice-splits-the-page-from-its-content
   def test_the_whole_page_follows_the_project_and_its_parents_never_a_module
     chain = [3, 2, 1]
 
@@ -44,6 +46,7 @@ class ScopesTest < Minitest::Test
     assert_nil resolve(ALL.values_at(0, 2), chain, "meetings").page.first, "a module choice is the content's only"
   end
 
+  # @spec openspec/specs/scopes/spec.md#scenario-a-module-choice-splits-the-page-from-its-content
   def test_a_module_choice_splits_the_page_from_its_content
     resolution = resolve(ALL.values_at(2, 3), [3, 2, 1], "meetings")
 
@@ -53,12 +56,14 @@ class ScopesTest < Minitest::Test
     refute resolve(ALL, [3, 2, 1], "work_packages").split?
   end
 
+  # @spec openspec/specs/scopes/spec.md#requirement-the-most-specific-choice-wins-and-a-modules-choice-reaches-the-content-only
   def test_outside_a_project_only_a_module_and_the_instance_count
     assert_equal "module", resolve(ALL, [], "meetings").content.first
     assert_nil resolve(ALL, [], "meetings").page.first
     assert_nil resolve(ALL, [], nil).content.first
   end
 
+  # @spec openspec/specs/scopes/spec.md#requirement-the-most-specific-choice-wins-and-a-modules-choice-reaches-the-content-only
   def test_a_subproject_inherits_from_the_start
     resolution = resolve([row(1, "", "programme")], [7, 4, 1])
 
@@ -67,18 +72,21 @@ class ScopesTest < Minitest::Test
     assert_equal 1, resolution.page.last.project_id
   end
 
+  # @spec openspec/specs/scopes/spec.md#scenario-a-choice-that-is-gone-is-passed-over
   def test_a_row_naming_a_design_system_that_is_gone_is_passed_over
     resolution = resolve([row(3, "", "deleted"), row(2, "", "parent")], [3, 2]) { |id| id != "deleted" }
 
     assert_equal "parent", resolution.page.first
   end
 
+  # @spec openspec/specs/scopes/spec.md#requirement-the-most-specific-choice-wins-and-a-modules-choice-reaches-the-content-only
   def test_the_source_says_where_the_choice_came_from
     assert_equal :module_in_project, resolve(ALL, [3, 2, 1], "meetings").content.last.kind
     assert_equal :module, resolve(ALL[2..], [3, 2, 1], "meetings").content.last.kind
     assert_equal "meetings", resolve(ALL[2..], [3, 2, 1], "meetings").content.last.module_name
   end
 
+  # @spec openspec/specs/scopes/spec.md#scenario-the-module-comes-from-the-menu-item
   def test_the_module_of_a_page_comes_from_its_menu_item
     assert_equal "work_packages", Scopes.module_of(:work_packages)
     assert_equal "work_packages", Scopes.module_of("work_packages_query_select")
@@ -95,6 +103,7 @@ class ScopeRulesStoreTest < Minitest::Test
     OpenProject::Thematiq::Store.new(backend: MemoryBackend.new(data))
   end
 
+  # @spec openspec/specs/scopes/spec.md#scenario-the-rules-are-stored-and-the-list-limits-the-choice
   def test_projects_may_not_choose_by_default_and_may_choose_every_set_when_the_list_is_empty
     s = store
 
@@ -103,6 +112,7 @@ class ScopeRulesStoreTest < Minitest::Test
     assert_equal s.all_sets.map(&:id), s.sets_for_projects.map(&:id)
   end
 
+  # @spec openspec/specs/scopes/spec.md#scenario-the-rules-are-stored-and-the-list-limits-the-choice
   def test_the_rules_are_stored_and_the_list_limits_the_choice
     s = store
 
@@ -112,6 +122,7 @@ class ScopeRulesStoreTest < Minitest::Test
     assert_equal %w[cunningham zuiddrecht], s.sets_for_projects.map(&:id).sort
   end
 
+  # @spec openspec/specs/scopes/spec.md#scenario-the-rules-are-stored-and-the-list-limits-the-choice
   def test_an_unknown_design_system_refuses_the_rules
     s = store
 
@@ -120,6 +131,7 @@ class ScopeRulesStoreTest < Minitest::Test
     refute s.save_project_rules(allow: true, choices: ["<script>"])
   end
 
+  # @spec openspec/specs/scopes/spec.md#requirement-projects-choose-only-when-allowed-from-the-allowed-list
   def test_find_set_finds_a_custom_or_a_catalogue_set_and_nothing_else
     s = store
 
@@ -134,6 +146,7 @@ end
 class ContentLayerTest < Minitest::Test
   Generator = OpenProject::Thematiq::Variables::Generator
 
+  # @spec openspec/specs/scopes/spec.md#scenario-the-content-variant-sits-on-the-content-element
   def test_every_block_of_the_content_variant_sits_on_the_content_element
     token_set = OpenProject::Thematiq::Catalogue.bundled.find("zuiddrecht")
     css = Generator.new(token_set, content: true).css
@@ -145,6 +158,7 @@ class ContentLayerTest < Minitest::Test
     assert_includes css, "--thematiq-primary: #3669a5;"
   end
 
+  # @spec openspec/specs/scopes/spec.md#scenario-the-content-variant-sits-on-the-content-element
   def test_the_content_variant_has_no_menu_block
     token_set = OpenProject::Thematiq::Tokens::TokenSet.from_set({ "id" => "m", "name" => "M", "tokens" => { "menu" => "#102030" } })
 
@@ -152,6 +166,7 @@ class ContentLayerTest < Minitest::Test
     refute_includes Generator.new(token_set, content: true).css, "#main-menu"
   end
 
+  # @spec openspec/specs/scopes/spec.md#scenario-the-content-variant-sits-on-the-content-element
   def test_the_page_variant_is_unchanged
     token_set = OpenProject::Thematiq::Catalogue.bundled.find("zuiddrecht")
 

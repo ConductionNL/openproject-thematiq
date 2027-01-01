@@ -172,6 +172,7 @@ module OpenProject
 
       MAX_GROUP_CHOICES = 100
 
+      # @spec openspec/specs/scopes/spec.md#requirement-a-groups-design-system-takes-the-instances-place-for-its-members
       def group_choices
         stored = data["group_choices"]
         return [] unless stored.is_a?(Array)
@@ -183,6 +184,7 @@ module OpenProject
 
       # rows: [[group id, design system id]] in priority order; an empty design system leaves the group out.
       # false: an unknown design system or too many rows; nothing is stored.
+      # @spec openspec/specs/scopes/spec.md#requirement-a-groups-design-system-takes-the-instances-place-for-its-members
       def save_group_choices(rows)
         cleaned = []
         Array(rows).each do |group_id, design_system_id|
@@ -335,15 +337,18 @@ module OpenProject
 
       # --- locks: a project's design system that its project admins cannot change ---
 
+      # @spec openspec/specs/scopes/spec.md#requirement-projects-choose-only-when-allowed-from-the-allowed-list
       def locked_projects
         stored = data["locked_projects"]
         stored.is_a?(Array) ? stored.grep(String).select { |identifier| identifier.match?(/\A[a-z0-9][a-z0-9_-]{0,99}\z/) } : []
       end
 
+      # @spec openspec/specs/scopes/spec.md#requirement-projects-choose-only-when-allowed-from-the-allowed-list
       def locked?(identifier)
         locked_projects.include?(identifier.to_s)
       end
 
+      # @spec openspec/specs/scopes/spec.md#requirement-projects-choose-only-when-allowed-from-the-allowed-list
       def lock_project(identifier, locked)
         identifier = identifier.to_s
         return false unless identifier.match?(/\A[a-z0-9][a-z0-9_-]{0,99}\z/)
@@ -370,6 +375,7 @@ module OpenProject
       end
 
       # A design system by id: a custom one or one of the catalogue. nil for an unknown or empty id.
+      # @spec openspec/specs/scopes/spec.md#requirement-projects-choose-only-when-allowed-from-the-allowed-list
       def find_set(id)
         return nil unless id.is_a?(String) && !id.empty?
 
@@ -377,6 +383,7 @@ module OpenProject
       end
 
       # Every design system there is, custom ones first.
+      # @spec openspec/specs/scopes/spec.md#requirement-projects-choose-only-when-allowed-from-the-allowed-list
       def all_sets
         custom_drafts.map(&:token_set) + catalogue.sets
       end
@@ -389,23 +396,27 @@ module OpenProject
       PROJECTS_MAY_CHOOSE_KEY = "projects_may_choose"
       PROJECT_CHOICES_KEY = "project_choices"
 
+      # @spec openspec/specs/scopes/spec.md#requirement-projects-choose-only-when-allowed-from-the-allowed-list
       def projects_may_choose?
         data[PROJECTS_MAY_CHOOSE_KEY] == true
       end
 
       # The ids an instance admin allowed projects to choose from. Empty means every design system.
+      # @spec openspec/specs/scopes/spec.md#requirement-projects-choose-only-when-allowed-from-the-allowed-list
       def project_choices
         stored = data[PROJECT_CHOICES_KEY]
         stored.is_a?(Array) ? stored.grep(String).select { |id| find_set(id) } : []
       end
 
       # What a project admin may pick from.
+      # @spec openspec/specs/scopes/spec.md#requirement-projects-choose-only-when-allowed-from-the-allowed-list
       def sets_for_projects
         allowed = project_choices
         allowed.empty? ? all_sets : all_sets.select { |token_set| allowed.include?(token_set.id) }
       end
 
       # Stores the rules. Only ids of design systems there are count. Returns false and stores nothing otherwise.
+      # @spec openspec/specs/scopes/spec.md#requirement-projects-choose-only-when-allowed-from-the-allowed-list
       def save_project_rules(allow:, choices:)
         ids = Array(choices).map(&:to_s).reject(&:empty?).uniq
         return false if ids.size > 200 || ids.any? { |id| find_set(id).nil? }

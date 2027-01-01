@@ -17,6 +17,7 @@ module OpenProject
     # A module choice reaches the content area only: a module is a view inside a place, not a place. So a page
     # has two answers: the design system of the whole page (top bar, logo, menu: rows 2, 4, 5) and the one of
     # its content (all five rows). Most pages give the same answer twice.
+    # @spec openspec/specs/scopes/spec.md#requirement-the-most-specific-choice-wins-and-a-modules-choice-reaches-the-content-only
     module Scopes
       # The modules a choice can name, and the menu items of OpenProject 17.9.1 that belong to each.
       # A menu item that starts with "wiki-" is a wiki.
@@ -44,6 +45,7 @@ module OpenProject
 
       # page and content: [design system id, Source]. The id is nil for the instance's own choice.
       Resolution = Struct.new(:page, :content, keyword_init: true) do
+        # @spec openspec/specs/scopes/spec.md#requirement-the-most-specific-choice-wins-and-a-modules-choice-reaches-the-content-only
         def split?
           page.first != content.first
         end
@@ -54,6 +56,7 @@ module OpenProject
       module_function
 
       # The module of a page, from the name of its current menu item. nil for a page of no module.
+      # @spec openspec/specs/scopes/spec.md#requirement-the-most-specific-choice-wins-and-a-modules-choice-reaches-the-content-only
       def module_of(menu_item)
         name = menu_item.to_s
         return "wiki" if name.start_with?("wiki-")
@@ -64,6 +67,7 @@ module OpenProject
       # rows: every Row. chain: the page's project and its ancestors as ids, nearest first, or [] outside a project.
       # usable: a block that says whether a design system id still exists. A row naming one that does not is passed
       # over, as if it were not there.
+      # @spec openspec/specs/scopes/spec.md#requirement-the-most-specific-choice-wins-and-a-modules-choice-reaches-the-content-only
       def resolve(rows:, chain:, module_name:, &usable)
         usable ||= ->(_id) { true }
         rows = rows.select { |row| usable.call(row.design_system_id) }
@@ -85,6 +89,7 @@ module OpenProject
         Resolution.new(page: winner(page_candidates), content: winner(content_candidates))
       end
 
+      # @spec openspec/specs/scopes/spec.md#requirement-the-most-specific-choice-wins-and-a-modules-choice-reaches-the-content-only
       def winner(candidates)
         row, source = candidates.find { |candidate, _source| candidate }
         row ? [row.design_system_id, source] : [nil, INSTANCE]

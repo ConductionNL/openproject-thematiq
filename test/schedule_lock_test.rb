@@ -45,6 +45,7 @@ class ScheduleLockTest < Minitest::Test
     assert_empty store.planned_switches
   end
 
+  # @spec openspec/specs/scopes/spec.md#scenario-a-project-is-locked-and-unlocked
   def test_locks
     assert store.lock_project("demo-project", true)
     assert store.locked?("demo-project")

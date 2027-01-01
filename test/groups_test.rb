@@ -23,6 +23,7 @@ class GroupsTest < Minitest::Test
     yield user
   end
 
+  # @spec openspec/specs/scopes/spec.md#scenario-the-first-group-of-a-person-decides
   def test_the_first_group_of_a_person_decides
     assert store.save_group_choices([["7", "zuiddrecht"], ["9", "amsterdam"], ["", ""]])
     with_user(Person.new(true, [9, 7])) { |user| assert_equal "zuiddrecht", PageScope.group_set(store, user).id }
@@ -31,6 +32,7 @@ class GroupsTest < Minitest::Test
     with_user(Person.new(false, [7])) { |user| assert_nil PageScope.group_set(store, user), "the sign-in page has no person" }
   end
 
+  # @spec openspec/specs/scopes/spec.md#requirement-a-groups-design-system-takes-the-instances-place-for-its-members
   def test_the_rules
     refute store.save_group_choices([["7", "nope"]])
     refute store.save_group_choices([["x; drop", "zuiddrecht"]])
