@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The plugin draws OpenProject's top bar, project menu, app switcher, account menu, Gantt page and sign-in page the way the Nextcloud apps draw theirs, so the suite reads as one product. Where it has to override core, it does so only on the core files it was written against. This spec covers the core guard and the logo so far; the other parts of the shell follow in later slices of story #228. Reverse-specced from the shipped code (`OpenProject::Thematiq::Shell::CoreGuard`, `Shell::Logo`, docs/shell-structure.md).
+The plugin draws OpenProject's top bar, project menu, app switcher, account menu, Gantt page and sign-in page the way the Nextcloud apps draw theirs, so the suite reads as one product. Where it has to override core, it does so only on the core files it was written against. This spec covers the core guard, the logo, the sign-in page and the Gantt page so far; the other parts of the shell follow in later slices of story #228. Reverse-specced from the shipped code (`OpenProject::Thematiq::Shell::CoreGuard`, `Shell::Logo`, `Shell::SignIn`, `Shell::Gantt`, stylesheets/shell/60-gantt.css and 70-sign-in.css, assets/gantt.js, docs/shell-structure.md).
 
 ## Requirements
 
@@ -28,3 +28,26 @@ The top bar MUST show the logo of the active design system as one plain CSS rule
 - GIVEN every bundled set and a logo address with quotes and braces
 - WHEN the rule is written
 - THEN every rule MUST be a plain logo rule or none AND the hostile address MUST give one rule with two quotes and one closing brace and no `<` or `>`
+
+### Requirement: The sign-in page is drawn as the Nextcloud apps draw theirs, without an override
+
+The sign-in page MUST show no top bar, the plain logo above a card on the ground colour, and, for an organisation whose design system has an emblem, the organisation's name and the emblem as a watermark; a set without an emblem MUST name no organisation. It MUST use only the two hooks of OpenProject's login view and a stylesheet, so OpenProject's form and every check stay as they are. The stylesheet MUST reach only the pages of the account controller, and the script MUST be nonced and only move the lead line, never write markup or make a request.
+
+#### Scenario: An organisation with an emblem is named and shown
+- GIVEN `zuiddrecht`, which has an emblem, and a set without one
+- WHEN the sign-in page is drawn
+- THEN `zuiddrecht` MUST show its plain logo, its emblem as watermark and "Gemeente Zuiddrecht" AND the other MUST name no organisation and show no watermark
+
+#### Scenario: The sign-in parts stay on the account pages
+- GIVEN the hooks, the stylesheet and the script of the sign-in page
+- WHEN they are read
+- THEN the parts MUST render on the two login hooks with a nonced script AND every selector MUST start with `body.controller-account` AND the script MUST use no `innerHTML`, `fetch` or `XMLHttpRequest`
+
+### Requirement: The Gantt page is drawn as the OpGantt board, on core's own chart
+
+On a project's Gantt page only, a script MUST add what the board has and core does not render, and a stylesheet MUST restyle core's own markup, everything scoped to a class on the body that only the script sets. The Gantt files of core MUST be a guarded part: when one differs, no script MUST be rendered, so core's own Gantt shows with the plugin's colours. Every text of the script MUST be translated, without em-dashes, and the script MUST read every text it gets.
+
+#### Scenario: The script only runs on a project's Gantt page
+- GIVEN the Gantt page of a project, the Gantt page outside a project, a work package list and no controller
+- WHEN the page is asked whether it gets the script
+- THEN only the first MUST AND every selector of the stylesheet MUST start with `body.thematiq-gantt`

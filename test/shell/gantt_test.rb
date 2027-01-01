@@ -12,6 +12,7 @@ class GanttTest < Minitest::Test
 
   FakeController = Struct.new(:controller_path, :action_name)
 
+  # @spec openspec/specs/shell/spec.md#requirement-the-gantt-page-is-drawn-as-the-opgantt-board-on-cores-own-chart
   def test_the_guard_has_a_gantt_part_with_checksums
     part = Shell::CoreGuard::PARTS.fetch(:gantt)
 
@@ -19,6 +20,7 @@ class GanttTest < Minitest::Test
     part.each { |path| assert Shell::CoreGuard::FILES.key?(path), "#{path} has no checksum" }
   end
 
+  # @spec openspec/specs/shell/spec.md#scenario-the-script-only-runs-on-a-projects-gantt-page
   def test_the_script_only_runs_on_a_projects_gantt_page
     assert Shell::Gantt.page?(controller: FakeController.new("gantt/gantt", "index"), project: Object.new)
     refute Shell::Gantt.page?(controller: FakeController.new("gantt/gantt", "index"), project: nil)
@@ -26,6 +28,7 @@ class GanttTest < Minitest::Test
     refute Shell::Gantt.page?(controller: nil, project: Object.new)
   end
 
+  # @spec openspec/specs/shell/spec.md#requirement-the-gantt-page-is-drawn-as-the-opgantt-board-on-cores-own-chart
   def test_every_text_of_the_script_is_translated
     texts = Shell::Gantt.texts(->(key) { key.split(".").reduce(EN) { |node, part| node.is_a?(Hash) ? node[part] : nil } })
 
@@ -37,6 +40,7 @@ class GanttTest < Minitest::Test
     assert_equal "Days", texts["zoom_levels_days"]
   end
 
+  # @spec openspec/specs/shell/spec.md#requirement-the-gantt-page-is-drawn-as-the-opgantt-board-on-cores-own-chart
   def test_the_script_reads_every_text_it_gets
     script = Shell::Gantt.script
 
@@ -46,6 +50,7 @@ class GanttTest < Minitest::Test
     assert_includes script, '"zoom_levels_" + level'
   end
 
+  # @spec openspec/specs/shell/spec.md#scenario-the-script-only-runs-on-a-projects-gantt-page
   def test_the_stylesheet_only_applies_with_the_class_the_script_sets
     css = File.read(File.join(ROOT, "stylesheets/shell/60-gantt.css")).gsub(%r{/\*.*?\*/}m, "")
     selectors = css.scan(/(?:^|\})\s*([^{}@]+)\{/).flatten.flat_map { |group| group.split(",") }.map(&:strip).reject(&:empty?)

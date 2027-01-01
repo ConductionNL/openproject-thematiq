@@ -11,6 +11,7 @@ class SignInTest < Minitest::Test
   Shell = OpenProject::Thematiq::Shell
   ROOT = File.expand_path("../..", __dir__)
 
+  # @spec openspec/specs/shell/spec.md#scenario-an-organisation-with-an-emblem-is-named-and-shown
   def test_an_organisation_with_an_emblem_is_named_and_shown
     view = Shell::SignIn.view(OpenProject::Thematiq::Catalogue.bundled.find("zuiddrecht"))
 
@@ -19,6 +20,7 @@ class SignInTest < Minitest::Test
     assert_equal "Gemeente Zuiddrecht", view[:organisation]
   end
 
+  # @spec openspec/specs/shell/spec.md#scenario-an-organisation-with-an-emblem-is-named-and-shown
   def test_a_set_without_an_emblem_names_no_organisation
     view = Shell::SignIn.view(OpenProject::Thematiq::Catalogue.bundled.find("cunningham"))
 
@@ -26,6 +28,7 @@ class SignInTest < Minitest::Test
     assert_nil view[:watermark]
   end
 
+  # @spec openspec/specs/shell/spec.md#scenario-the-sign-in-parts-stay-on-the-account-pages
   def test_the_hooks_of_cores_login_view_render_the_parts
     hooks = File.read(File.join(ROOT, "lib/open_project/thematiq/hooks.rb"))
 
@@ -35,6 +38,7 @@ class SignInTest < Minitest::Test
   end
 
   # The bar is hidden on the pages of the account controller only, never on the rest of OpenProject.
+  # @spec openspec/specs/shell/spec.md#scenario-the-sign-in-parts-stay-on-the-account-pages
   def test_the_stylesheet_hides_the_bar_on_the_account_pages_only
     css = File.read(File.join(ROOT, "stylesheets/shell/45-sign-in.css")).gsub(%r{/\*.*?\*/}m, "")
     css.scan(/([^{}]+)\{/).flatten.flat_map { |selectors| selectors.split(",") }.map(&:strip).reject(&:empty?).each do |selector|
@@ -44,6 +48,7 @@ class SignInTest < Minitest::Test
     end
   end
 
+  # @spec openspec/specs/shell/spec.md#scenario-the-sign-in-parts-stay-on-the-account-pages
   def test_the_script_only_moves_the_lead
     script = File.read(Shell::SignIn::SCRIPT_PATH)
 
